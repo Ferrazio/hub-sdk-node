@@ -106,6 +106,12 @@ export interface CommunityCalendarDeleteEventQuery {
   expected_version: number;
 }
 
+/** Query of `POST /v1/community/calendars/{id}/import`. */
+export interface CommunityCalendarImportIcsQuery {
+  /** `analyze`, `partial` (padrão) ou `cancel`. */
+  mode?: S.CommunityImportMode;
+}
+
 /** Query of `GET /v1/community/calendars`. */
 export interface CommunityCalendarListCalendarsQuery {
   /** Tamanho da página (padrão 100, teto 200). */
@@ -300,16 +306,20 @@ export class CommunityCalendarResource extends Resource {
    *
    * `VEVENT` com `RRULE`, `EXDATE` e `RECURRENCE-ID`. Idempotente pelo `UID`:
    * importar o mesmo arquivo de novo atualiza, não duplica. Teto de eventos por
-   * arquivo; cada recusa volta com a linha do `BEGIN:VEVENT`.
+   * arquivo; cada recusa volta com a linha do `BEGIN:VEVENT`. Em duas etapas:
+   * `?mode=analyze` devolve o resumo sem gravar; depois `?mode=partial` grava
+   * só os válidos numa transação, ou `?mode=cancel` não grava nada. Sem
+   * `mode`, `partial` (contrato anterior).
    *
    * `POST /v1/community/calendars/{id}/import`
    *
    * @param id Id do calendario em que quem pede escreve
    * @param body Request body.
+   * @param query Query string parameters.
    * @param options Per-call overrides.
    */
-  importIcs(id: string, body?: FormData, options?: RequestOptions): Promise<S.CommunityImportReport> {
-    return this._http.request({ method: 'POST', path: `/v1/community/calendars/${seg(id)}/import`, body, bodyType: 'multipart', options });
+  importIcs(id: string, body?: FormData, query?: CommunityCalendarImportIcsQuery, options?: RequestOptions): Promise<S.CommunityImportReport> {
+    return this._http.request({ method: 'POST', path: `/v1/community/calendars/${seg(id)}/import`, query, body, bodyType: 'multipart', options });
   }
 
   /**

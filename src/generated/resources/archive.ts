@@ -843,6 +843,10 @@ export class ArchiveResource extends Resource {
   /**
    * Link direto de mídia do link público.
    *
+   * Serve os bytes da mídia do link público sem a página de download, para tocar
+   * ou embutir em outro site. O tipo é provado pelos primeiros bytes; o que não
+   * for mídia da lista responde `415`.
+   *
    * `GET /v1/archive/public/{token}/raw` (public route, sent without credentials)
    *
    * @param token Token do link público

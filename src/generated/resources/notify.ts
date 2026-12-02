@@ -84,6 +84,8 @@ export class NotifyResource extends Resource {
    * Preferências de push por tipo do usuário corrente. Mesmo formato e mesmo
    * opt-out das do sininho; silenciar o tipo no sininho já silencia o push.
    *
+   * Lista, por tipo de evento, se o push está ligado para a pessoa da sessão.
+   *
    * `GET /v1/notify/push-preferences`
    *
    * @param options Per-call overrides.
@@ -209,6 +211,9 @@ export class NotifyResource extends Resource {
    * Tira o aparelho do usuário corrente. Idempotente, para o "Sair" nunca
    * falhar por causa do push.
    *
+   * Apaga o token de push do aparelho da pessoa da sessão. Token desconhecido
+   * também responde sucesso.
+   *
    * `DELETE /v1/notify/push-devices/{token}`
    *
    * @param token Token do provedor, codificado para caminho
@@ -236,6 +241,9 @@ export class NotifyResource extends Resource {
 
   /**
    * Silencia (ou reativa) o push de um tipo sem mexer no sininho.
+   *
+   * Grava a preferência de push do tipo de evento para a pessoa da sessão. O
+   * sininho continua como está.
    *
    * `PUT /v1/notify/push-preferences/{event_type}`
    *

@@ -115,6 +115,9 @@ export class IamAppDevicesResource extends Resource {
   /**
    * A política do cache offline da organização.
    *
+   * Devolve se o cache offline do app está ligado na organização e o prazo do
+   * grant. Desligada por padrão.
+   *
    * `GET /v1/iam/cache-policy`
    *
    * @param options Per-call overrides.
@@ -141,6 +144,9 @@ export class IamAppDevicesResource extends Resource {
   /**
    * Os aparelhos vivos da própria pessoa.
    *
+   * Lista os aparelhos do app registrados pela pessoa da sessão. Só
+   * sessão humana: chave de API recebe `403`.
+   *
    * `GET /v1/iam/app-devices`
    *
    * @param options Per-call overrides.
@@ -151,6 +157,9 @@ export class IamAppDevicesResource extends Resource {
 
   /**
    * Os aparelhos de um membro.
+   *
+   * Leitura do administrador da organização sobre os aparelhos do app de um
+   * membro, para achar o que foi perdido.
    *
    * `GET /v1/iam/members/{member_id}/app-devices`
    *
@@ -164,6 +173,9 @@ export class IamAppDevicesResource extends Resource {
   /**
    * Grava a política. Desligar faz a próxima
    * emissão de todo aparelho da organização responder `policy_off`.
+   *
+   * A política vale para a organização da sessão inteira; o app recebe a recusa
+   * na próxima abertura online e apaga o cache.
    *
    * `PUT /v1/iam/cache-policy`
    *
@@ -193,6 +205,9 @@ export class IamAppDevicesResource extends Resource {
    * Remove um aparelho próprio (o
    * celular perdido sai de outro aparelho).
    *
+   * O aparelho removido tem o próximo pedido de grant recusado com
+   * `device_removed`, e o app apaga o cache offline dele.
+   *
    * `DELETE /v1/iam/app-devices/{device_id}`
    *
    * @param deviceId Id do aparelho
@@ -205,6 +220,9 @@ export class IamAppDevicesResource extends Resource {
   /**
    * O
    * administrador tira o aparelho de quem o perdeu.
+   *
+   * O aparelho removido tem o próximo pedido de grant recusado com
+   * `device_removed`, e o app apaga o cache offline dele.
    *
    * `DELETE /v1/iam/members/{member_id}/app-devices/{device_id}`
    *
@@ -421,6 +439,10 @@ export class IamAppsResource extends Resource {
   /**
    * Recusa e devolve o endereço de volta.
    *
+   * A pessoa recusa o consentimento do aplicativo: nada é instalado e
+   * a resposta traz o `redirect_uri` com `error=access_denied` e o `state` do
+   * pedido.
+   *
    * `POST /v1/oauth/authorize/deny`
    *
    * @param body Request body.
@@ -491,6 +513,9 @@ export class IamAppsResource extends Resource {
    * As chaves públicas de assinatura, para o
    * aplicativo instalado conferir o que a plataforma assina. Mesma leitura de
    * `GET /v1/hooks/signing-keys`.
+   *
+   * Publica as chaves públicas vigentes, sem segredo nenhum, para o aplicativo
+   * validar a assinatura dos webhooks.
    *
    * `GET /v1/oauth/signing-keys`
    *

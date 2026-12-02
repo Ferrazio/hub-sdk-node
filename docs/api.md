@@ -1,7 +1,7 @@
 # Referência da API
 
 Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`).
-2331 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
+2335 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
 
 ## fz.archive
 
@@ -120,7 +120,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `listPlanPolicies` | `GET /v1/billing/plan-policies` | Políticas de excedente dos planos contratados. |
 | `listPurchases`, `listPurchasesAll` | `GET /v1/billing/purchases` | Histórico do que a conta já comprou da plataforma. |
 | `listWalletEntries`, `listWalletEntriesAll` | `GET /v1/billing/wallet/entries` | Extrato do saldo pré-pago, da linha mais nova para a mais velha. |
-| `payInvoice` | `POST /v1/billing/invoices/{invoice_id}/pay` | Gera o Pix de uma fatura em aberto. |
+| `payInvoice` | `POST /v1/billing/invoices/{invoice_id}/pay` | Gera o Pix ou o boleto de uma fatura em aberto. |
 | `purchaseLeadPacks` | `POST /v1/billing/lead-packs/purchases` | Compra pacotes de leads, R$ por par nicho x município no modo pedido, compra única. |
 | `purchaseLicenses` | `POST /v1/billing/licenses/purchases` | Compra licenças de usuário para a organização do contexto: quantidade x meses x preço, pago na hora. |
 | `purchaseModule` | `POST /v1/billing/modules/{module_key}/purchase` | Compra um módulo agora, pagando. |
@@ -1075,7 +1075,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `importPayrollRun` | `POST /v1/hr/payroll-runs` | Importa a folha de uma competência. |
 | `listPayrollEntries` | `GET /v1/hr/payroll-entries` | Os lançamentos de uma competência. |
 | `listPayrollItems` | `GET /v1/hr/payroll-items` | O catálogo de rubricas da organização. |
-| `listPayrollLines` | `GET /v1/hr/payroll-runs/{id}/lines` | As rubricas da folha, de um vínculo ou de todos. |
+| `listPayrollLines`, `listPayrollLinesAll` | `GET /v1/hr/payroll-runs/{id}/lines` | As rubricas da folha, de um vínculo ou de todos. |
 | `listPayrollRuns`, `listPayrollRunsAll` | `GET /v1/hr/payroll-runs` | As folhas, da importação mais nova. |
 | `listPayrollTables` | `GET /v1/hr/payroll-tables` | As tabelas que o cálculo usa. |
 | `putPayrollSettings` | `PUT /v1/hr/payroll-settings` | Grava a configuração da folha. |
@@ -1168,7 +1168,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `closePosition` | `POST /v1/hr/positions/{id}/close` | Extingue uma posição. |
 | `createPosition` | `POST /v1/hr/positions` | Cria uma posição. |
 | `freezePosition` | `POST /v1/hr/positions/{id}/freeze` | Congela uma posição. |
-| `getOrgChart` | `GET /v1/hr/org-chart` | O organograma. |
+| `getOrgChart`, `getOrgChartAll` | `GET /v1/hr/org-chart` | O organograma. |
 | `getPosition` | `GET /v1/hr/positions/{id}` | Uma posição. |
 | `listPositions`, `listPositionsAll` | `GET /v1/hr/positions` | As posições. |
 | `unfreezePosition` | `POST /v1/hr/positions/{id}/unfreeze` | Descongela uma posição. |
@@ -1946,6 +1946,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `anticipateReceivable` | `POST /v1/pay/card-receivables/{id}/anticipate` | Antecipa uma parcela do cronograma de recebíveis de cartão: recebe o dinheiro no próximo dia útil em vez de esperar o prazo do adquirente. |
 | `bump` | `POST /v1/pay/split-profiles/{id}/versions` | Versiona um perfil: cria uma nova versão imutável (vN+1) e a torna ativa. |
 | `cancelCardIntentPublic` | `POST /v1/pay/public/card-intents/{token}/cancel` (pública) | O pagador desistiu na página. **Sem sessão.** |
+| `cancelPixMandate` | `POST /v1/pay/pix-automatic/mandates/{id}/cancel` | Cancela a autorização de Pix Automático. |
 | `capture` | `POST /v1/pay/charges/{id}/capture` | Captura (total ou parcial) uma cobrança de cartão **pré-autorizada**. |
 | `cardIntentCardKeyPublic` | `GET /v1/pay/public/card-intents/{token}/card-key` (pública) | A chave com que a página tokeniza o cartão. **Sem sessão.** |
 | `cardKeyPublic` | `GET /v1/pay/public/links/{token}/card-key` (pública) | A chave com que o navegador tokeniza o cartão. **Sem sessão**. |
@@ -1957,11 +1958,14 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `createCardIntent` | `POST /v1/pay/card-intents` | Cria o intent de cartão. |
 | `createCharge` | `POST /v1/pay/charges` | Cria uma cobrança (cash-in) num PSP e devolve o instrumento de pagamento. |
 | `createPaymentLink` | `POST /v1/pay/payment-links` | Publica o link de pagamento de um título a receber. |
+| `createPixMandate` | `POST /v1/pay/pix-automatic/mandates` | Cria a autorização de Pix Automático de uma assinatura. |
 | `createRecipient` | `POST /v1/pay/recipients` | Cadastra o recipient/sub-conta do beneficiário num adquirente. |
 | `createSplitProfile` | `POST /v1/pay/split-profiles` | Cria um perfil de split (versão 1, ativa). |
 | `getCardIntent` | `GET /v1/pay/card-intents/{id}` | Estado do intent, relido pelo app ao voltar do navegador. |
 | `getCharge` | `GET /v1/pay/charges/{id}` | Consulta uma cobrança por id - polling de status do checkout síncrono. |
 | `getPayout` | `GET /v1/pay/payouts/{id}` | Lê um saque, com o andamento de cada perna. |
+| `getPixAutomaticOffer` | `GET /v1/pay/pix-automatic/offer` | Diz se o tenant pode oferecer Pix Automático e por qual adquirente. |
+| `getPixMandate` | `GET /v1/pay/pix-automatic/mandates/{id}` | Lê a autorização de Pix Automático. |
 | `getRecipient` | `GET /v1/pay/recipients/{id}` | Consulta um recipient por id (tenant-scoped, anti-enumeração). |
 | `getSplitProfile` | `GET /v1/pay/split-profiles/{id}` | Recupera a versão ativa corrente de um perfil (tenant-scoped). |
 | `getVersion` | `GET /v1/pay/split-profiles/{id}/versions/{version}` | Recupera uma versão exata de um perfil (a mesma fixada numa cobrança). |
