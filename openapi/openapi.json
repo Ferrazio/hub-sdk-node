@@ -346777,9 +346777,10 @@
    },
    "BillingInstantMethod": {
     "type": "string",
-    "description": "Meio de uma compra instantânea ou da fatura: só documenta os valores, o fio é texto.",
+    "description": "Meio da recarga do saldo: só documenta os valores, o fio\né texto. Boleto só a partir de R$ 100.",
     "enum": [
      "pix",
+     "boleto",
      "card"
     ]
    },
@@ -346975,9 +346976,10 @@
    },
    "BillingPurchaseMethod": {
     "type": "string",
-    "description": "Meio de uma compra que aceita o saldo pré-pago: só documenta os valores, o fio é texto.",
+    "description": "Meio de uma compra que aceita o saldo pré-pago: só documenta os valores, o fio é texto.\nBoleto só a partir de R$ 100 e com endereço do pagador.",
     "enum": [
      "pix",
+     "boleto",
      "card",
      "wallet"
     ]
@@ -396879,6 +396881,8 @@
      "amount",
      "currency",
      "qr_code",
+     "boleto_line",
+     "boleto_url",
      "created_at",
      "product",
      "ig_search_id",
@@ -396893,6 +396897,14 @@
      "amount": {
       "$ref": "#/components/schemas/DecimalText",
       "description": "Total cobrado (a soma dos pares), decimal em texto."
+     },
+     "boleto_line": {
+      "type": "string",
+      "description": "Linha digitável do boleto (47 dígitos). Vazio fora do boleto."
+     },
+     "boleto_url": {
+      "type": "string",
+      "description": "PDF do boleto. Vazio fora do boleto."
      },
      "campaign_id": {
       "type": "string",
@@ -396947,7 +396959,7 @@
      },
      "method": {
       "$ref": "#/components/schemas/BillingPurchaseMethod",
-      "description": "`pix`, `card` ou `wallet`."
+      "description": "`pix`, `boleto`, `card` ou `wallet`."
      },
      "pairs": {
       "type": "array",
@@ -397166,6 +397178,8 @@
      "amount",
      "currency",
      "qr_code",
+     "boleto_line",
+     "boleto_url",
      "top_up_id",
      "organization_id",
      "created_at",
@@ -397176,6 +397190,14 @@
      "amount": {
       "$ref": "#/components/schemas/DecimalText",
       "description": "`quantity` x `months` x `unit_price`."
+     },
+     "boleto_line": {
+      "type": "string",
+      "description": "Linha digitável do boleto (47 dígitos). Vazio fora do boleto."
+     },
+     "boleto_url": {
+      "type": "string",
+      "description": "PDF do boleto. Vazio fora do boleto."
      },
      "created_at": {
       "type": "string",
@@ -397208,7 +397230,7 @@
      },
      "method": {
       "$ref": "#/components/schemas/BillingPurchaseMethod",
-      "description": "`pix`, `card` ou `wallet`."
+      "description": "`pix`, `boleto`, `card` ou `wallet`."
      },
      "months": {
       "type": "integer",
@@ -404575,18 +404597,18 @@
        "string",
        "null"
       ],
-      "description": "Token de uso único do cartão. Obrigatório em `card`,\nrecusado em `pix` e em `wallet`.",
+      "description": "Token de uso único do cartão. Obrigatório em `card`,\nrecusado em `pix`, `boleto` e `wallet`.",
       "maxLength": 512
      },
      "method": {
       "$ref": "#/components/schemas/BillingPurchaseMethod",
-      "description": "`pix`, `card` ou `wallet` (saldo pré-pago da conta)."
+      "description": "`pix`, `boleto` (a partir de R$ 100), `card` ou `wallet`\n(saldo pré-pago da conta)."
      },
      "payer": {
       "oneOf": [
        {
         "$ref": "#/components/schemas/PurchasePayerBody",
-        "description": "Quem paga. Obrigatório em `pix` e `card`; ignorado em `wallet`."
+        "description": "Quem paga. Obrigatório em `pix`, `boleto` (com endereço) e `card`;\nignorado em `wallet`."
        },
        {
         "type": "null"
@@ -422228,7 +422250,7 @@
       "oneOf": [
        {
         "$ref": "#/components/schemas/BillingInvoicePayMethod",
-        "description": "`pix` (padrão) ou `boleto` (exige endereço do pagador)."
+        "description": "`pix` (padrão) ou `boleto` (exige endereço do pagador e\nfatura a partir de R$ 100)."
        },
        {
         "type": "null"
@@ -430590,7 +430612,7 @@
      },
      "method": {
       "$ref": "#/components/schemas/BillingPurchaseMethod",
-      "description": "`pix`, `card` ou `wallet`."
+      "description": "`pix`, `boleto`, `card` ou `wallet`."
      },
      "module_key": {
       "type": "string",
@@ -430640,12 +430662,12 @@
        "string",
        "null"
       ],
-      "description": "Token de uso único do cartão. Obrigatório em `card`,\nrecusado em `pix` e em `wallet`.",
+      "description": "Token de uso único do cartão. Obrigatório em `card`,\nrecusado em `pix`, `boleto` e `wallet`.",
       "maxLength": 512
      },
      "method": {
       "$ref": "#/components/schemas/BillingPurchaseMethod",
-      "description": "`pix`, `card` ou `wallet` (saldo pré-pago da conta)."
+      "description": "`pix`, `boleto` (a partir de R$ 100), `card` ou `wallet`\n(saldo pré-pago da conta)."
      },
      "pairs": {
       "type": "array",
@@ -430660,7 +430682,7 @@
       "oneOf": [
        {
         "$ref": "#/components/schemas/PurchasePayerBody",
-        "description": "Quem paga. Obrigatório em `pix` e `card`; ignorado em `wallet`."
+        "description": "Quem paga. Obrigatório em `pix`, `boleto` (com endereço) e `card`;\nignorado em `wallet`."
        },
        {
         "type": "null"
@@ -430693,7 +430715,7 @@
      },
      "method": {
       "$ref": "#/components/schemas/BillingPurchaseMethod",
-      "description": "`pix`, `card` ou `wallet`."
+      "description": "`pix`, `boleto` (a partir de R$ 100), `card` ou `wallet`."
      },
      "months": {
       "type": "integer",
@@ -430706,7 +430728,7 @@
       "oneOf": [
        {
         "$ref": "#/components/schemas/PurchasePayerBody",
-        "description": "Quem paga. Obrigatório em `pix` e `card`."
+        "description": "Quem paga. Obrigatório em `pix`, `boleto` (com endereço) e `card`."
        },
        {
         "type": "null"
@@ -430768,7 +430790,7 @@
      },
      "method": {
       "$ref": "#/components/schemas/BillingSubscriptionMethod",
-      "description": "`pix`, `boleto` ou `card`.\n\nNo boleto a compra fica pendente até o boleto pagar, e só\nentão o módulo liga. Exige `payer.address`."
+      "description": "`pix`, `boleto` ou `card`.\n\nNo boleto a compra fica pendente até o boleto pagar, e só\nentão o módulo liga. Exige `payer.address` e pró-rata a partir de\nR$ 100."
      },
      "payer": {
       "$ref": "#/components/schemas/PurchasePayerBody",
@@ -460156,7 +460178,7 @@
      },
      "method": {
       "$ref": "#/components/schemas/BillingInstantMethod",
-      "description": "`pix` ou `card`. `card` é o cartão guardado da conta: não há token aqui."
+      "description": "`pix`, `boleto` (a partir de R$ 100, com endereço do pagador)\nou `card`. `card` é o cartão guardado da conta: não há token aqui."
      },
      "payer": {
       "oneOf": [
@@ -467166,6 +467188,8 @@
      "amount",
      "currency",
      "qr_code",
+     "boleto_line",
+     "boleto_url",
      "created_at",
      "expires_at",
      "paid_at"
@@ -467174,6 +467198,14 @@
      "amount": {
       "$ref": "#/components/schemas/DecimalText",
       "description": "Valor, decimal em texto."
+     },
+     "boleto_line": {
+      "type": "string",
+      "description": "Linha digitável do boleto (47 dígitos). Vazio fora do boleto."
+     },
+     "boleto_url": {
+      "type": "string",
+      "description": "PDF do boleto. Vazio fora do boleto."
      },
      "created_at": {
       "type": "string",
@@ -467198,7 +467230,7 @@
      },
      "method": {
       "$ref": "#/components/schemas/BillingInstantMethod",
-      "description": "`pix` ou `card`."
+      "description": "`pix`, `boleto` ou `card`."
      },
      "paid_at": {
       "type": [
