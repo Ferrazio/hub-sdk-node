@@ -3038,8 +3038,11 @@ export type BillingChargeMethod = "pix" | "boleto" | "card" | "pix_automatic" | 
 /** Estado do teste enterprise: só documenta os valores, o fio é texto. */
 export type BillingEnterpriseTrialStatus = "awaiting_signature" | "running" | "ended" | "converted" | "agreement_refused" | "canceled";
 
-/** Meio de uma compra instantânea ou da fatura: só documenta os valores, o fio é texto. */
-export type BillingInstantMethod = "pix" | "card";
+/**
+ * Meio da recarga do saldo: só documenta os valores, o fio
+ * é texto. Boleto só a partir de R$ 100.
+ */
+export type BillingInstantMethod = "pix" | "boleto" | "card";
 
 /** Por onde a fatura é cobrada: só documenta os valores, o fio é texto. */
 export type BillingInvoiceCollection = "subscription" | "on_demand" | "pending";
@@ -3121,8 +3124,11 @@ export interface BillingPayerDto {
 /** Tipo de pessoa do pagador: só documenta os valores, o fio é texto. */
 export type BillingPersonType = "natural" | "legal";
 
-/** Meio de uma compra que aceita o saldo pré-pago: só documenta os valores, o fio é texto. */
-export type BillingPurchaseMethod = "pix" | "card" | "wallet";
+/**
+ * Meio de uma compra que aceita o saldo pré-pago: só documenta os valores, o fio é texto.
+ * Boleto só a partir de R$ 100 e com endereço do pagador.
+ */
+export type BillingPurchaseMethod = "pix" | "boleto" | "card" | "wallet";
 
 /** Estado de uma compra, recarga ou licença: só documenta os valores, o fio é texto. */
 export type BillingPurchaseStatus = "pending" | "paid" | "expired" | "failed";
@@ -23078,6 +23084,10 @@ export interface LeadPackPairDto {
 export interface LeadPackPurchaseDto {
   /** Total cobrado (a soma dos pares), decimal em texto. */
   amount: DecimalText;
+  /** Linha digitável do boleto (47 dígitos). Vazio fora do boleto. */
+  boleto_line: string;
+  /** PDF do boleto. Vazio fora do boleto. */
+  boleto_url: string;
   /**
    * A campanha em que a captação roda. Vazio só nas compras
    * de antes dela.
@@ -23104,7 +23114,7 @@ export interface LeadPackPurchaseDto {
   ig_new_search: boolean;
   /** Só no `instagram`: a busca salva que a compra continua ou abriu. */
   ig_search_id: string;
-  /** `pix`, `card` ou `wallet`. */
+  /** `pix`, `boleto`, `card` ou `wallet`. */
   method: BillingPurchaseMethod;
   /** Pares cobrados, sem repetição, na ordem do pedido. */
   pairs: LeadPackPairDto[];
@@ -23207,6 +23217,10 @@ export interface LicenseHolderPageDto {
 export interface LicensePurchaseDto {
   /** `quantity` x `months` x `unit_price`. */
   amount: DecimalText;
+  /** Linha digitável do boleto (47 dígitos). Vazio fora do boleto. */
+  boleto_line: string;
+  /** PDF do boleto. Vazio fora do boleto. */
+  boleto_url: string;
   /** Quando a compra foi aberta (RFC 3339). */
   created_at: string;
   /** Moeda ISO 4217. */
@@ -23217,7 +23231,7 @@ export interface LicensePurchaseDto {
   fulfilled_at: string | null;
   /** Id da compra. */
   id: string;
-  /** `pix`, `card` ou `wallet`. */
+  /** `pix`, `boleto`, `card` ou `wallet`. */
   method: BillingPurchaseMethod;
   /** Meses pagos de cada uma. */
   months: number;
@@ -26114,10 +26128,13 @@ export interface MarketingInstagramPurchaseRequest {
   campaign_id: string;
   /**
    * Token de uso único do cartão. Obrigatório em `card`,
-   * recusado em `pix` e em `wallet`.
+   * recusado em `pix`, `boleto` e `wallet`.
    */
   card_token?: string | null;
-  /** `pix`, `card` ou `wallet` (saldo pré-pago da conta). */
+  /**
+   * `pix`, `boleto` (a partir de R$ 100), `card` ou `wallet`
+   * (saldo pré-pago da conta).
+   */
   method: BillingPurchaseMethod;
   payer?: PurchasePayerBody | null;
   /** Busca que continua ("continuar"). Ausente = busca nova. */
@@ -36803,7 +36820,7 @@ export interface PurchaseEntryDto {
    * do Instagram) ou `wallet_top_up` (recarga do saldo).
    */
   kind: BillingChargeKind;
-  /** `pix`, `card` ou `wallet`. */
+  /** `pix`, `boleto`, `card` ou `wallet`. */
   method: BillingPurchaseMethod;
   /**
    * `module_key` do quando `kind = module`, chave do pacote quando
@@ -36836,10 +36853,13 @@ export interface PurchaseLeadPacksBody {
   campaign_id: string;
   /**
    * Token de uso único do cartão. Obrigatório em `card`,
-   * recusado em `pix` e em `wallet`.
+   * recusado em `pix`, `boleto` e `wallet`.
    */
   card_token?: string | null;
-  /** `pix`, `card` ou `wallet` (saldo pré-pago da conta). */
+  /**
+   * `pix`, `boleto` (a partir de R$ 100), `card` ou `wallet`
+   * (saldo pré-pago da conta).
+   */
   method: BillingPurchaseMethod;
   /**
    * Pares do carrinho. Repetição conta uma vez; o teto por compra está no
@@ -36855,7 +36875,7 @@ export interface PurchaseLicensesBody {
   auto_top_up?: boolean;
   /** Token de uso único do cartão. Obrigatório em `card`. */
   card_token?: string | null;
-  /** `pix`, `card` ou `wallet`. */
+  /** `pix`, `boleto` (a partir de R$ 100), `card` ou `wallet`. */
   method: BillingPurchaseMethod;
   /** Meses pagos de cada licença, de 1 a 12. */
   months: number;
@@ -36887,7 +36907,8 @@ export interface PurchaseModuleBody {
    * `pix`, `boleto` ou `card`.
    *
    * No boleto a compra fica pendente até o boleto pagar, e só
-   * então o módulo liga. Exige `payer.address`.
+   * então o módulo liga. Exige `payer.address` e pró-rata a partir de
+   * R$ 100.
    */
   method: BillingSubscriptionMethod;
   /** Quem paga, como o adquirente exige. */
@@ -48778,7 +48799,10 @@ export interface TopUpWalletBody {
    * entre `min_top_up` e `max_top_up`.
    */
   amount: string;
-  /** `pix` ou `card`. `card` é o cartão guardado da conta: não há token aqui. */
+  /**
+   * `pix`, `boleto` (a partir de R$ 100, com endereço do pagador)
+   * ou `card`. `card` é o cartão guardado da conta: não há token aqui.
+   */
   method: BillingInstantMethod;
   payer?: PurchasePayerBody | null;
 }
@@ -51825,6 +51849,10 @@ export interface WalletOptionDto {
 export interface WalletTopUpDto {
   /** Valor, decimal em texto. */
   amount: DecimalText;
+  /** Linha digitável do boleto (47 dígitos). Vazio fora do boleto. */
+  boleto_line: string;
+  /** PDF do boleto. Vazio fora do boleto. */
+  boleto_url: string;
   /** RFC 3339. */
   created_at: string;
   /** Moeda ISO 4217. */
@@ -51833,7 +51861,7 @@ export interface WalletTopUpDto {
   expires_at: string | null;
   /** Id da recarga (Snowflake em texto). */
   id: string;
-  /** `pix` ou `card`. */
+  /** `pix`, `boleto` ou `card`. */
   method: BillingInstantMethod;
   /** Quando pagou e entrou no saldo (RFC 3339). `null` = não pagou. */
   paid_at: string | null;
