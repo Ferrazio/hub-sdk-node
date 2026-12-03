@@ -527,10 +527,11 @@ export class BillingResource extends Resource {
   }
 
   /**
-   * Gera o Pix de uma fatura em aberto.
+   * Gera o Pix ou o boleto de uma fatura em aberto.
    *
-   * Idempotente enquanto houver Pix vivo: o segundo clique devolve o mesmo
-   * copia e cola. Fatura já paga volta como está, sem cobrança nova.
+   * Idempotente enquanto houver cobrança viva: o segundo clique devolve o mesmo
+   * copia e cola ou a mesma linha digitável. Pedir o outro meio com uma viva
+   * é recusado (422). Fatura já paga volta como está, sem cobrança nova.
    *
    * `POST /v1/billing/invoices/{invoice_id}/pay`
    *

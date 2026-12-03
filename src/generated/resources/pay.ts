@@ -150,6 +150,12 @@ export interface PayAcquiringCardPublicKeyQuery {
   installments?: number;
 }
 
+/** Query of `GET /v1/pay/pix-automatic/mandates/{id}`. */
+export interface PayAcquiringGetPixMandateQuery {
+  /** Relê no adquirente antes */
+  reread?: boolean;
+}
+
 /** Query of `GET /v1/pay/charges`. */
 export interface PayAcquiringListChargesQuery {
   /** Organização (ausente = a da sessão, ou todas do tenant) */
@@ -350,6 +356,21 @@ export class PayAcquiringResource extends Resource {
   }
 
   /**
+   * Cancela a autorização de Pix Automático.
+   *
+   * Cancela no adquirente e aqui; as próximas parcelas param. Cancelar de novo
+   * devolve a autorização como ficou.
+   *
+   * `POST /v1/pay/pix-automatic/mandates/{id}/cancel`
+   *
+   * @param id Autorização
+   * @param options Per-call overrides.
+   */
+  cancelPixMandate(id: string, options?: RequestOptions): Promise<S.PixMandateDto> {
+    return this._http.request({ method: 'POST', path: `/v1/pay/pix-automatic/mandates/${seg(id)}/cancel`, options });
+  }
+
+  /**
    * Captura (total ou parcial) uma cobrança de cartão **pré-autorizada**.
    *
    * Captura uma pré-autorização de cartão, no valor total ou em parte.
@@ -546,6 +567,21 @@ export class PayAcquiringResource extends Resource {
   }
 
   /**
+   * Cria a autorização de Pix Automático de uma assinatura.
+   *
+   * A carteira e o contrato vêm da assinatura. Devolve o copia e cola que o
+   * pagador autoriza no banco; a partir dali a Amivu cobra cada parcela.
+   *
+   * `POST /v1/pay/pix-automatic/mandates`
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  createPixMandate(body: S.CreatePixMandateBody, options?: RequestOptions): Promise<S.PixMandateDto> {
+    return this._http.request({ method: 'POST', path: `/v1/pay/pix-automatic/mandates`, body, options });
+  }
+
+  /**
    * Cadastra o recipient/sub-conta do beneficiário num adquirente.
    *
    * **O corpo depende do modelo de KYC do adquirente**: ver
@@ -627,6 +663,35 @@ export class PayAcquiringResource extends Resource {
    */
   getPayout(id: string, options?: RequestOptions): Promise<S.PayoutDto> {
     return this._http.request({ method: 'GET', path: `/v1/pay/payouts/${seg(id)}`, options });
+  }
+
+  /**
+   * Diz se o tenant pode oferecer Pix Automático e por qual adquirente.
+   *
+   * Só é oferecido quando o adquirente habilitado declara o meio (hoje a Amivu).
+   *
+   * `GET /v1/pay/pix-automatic/offer`
+   *
+   * @param options Per-call overrides.
+   */
+  getPixAutomaticOffer(options?: RequestOptions): Promise<S.PixAutomaticOfferDto> {
+    return this._http.request({ method: 'GET', path: `/v1/pay/pix-automatic/offer`, options });
+  }
+
+  /**
+   * Lê a autorização de Pix Automático.
+   *
+   * Com `reread=true` relê no adquirente e grava o que andou (aprovada,
+   * recusada, cancelada); sem ele devolve o que está guardado.
+   *
+   * `GET /v1/pay/pix-automatic/mandates/{id}`
+   *
+   * @param id Autorização
+   * @param query Query string parameters.
+   * @param options Per-call overrides.
+   */
+  getPixMandate(id: string, query?: PayAcquiringGetPixMandateQuery, options?: RequestOptions): Promise<S.PixMandateDto> {
+    return this._http.request({ method: 'GET', path: `/v1/pay/pix-automatic/mandates/${seg(id)}`, query, options });
   }
 
   /**
@@ -4463,6 +4528,9 @@ export class PayPayablesResource extends Resource {
    * Resumo da lista de títulos a pagar: contagem por status (base das abas) e
    * saldo em aberto por moeda, contados no servidor.
    *
+   * Mesmo escopo da listagem, sem status nem paginação. O valor em aberto vai
+   * como decimal em texto.
+   *
    * `GET /v1/pay/payables/summary`
    *
    * @param query Query string parameters.
@@ -5536,6 +5604,9 @@ export class PayReceivablesResource extends Resource {
   /**
    * Resumo da lista de títulos a receber: contagem por status e saldo em
    * aberto por moeda, contados no servidor.
+   *
+   * Mesmo escopo da listagem, sem status nem paginação. O valor em aberto vai
+   * como decimal em texto.
    *
    * `GET /v1/pay/receivables/summary`
    *

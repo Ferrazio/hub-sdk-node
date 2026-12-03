@@ -7510,7 +7510,7 @@
    "payroll"
   ],
   "name": "listPayrollLines",
-  "paginated": false
+  "paginated": true
  },
  {
   "method": "GET",
@@ -8290,7 +8290,7 @@
    "positions"
   ],
   "name": "getOrgChart",
-  "paginated": false
+  "paginated": true
  },
  {
   "method": "GET",
@@ -13753,6 +13753,16 @@
  },
  {
   "method": "POST",
+  "path": "/v1/pay/pix-automatic/mandates/{id}/cancel",
+  "namespace": [
+   "pay",
+   "acquiring"
+  ],
+  "name": "cancelPixMandate",
+  "paginated": false
+ },
+ {
+  "method": "POST",
   "path": "/v1/pay/charges/{id}/capture",
   "namespace": [
    "pay",
@@ -13863,6 +13873,16 @@
  },
  {
   "method": "POST",
+  "path": "/v1/pay/pix-automatic/mandates",
+  "namespace": [
+   "pay",
+   "acquiring"
+  ],
+  "name": "createPixMandate",
+  "paginated": false
+ },
+ {
+  "method": "POST",
   "path": "/v1/pay/recipients",
   "namespace": [
    "pay",
@@ -13909,6 +13929,26 @@
    "acquiring"
   ],
   "name": "getPayout",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/pay/pix-automatic/offer",
+  "namespace": [
+   "pay",
+   "acquiring"
+  ],
+  "name": "getPixAutomaticOffer",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/pay/pix-automatic/mandates/{id}",
+  "namespace": [
+   "pay",
+   "acquiring"
+  ],
+  "name": "getPixMandate",
   "paginated": false
  },
  {

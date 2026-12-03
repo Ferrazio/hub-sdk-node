@@ -28,6 +28,10 @@ export class SalesCashRegisterResource extends Resource {
   /**
    * Sangria ou suprimento.
    *
+   * Registra a retirada ou o reforço de dinheiro na gaveta do turno aberto.
+   * Sangria acima do limite do terminal exige `supervisor_approved`, que só vale
+   * para quem tem `sales.cash_register.supervise`.
+   *
    * `POST /v1/sales/cash-sessions/{id}/movements`
    *
    * @param id ID do turno (Snowflake)
@@ -40,6 +44,9 @@ export class SalesCashRegisterResource extends Resource {
 
   /**
    * Fechamento cego do turno.
+   *
+   * O operador informa o que contou por meio sem ver o esperado; o fechamento
+   * gera o relatório Z do turno.
    *
    * `POST /v1/sales/cash-sessions/{id}/close`
    *
@@ -55,6 +62,9 @@ export class SalesCashRegisterResource extends Resource {
    * Cadastra o caixa físico. A partir do
    * primeiro terminal ativo, a venda de balcão da loja exige turno aberto.
    *
+   * Cadastra o terminal com número, nome, depósito, série fiscal e os limites
+   * de sangria e de desconto acima dos quais o supervisor autoriza.
+   *
    * `POST /v1/sales/cash-terminals`
    *
    * @param body Request body.
@@ -66,6 +76,9 @@ export class SalesCashRegisterResource extends Resource {
 
   /**
    * O turno com movimentos e o relatório.
+   *
+   * Traz os movimentos e o relatório X do turno. O esperado da gaveta só sai
+   * para quem tem `sales.cash_register.supervise`; o operador conta às cegas.
    *
    * `GET /v1/sales/cash-sessions/{id}`
    *
@@ -79,6 +92,8 @@ export class SalesCashRegisterResource extends Resource {
   /**
    * Um terminal.
    *
+   * Devolve o terminal da organização pelo id, ligado ou desligado.
+   *
    * `GET /v1/sales/cash-terminals/{id}`
    *
    * @param id ID do terminal (Snowflake)
@@ -90,6 +105,9 @@ export class SalesCashRegisterResource extends Resource {
 
   /**
    * O histórico de turnos.
+   *
+   * Turnos da organização, paginados e filtráveis por terminal e status. O
+   * esperado da gaveta só sai para quem tem `sales.cash_register.supervise`.
    *
    * `GET /v1/sales/cash-sessions`
    *
@@ -112,6 +130,9 @@ export class SalesCashRegisterResource extends Resource {
   /**
    * Os caixas da loja, com o turno aberto.
    *
+   * Lista os terminais da organização com o turno aberto de cada um. Os
+   * desligados só vêm com `include_inactive`.
+   *
    * `GET /v1/sales/cash-terminals`
    *
    * @param query Query string parameters.
@@ -124,6 +145,9 @@ export class SalesCashRegisterResource extends Resource {
   /**
    * Abre o turno do operador no terminal.
    *
+   * Abre o turno com o troco inicial informado. O terminal precisa estar ativo e
+   * sem turno aberto.
+   *
    * `POST /v1/sales/cash-sessions`
    *
    * @param body Request body.
@@ -135,6 +159,9 @@ export class SalesCashRegisterResource extends Resource {
 
   /**
    * Altera, liga ou desliga o terminal.
+   *
+   * Altera nome, série fiscal e limites, ou liga e desliga o terminal. O código
+   * não muda.
    *
    * `PATCH /v1/sales/cash-terminals/{id}`
    *

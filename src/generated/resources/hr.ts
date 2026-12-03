@@ -2039,6 +2039,10 @@ export interface HrPayrollListPayrollItemsQuery {
 export interface HrPayrollListPayrollLinesQuery {
   /** Só as linhas deste vínculo; sem ele, todas. */
   employment_id?: string;
+  /** Tamanho da página. Aparado pelo serviço (padrão 50, teto 200). */
+  page_size?: number;
+  /** Cursor opaco da página anterior. */
+  page_token?: string;
 }
 
 /** Query of `GET /v1/hr/payroll-runs`. */
@@ -2286,6 +2290,15 @@ export class HrPayrollResource extends Resource {
    */
   listPayrollLines(id: string, query?: HrPayrollListPayrollLinesQuery, options?: RequestOptions): Promise<S.HrPayrollLines> {
     return this._http.request({ method: 'GET', path: `/v1/hr/payroll-runs/${seg(id)}/lines`, query, options });
+  }
+
+  /**
+   * Iterates every item of `listPayrollLines`, following `next_page_token` page after page.
+   *
+   * `GET /v1/hr/payroll-runs/{id}/lines`
+   */
+  listPayrollLinesAll(id: string, query?: HrPayrollListPayrollLinesQuery, options?: RequestOptions): Paginator<NonNullable<S.HrPayrollLines["items"]>[number], S.HrPayrollLines> {
+    return new Paginator((page_token) => this.listPayrollLines(id, { ...query, page_token } as HrPayrollListPayrollLinesQuery, options), "items", query?.page_token ?? undefined);
   }
 
   /**
@@ -3765,6 +3778,10 @@ export interface HrPositionsGetOrgChartQuery {
   unit_id?: string;
   /** Níveis abaixo da raiz. Ausente ou 0 = sem limite (teto 20). */
   depth?: number;
+  /** Nós por página. Aparado pelo serviço (padrão 200, teto 500). */
+  page_size?: number;
+  /** Cursor opaco da página anterior. */
+  page_token?: string;
 }
 
 /** Query of `GET /v1/hr/positions`. */
@@ -3840,6 +3857,15 @@ export class HrPositionsResource extends Resource {
    */
   getOrgChart(query?: HrPositionsGetOrgChartQuery, options?: RequestOptions): Promise<S.HrOrgChart> {
     return this._http.request({ method: 'GET', path: `/v1/hr/org-chart`, query, options });
+  }
+
+  /**
+   * Iterates every item of `getOrgChart`, following `next_page_token` page after page.
+   *
+   * `GET /v1/hr/org-chart`
+   */
+  getOrgChartAll(query?: HrPositionsGetOrgChartQuery, options?: RequestOptions): Paginator<NonNullable<S.HrOrgChart["nodes"]>[number], S.HrOrgChart> {
+    return new Paginator((page_token) => this.getOrgChart({ ...query, page_token } as HrPositionsGetOrgChartQuery, options), "nodes", query?.page_token ?? undefined);
   }
 
   /**

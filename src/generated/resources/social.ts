@@ -2073,6 +2073,9 @@ export class SocialResource extends Resource {
   /**
    * Os links públicos de vínculo de uma conexão.
    *
+   * Lista os links públicos gerados para a conexão, para o operador ver e
+   * revogar o que estiver aberto.
+   *
    * `GET /v1/social/connections/{id}/public-links`
    *
    * @param id Id da conexao
@@ -2472,6 +2475,8 @@ export class SocialResource extends Resource {
   /**
    * Revoga um link público de vínculo. A página para de abrir na
    * hora.
+   *
+   * A revogação é definitiva: para abrir de novo, gere outro link.
    *
    * `DELETE /v1/social/public-links/{id}`
    *
