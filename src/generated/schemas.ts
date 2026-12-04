@@ -9297,10 +9297,24 @@ export interface CountLineBody {
   uom_id?: string | null;
 }
 
+/** O comprovante do cartão, com a mesma regra do lote do servidor da loja. */
+export interface CounterCardBody {
+  /** CNPJ da credenciadora (14 posições, com ou sem pontuação). */
+  acquirer_tax_id?: string | null;
+  /** Código de autorização: letras e dígitos, até 20. */
+  authorization: string;
+  /** Bandeira. */
+  brand: SalesCounterCardBrand;
+  entry?: SalesCounterCardEntry | null;
+  /** NSU do comprovante: letras e dígitos, até 20. */
+  nsu: string;
+}
+
 /** Um pagamento. */
 export interface CounterPaymentBody {
   /** Valor que esta forma paga da venda. */
   amount: DecimalText;
+  card?: CounterCardBody | null;
   /** Só `credit_card`: 1 a 24. */
   installments?: number | null;
   /** `cash`, `pix`, `debit_card`, `credit_card` ou `other`. */
@@ -10572,6 +10586,14 @@ export interface CreateOrganizationUnitBody {
    * dentro da organização. Máximo 64 chars.
    */
   parent_unit_id?: string;
+}
+
+/** Pedido de código de pareamento. */
+export interface CreatePairingCodeBody {
+  /** Nome do servidor (ex.: "Loja Centro"). */
+  name: string;
+  /** Depósito da loja (Snowflake). */
+  warehouse_id: string;
 }
 
 /**
@@ -23434,6 +23456,199 @@ export interface ListingBody {
  */
 export type LivenessStep = "turn_left" | "turn_right" | "look_up" | "look_down" | "move_closer";
 
+/** O módulo pago da loja. */
+export interface LocalModuleDto {
+  /** `full`, `read_only` ou `none`. A loja só vende com `full`. */
+  level: string;
+  /**
+   * Fim do período pago (`full`) ou da janela de leitura (`read_only`),
+   * RFC 3339; `null` sem fim agendado ou com `none`.
+   */
+  valid_until: string | null;
+}
+
+/** Lote da fila de saída (até 50 itens). */
+export interface LocalServerBatchBody {
+  /** Itens, na ordem da fila. */
+  items: LocalServerBatchItemDto[];
+}
+
+/** Item do lote. */
+export interface LocalServerBatchItemDto {
+  /** Id do item na fila de saída: a chave de idempotência. */
+  id: string;
+  /**
+   * `counter_sale`, `cash_session_open`, `cash_movement`,
+   * `cash_session_close`, `order_create`, `order_cancel`,
+   * `stock_movement`, `stock_transfer`, `person_create` ou `sales_hourly`.
+   */
+  kind: string;
+  /** Quando aconteceu na loja (RFC 3339). */
+  occurred_at?: string | null;
+  /** Conteúdo do item. */
+  payload: unknown;
+}
+
+/** Resposta do lote. */
+export interface LocalServerBatchResultDto {
+  /** Um resultado por item, na ordem do pedido. */
+  results: LocalServerItemResultDto[];
+  /** Hora do hub (RFC 3339). */
+  server_time: string;
+}
+
+/** Servidor da loja. */
+export interface LocalServerDto {
+  /** Validade do código de pareamento. */
+  code_expires_at: string;
+  /** Cadastro. */
+  created_at: string;
+  /** Id (Snowflake). */
+  id: string;
+  /** Impressão digital da chave pública (16 hex). */
+  key_fingerprint: string | null;
+  /** Último contato assinado. */
+  last_seen_at: string | null;
+  /** Nome dado pelo admin. */
+  name: string;
+  /** Organização. */
+  organization_id: string;
+  /** Pareamento. */
+  paired_at: string | null;
+  /** Revogação. */
+  revoked_at: string | null;
+  /** `pending`, `active` ou `revoked`. */
+  status: string;
+  /** Versão informada no pareamento. */
+  version: string | null;
+  /** Depósito da loja. */
+  warehouse_id: string;
+}
+
+/** Página de feed hub -> loja. */
+export interface LocalServerFeedDto {
+  /**
+   * `products`, `prices`, `barcodes`, `terminals`, `stock`, `customers`
+   * ou `operators`.
+   */
+  collection: string;
+  /** Ids que saíram. */
+  deletes: string[];
+  /** Há mais páginas: chamar de novo com `next_cursor`. */
+  has_more: boolean;
+  /** Cursor da próxima chamada. */
+  next_cursor: string;
+  /** A loja recomeça a coleção antes de aplicar. */
+  reset: boolean;
+  /** Hora do hub (RFC 3339). */
+  server_time: string;
+  /** Linhas novas ou mudadas. */
+  upserts: Record<string, unknown>[];
+}
+
+/** Resultado de um item. */
+export interface LocalServerItemResultDto {
+  /** Motivo (slug). */
+  code: string | null;
+  /**
+   * Registro que o item criou no hub (pessoa do `person_create`, turno,
+   * pedido, movimento): a loja guarda para nao mandar o id dela de novo.
+   */
+  hub_id: string | null;
+  /** Id do item. */
+  id: string;
+  /** Detalhe. */
+  message: string | null;
+  /** Pedido criado no hub. */
+  order_id: string | null;
+  /** `accepted`, `duplicate`, `refused` ou `retry`. */
+  status: string;
+}
+
+/** Lista dos servidores da organização. */
+export interface LocalServerListDto {
+  /** Servidores, do mais novo ao mais antigo. */
+  items: LocalServerDto[];
+}
+
+/** Pedido de pareamento, como o servidor da loja envia. */
+export interface LocalServerPairBody {
+  /** Código de uso único. */
+  code: string;
+  /** Chave pública Ed25519 (32 bytes, base64url sem preenchimento). */
+  public_key: string;
+  /** Versão do servidor. */
+  version?: string | null;
+}
+
+/** Resposta do pareamento. */
+export interface LocalServerPairedDto {
+  /**
+   * Chaves públicas Ed25519 (base64url sem preenchimento) que assinam o
+   * pacote do App servido pela loja. A loja soma às do build.
+   * Só são confiáveis porque o pareamento anda em canal autenticado (TLS
+   * do hub com certificado conferido e código de uso único). Vazia quando
+   * o hub não tem chave configurada.
+   */
+  app_bundle_keys: string[];
+  /** Nome. */
+  name: string;
+  nfce_series: LocalServerReservedSeriesDto | null;
+  /** Organização. */
+  organization_id: string;
+  /** Id do servidor (vai no `x-fz-server`). */
+  server_id: string;
+  /** Hora do hub (RFC 3339). */
+  server_time: string;
+  /** Tenant. */
+  tenant_id: string;
+  /** Depósito. */
+  warehouse_id: string;
+}
+
+/** Código de pareamento: aparece uma vez só. */
+export interface LocalServerPairingCodeDto {
+  /** Código de uso único, digitado no `pdv-server pair`. */
+  code: string;
+  /** Validade do código. */
+  expires_at: string;
+  /** O servidor criado (`pending`). */
+  server: LocalServerDto;
+}
+
+/** Série de NFC-e reservada no pareamento. */
+export interface LocalServerReservedSeriesDto {
+  /** Último número já usado na série: a loja começa no seguinte. */
+  last_number: number;
+  /** Série (501-889). */
+  series: number;
+}
+
+/** Marcas das coleções do feed. */
+export interface LocalServerSeqDto {
+  /**
+   * O que este hub sabe receber além do lote básico.
+   * `store_note`: venda com NFC-e da loja e o item `nfce_contingency`. Sem
+   * ela a loja segura essas vendas na fila. `local_module`: a resposta
+   * traz `LocalServerSeqDto::local_module`; sem ela a loja
+   * não trava.
+   */
+  capabilities: string[];
+  /** Uma por coleção que o hub sabe marcar; as outras a loja consulta sempre. */
+  collections: LocalServerSeqItemDto[];
+  local_module: LocalModuleDto | null;
+  /** Hora do hub (RFC 3339). */
+  server_time: string;
+}
+
+/** Marca de uma coleção do feed. */
+export interface LocalServerSeqItemDto {
+  /** `products`, `prices`, `barcodes` ou `terminals`. */
+  collection: string;
+  /** Opaca. Igual à da leitura anterior: nada novo na coleção. */
+  seq: string;
+}
+
 /** Município do catálogo. */
 export interface LocationCityDto {
   /** Código IBGE do município (`cMun` da NF-e). Vazio fora do Brasil. */
@@ -26674,6 +26889,14 @@ export interface MarketingLeadActivity {
  * valores, o fio é texto.
  */
 export type MarketingLeadActivityKind = "created" | "status_changed" | "note" | "owner_changed" | "blocked" | "delivered" | "contacted" | "replied" | "stage_changed" | "task_done" | "interaction" | "qualified" | "handed_off" | "quote_opened" | "merged" | "form_submitted";
+
+/** O lead entrando num funil. */
+export interface MarketingLeadCardInput {
+  /** O funil (Snowflake). */
+  funnel_id: string;
+  /** A etapa do funil onde o cartão nasce. Ausente = a etapa de entrada. */
+  stage_id?: string;
+}
 
 /**
  * `409` de lead duplicado: o envelope de erro de sempre, com
@@ -31546,6 +31769,41 @@ export interface NewTransactionBody {
   currency: string;
   /** 2 a 500 lançamentos somando zero. */
   entries: NewEntryBody[];
+}
+
+/** NFC-e de contingência da loja em conflito com o hub. */
+export interface NfceConflictDto {
+  /** Chave de acesso (44 posições). */
+  access_key: string;
+  /** Quando o conflito foi visto (RFC 3339). */
+  conflict_at: string;
+  /** O XML assinado da nota já chegou ao hub. */
+  has_xml: boolean;
+  /** O que fazer, em texto para a tela. */
+  message: string;
+  /** Número da NFC-e. */
+  number: number;
+  /** Venda do hub; ausente quando o hub recusou a venda. */
+  order_id: string | null;
+  /**
+   * `hub_note_exists` (a venda já tinha nota do hub) ou `sale_refused`
+   * (o hub recusou a venda e a nota ficou sem venda).
+   */
+  reason: string;
+  /** Série da NFC-e. */
+  series: number;
+  /** Servidor da loja que emitiu a nota. */
+  server_id: string;
+  /** Nome do servidor. */
+  server_name: string;
+}
+
+/** Página de conflitos de NFC-e. */
+export interface NfceConflictPageDto {
+  /** Conflitos, do mais novo ao mais antigo. */
+  items: NfceConflictDto[];
+  /** Vazio = última página. */
+  next_page_token: string;
 }
 
 /** Endereço (`enderEmit`/`enderDest`). */
@@ -39349,6 +39607,29 @@ export interface SalesCommissionStatementLineDto {
   sale_count: number;
 }
 
+/** Bandeira do cartão: só documenta os valores, o fio é texto. */
+export type SalesCounterCardBrand = "visa" | "mastercard" | "amex" | "sorocred" | "diners" | "elo" | "hipercard" | "aura" | "cabal" | "alelo" | "other";
+
+/** O comprovante do cartão gravado no pagamento. */
+export interface SalesCounterCardDto {
+  /**
+   * CNPJ da credenciadora, só dígitos e letras; `null` quando o caixa não
+   * mandou.
+   */
+  acquirer_tax_id: string | null;
+  /** Autorização, maiúscula. */
+  authorization: string;
+  /** Bandeira, minúscula. */
+  brand: SalesCounterCardBrand;
+  /** `pos` ou `tef`. */
+  entry: SalesCounterCardEntry;
+  /** NSU, maiúsculo. */
+  nsu: string;
+}
+
+/** Como o cartão foi cobrado: só documenta os valores, o fio é texto. */
+export type SalesCounterCardEntry = "pos" | "tef";
+
 /** O cliente, lido agora no `iam` (vazio quando ele não respondeu). */
 export interface SalesCounterCustomerDto {
   /** CPF ou CNPJ da pessoa. */
@@ -39409,6 +39690,7 @@ export interface SalesCounterMethodTotalDto {
 export interface SalesCounterPaymentDto {
   /** Quanto esta forma abate do total. */
   amount: DecimalText;
+  card: SalesCounterCardDto | null;
   /** Troco devolvido; só no dinheiro, zero nas outras formas. */
   change_amount: DecimalText;
   /** Parcelas; só no crédito, 1 nas outras formas. */

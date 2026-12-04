@@ -42,6 +42,7 @@ export class AuthResource extends Resource {
    * de API ou sessão dentro de um cliente não aceitam.
    *
    * `POST /v1/auth/accountant/accept`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -58,6 +59,7 @@ export class AuthResource extends Resource {
    * inválido, expirado ou já usado responde `401`, sem distinguir os casos.
    *
    * `POST /v1/auth/login-invite/accept` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -72,6 +74,7 @@ export class AuthResource extends Resource {
    * O front usa para mostrar a faixa de "voltar ao escritório".
    *
    * `GET /v1/auth/accountant/current`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -88,6 +91,7 @@ export class AuthResource extends Resource {
    * e-mail e só quando um único tenant o atende (sem e-mail, lista vazia).
    *
    * `GET /v1/auth/sso/discover` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -103,6 +107,7 @@ export class AuthResource extends Resource {
    * cumprido e o mesmo prazo de vida. O token anterior deixa de valer.
    *
    * `POST /v1/auth/accountant/clients/{link_id}/enter`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param linkId ID do vínculo
    * @param options Per-call overrides.
@@ -121,6 +126,7 @@ export class AuthResource extends Resource {
    * canal o `404` é o mesmo de host desconhecido.
    *
    * `GET /v1/auth/entry-config` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -157,6 +163,7 @@ export class AuthResource extends Resource {
    * - `503` - `iam` indisponível
    *
    * `POST /v1/auth/ingress/challenge` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -187,6 +194,7 @@ export class AuthResource extends Resource {
    * - `503` - `iam` ou o verificador indisponível
    *
    * `POST /v1/auth/ingress/complete` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -202,6 +210,7 @@ export class AuthResource extends Resource {
    * deixa de valer.
    *
    * `POST /v1/auth/accountant/leave`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -215,6 +224,7 @@ export class AuthResource extends Resource {
    * Só com a sessão do escritório: de dentro de um cliente, volte primeiro.
    *
    * `GET /v1/auth/accountant/clients`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -250,6 +260,7 @@ export class AuthResource extends Resource {
    * - `503`: `auth` indisponível
    *
    * `POST /v1/auth/login` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -265,6 +276,7 @@ export class AuthResource extends Resource {
    * (`422` `login_revoke_link_invalid`), para não dizer quais sessões existem.
    *
    * `POST /v1/auth/login-alert/not-me` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -282,6 +294,7 @@ export class AuthResource extends Resource {
    * neutra de domínio não configurado.
    *
    * `GET /v1/auth/login-domain` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -306,6 +319,7 @@ export class AuthResource extends Resource {
    * - `503`: `iam` indisponível
    *
    * `POST /v1/auth/login/tenant` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -330,6 +344,7 @@ export class AuthResource extends Resource {
    * - `503`: `iam` indisponível
    *
    * `POST /v1/auth/login/verification/send` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -353,6 +368,7 @@ export class AuthResource extends Resource {
    * - `503`: `iam` indisponível
    *
    * `POST /v1/auth/login/verification/verify` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -385,6 +401,7 @@ export class AuthResource extends Resource {
    *  invalidada e o cliente deve repetir.
    *
    * `POST /v1/auth/logout`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -410,6 +427,7 @@ export class AuthResource extends Resource {
    * checagem de sessão, da qual todo o resto da aplicação depende.
    *
    * `GET /v1/auth/me`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -430,6 +448,7 @@ export class AuthResource extends Resource {
    * - `503`: `auth` indisponível
    *
    * `POST /v1/auth/password-reset/confirm` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -454,6 +473,7 @@ export class AuthResource extends Resource {
    * - `400` - body inválido / campos ausentes
    *
    * `POST /v1/auth/password-reset/request` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -468,6 +488,7 @@ export class AuthResource extends Resource {
    * O vínculo termina e o escritório perde o acesso à organização do cliente.
    *
    * `DELETE /v1/auth/accountant/clients/{link_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param linkId ID do vínculo
    * @param options Per-call overrides.
@@ -497,6 +518,7 @@ export class AuthResource extends Resource {
    * - `503`: store de sessão indisponível, ou o registro da plataforma não gravou a abertura
    *
    * `POST /v1/auth/ghost/redeem` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.

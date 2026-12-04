@@ -53,6 +53,7 @@ export class PayAccountingResource extends Resource {
    * Ativo, passivo e patrimônio líquido pelo saldo das contas na data.
    *
    * `GET /v1/pay/accounting/balance-sheet`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -68,6 +69,7 @@ export class PayAccountingResource extends Resource {
    * resultado.
    *
    * `GET /v1/pay/accounting/income-statement`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -82,6 +84,7 @@ export class PayAccountingResource extends Resource {
    * A classe efetiva é a gravada ou, sem ela, a sugerida para a conta.
    *
    * `GET /v1/pay/accounting/dre-classes`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -95,6 +98,7 @@ export class PayAccountingResource extends Resource {
    * Sem classe, a conta volta para a sugerida.
    *
    * `PUT /v1/pay/accounting/dre-classes/{account_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param accountId Conta contábil
    * @param body Request body.
@@ -110,6 +114,7 @@ export class PayAccountingResource extends Resource {
    * Junta a DRE da janela com o PMR e o PMP dos títulos baixados nela.
    *
    * `GET /v1/pay/accounting/working-capital`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -254,6 +259,7 @@ export class PayAcquiringResource extends Resource {
    * sub-conta **dentro do tenant** - id de outro tenant responde `404`.
    *
    * `POST /v1/pay/recipients/{id}/account-session`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal da sub-conta
    * @param options Per-call overrides.
@@ -269,6 +275,7 @@ export class PayAcquiringResource extends Resource {
    * agenda dos próximos dias.
    *
    * `GET /v1/pay/acquirer-receivables`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -289,6 +296,7 @@ export class PayAcquiringResource extends Resource {
    * os centavos de um valor voltam a ser só um valor.
    *
    * `GET /v1/pay/sandbox/amounts`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -312,6 +320,7 @@ export class PayAcquiringResource extends Resource {
    * recusado citando o provedor, antes de qualquer coisa ser gravada.
    *
    * `POST /v1/pay/card-receivables/{id}/anticipate`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal da PARCELA do cronograma (não do título)
    * @param body Request body.
@@ -332,6 +341,7 @@ export class PayAcquiringResource extends Resource {
    * dividido ontem.
    *
    * `POST /v1/pay/split-profiles/{id}/versions`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Perfil
    * @param body Request body.
@@ -347,6 +357,7 @@ export class PayAcquiringResource extends Resource {
    * O intent fica `canceled` e o desfecho traz a `redirect_url` de volta ao app.
    *
    * `POST /v1/pay/public/card-intents/{token}/cancel` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco do intent
    * @param options Per-call overrides.
@@ -380,6 +391,7 @@ export class PayAcquiringResource extends Resource {
    * capturada.
    *
    * `POST /v1/pay/charges/{id}/capture`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal da cobrança
    * @param body Request body.
@@ -395,6 +407,7 @@ export class PayAcquiringResource extends Resource {
    * É a chave pública do adquirente que atende o intent.
    *
    * `GET /v1/pay/public/card-intents/{token}/card-key` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco do intent
    * @param options Per-call overrides.
@@ -411,6 +424,7 @@ export class PayAcquiringResource extends Resource {
    * do à vista pode não ser o do parcelado.
    *
    * `GET /v1/pay/public/links/{token}/card-key` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco do link
    * @param query Query string parameters.
@@ -433,6 +447,7 @@ export class PayAcquiringResource extends Resource {
    * responde ausência, nunca uma chave vazia.
    *
    * `GET /v1/pay/acquiring/card-public-key`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -450,6 +465,7 @@ export class PayAcquiringResource extends Resource {
    * integração está certa quando não está.
    *
    * `GET /v1/pay/sandbox/cards`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -464,6 +480,7 @@ export class PayAcquiringResource extends Resource {
    * meio de pagamento do Billing.
    *
    * `POST /v1/pay/public/card-intents/{token}/complete` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco do intent
    * @param body Request body.
@@ -484,6 +501,7 @@ export class PayAcquiringResource extends Resource {
    * mesmo estado sozinho.
    *
    * `POST /v1/pay/saved-cards/{id}/confirm`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake do cartão salvo
    * @param body Request body.
@@ -499,6 +517,7 @@ export class PayAcquiringResource extends Resource {
    * Só vale com um desafio pendente; o desfecho traz a `redirect_url`.
    *
    * `POST /v1/pay/public/card-intents/{token}/confirm` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco do intent
    * @param options Per-call overrides.
@@ -514,6 +533,7 @@ export class PayAcquiringResource extends Resource {
    * sistema; o número do cartão nunca passa pelo app.
    *
    * `POST /v1/pay/card-intents`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -542,6 +562,7 @@ export class PayAcquiringResource extends Resource {
    * cobrança depois do desafio.
    *
    * `POST /v1/pay/charges`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -558,6 +579,7 @@ export class PayAcquiringResource extends Resource {
    * `created = false` - um título, um endereço.
    *
    * `POST /v1/pay/payment-links`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -592,6 +614,7 @@ export class PayAcquiringResource extends Resource {
    * cobranças com espelho de split é liberada naquele provedor.
    *
    * `POST /v1/pay/recipients`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -611,6 +634,7 @@ export class PayAcquiringResource extends Resource {
    * cliente nunca vê quebrado, enxergando uma linha única de tarifa.
    *
    * `POST /v1/pay/split-profiles`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -626,6 +650,7 @@ export class PayAcquiringResource extends Resource {
    * leitura: quem não pode criar um intent daquele propósito não lê o estado.
    *
    * `GET /v1/pay/card-intents/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do intent
    * @param options Per-call overrides.
@@ -641,6 +666,7 @@ export class PayAcquiringResource extends Resource {
    * (anti-enumeração), nunca confirma existência cruzada.
    *
    * `GET /v1/pay/charges/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal da cobrança
    * @param options Per-call overrides.
@@ -657,6 +683,7 @@ export class PayAcquiringResource extends Resource {
    * verificação, com o saldo ainda reservado.
    *
    * `GET /v1/pay/payouts/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Saque
    * @param options Per-call overrides.
@@ -703,6 +730,7 @@ export class PayAcquiringResource extends Resource {
    * mesma, para que a rota não sirva de oráculo de existência.
    *
    * `GET /v1/pay/recipients/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal do recipient
    * @param options Per-call overrides.
@@ -720,6 +748,7 @@ export class PayAcquiringResource extends Resource {
    * de versão: a ativa de hoje pode não ser a de então.
    *
    * `GET /v1/pay/split-profiles/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Perfil
    * @param options Per-call overrides.
@@ -738,6 +767,7 @@ export class PayAcquiringResource extends Resource {
    * recalculado com a regra que valia no momento da emissão.
    *
    * `GET /v1/pay/split-profiles/{id}/versions/{version}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Perfil
    * @param version Versão fixada
@@ -758,6 +788,7 @@ export class PayAcquiringResource extends Resource {
    * interna; só o `pay` verifica o HMAC e efetua a liquidação.
    *
    * `POST /v1/psp/webhooks/{provider}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param provider Código do PSP de origem (`stripe`, `pagarme`, `pluggo`, `amivu`)
    * @param body Request body.
@@ -774,6 +805,7 @@ export class PayAcquiringResource extends Resource {
    * caller: o mesmo cálculo que o pagamento refaz.
    *
    * `GET /v1/pay/public/links/{token}/installments` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco do link
    * @param options Per-call overrides.
@@ -791,6 +823,7 @@ export class PayAcquiringResource extends Resource {
    * integração não invalida o teste que já foi escrito.
    *
    * `POST /v1/pay/sandbox/card-tokens`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -808,6 +841,7 @@ export class PayAcquiringResource extends Resource {
    * os da sessão da sub-conta, porque o link age na conta do recebedor.
    *
    * `POST /v1/pay/recipients/{id}/kyc-link`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal da sub-conta
    * @param options Per-call overrides.
@@ -825,6 +859,7 @@ export class PayAcquiringResource extends Resource {
    * não saem daqui: são do operador.
    *
    * `GET /v1/pay/charges`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -849,6 +884,7 @@ export class PayAcquiringResource extends Resource {
    * saque vem com as pernas e o andamento de cada uma no adquirente.
    *
    * `GET /v1/pay/payouts`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -878,6 +914,7 @@ export class PayAcquiringResource extends Resource {
    * diferença entre o que foi vendido e o que já está disponível.
    *
    * `GET /v1/pay/charges/{id}/receivables`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal da cobrança
    * @param query Query string parameters.
@@ -905,6 +942,7 @@ export class PayAcquiringResource extends Resource {
    * estar aprovado no adquirente, ele existe aqui mas não pode receber repasse.
    *
    * `GET /v1/pay/recipients`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -929,6 +967,7 @@ export class PayAcquiringResource extends Resource {
    * assinatura será paga. Só bandeira, quatro últimos dígitos e validade.
    *
    * `GET /v1/pay/saved-cards`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -953,6 +992,7 @@ export class PayAcquiringResource extends Resource {
    * cursor opaco.
    *
    * `GET /v1/pay/split-profiles`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -979,6 +1019,7 @@ export class PayAcquiringResource extends Resource {
    * responde por uma cobrança específica.
    *
    * `GET /v1/pay/split-profiles/{id}/versions`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Perfil
    * @param options Per-call overrides.
@@ -1001,6 +1042,7 @@ export class PayAcquiringResource extends Resource {
    * Entre a migração e a confirmação **ele não emite** - é deliberado.
    *
    * `POST /v1/pay/recipients/{id}/migrate`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal da sub-conta a aposentar
    * @param body Request body.
@@ -1018,6 +1060,7 @@ export class PayAcquiringResource extends Resource {
    * que pagasse os dois só descobriria depois.
    *
    * `POST /v1/pay/public/links/{token}/pay` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco do link
    * @param body Request body.
@@ -1034,6 +1077,7 @@ export class PayAcquiringResource extends Resource {
    * primeiro, uma perna por adquirente.
    *
    * `GET /v1/pay/payouts/quote`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1053,6 +1097,7 @@ export class PayAcquiringResource extends Resource {
    * provedor continua bloqueada.
    *
    * `POST /v1/pay/recipients/{id}/refresh`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal do recipient
    * @param options Per-call overrides.
@@ -1076,6 +1121,7 @@ export class PayAcquiringResource extends Resource {
    * : o dinheiro não volta duas vezes ao pagador.
    *
    * `POST /v1/pay/charges/{id}/refund`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal da cobrança
    * @param body Request body.
@@ -1093,6 +1139,7 @@ export class PayAcquiringResource extends Resource {
    * sozinha até o fim.
    *
    * `POST /v1/pay/payouts`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1107,6 +1154,7 @@ export class PayAcquiringResource extends Resource {
    * Devolve só o que a página hospedada mostra: propósito, valor e validade.
    *
    * `GET /v1/pay/public/card-intents/{token}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco do intent
    * @param options Per-call overrides.
@@ -1123,6 +1171,7 @@ export class PayAcquiringResource extends Resource {
    * adquirente, nunca a tela.
    *
    * `GET /v1/pay/public/links/{token}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco do link
    * @param options Per-call overrides.
@@ -1139,6 +1188,7 @@ export class PayAcquiringResource extends Resource {
    * exigiria cancelar a cobrança.
    *
    * `POST /v1/pay/payment-links/{id}/revoke`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake do link
    * @param body Request body.
@@ -1160,6 +1210,7 @@ export class PayAcquiringResource extends Resource {
    * assinatura.
    *
    * `POST /v1/pay/saved-cards/{id}/revoke`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake do cartão salvo
    * @param body Request body.
@@ -1181,6 +1232,7 @@ export class PayAcquiringResource extends Resource {
    * preciso concluir o desafio no navegador e confirmar.
    *
    * `POST /v1/pay/saved-cards`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1199,6 +1251,7 @@ export class PayAcquiringResource extends Resource {
    * emitidas não mudam.
    *
    * `POST /v1/pay/split-profiles/{id}/active`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Perfil
    * @param body Request body.
@@ -1220,6 +1273,7 @@ export class PayAcquiringResource extends Resource {
    * com dinheiro real de por meio.
    *
    * `POST /v1/pay/charges/{id}/simulate-chargeback`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal da cobrança
    * @param options Per-call overrides.
@@ -1236,6 +1290,7 @@ export class PayAcquiringResource extends Resource {
    * nunca postou no ledger. Uma cobrança PAGA não pode expirar: devolve `422`.
    *
    * `POST /v1/pay/charges/{id}/simulate-outcome`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal da cobrança
    * @param body Request body.
@@ -1254,6 +1309,7 @@ export class PayAcquiringResource extends Resource {
    * paga devolve-a sem reliquidar.
    *
    * `POST /v1/pay/charges/{id}/simulate-paid`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal da cobrança
    * @param options Per-call overrides.
@@ -1273,6 +1329,7 @@ export class PayAcquiringResource extends Resource {
    * precisar de trinta dias.
    *
    * `POST /v1/pay/charges/{id}/simulate-receivables-release`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake decimal da cobrança
    * @param options Per-call overrides.
@@ -1303,6 +1360,7 @@ export class PayApprovalFlowsResource extends Resource {
    * `RequestContext`.
    *
    * `GET /v1/pay/approval-flows/{id}/approvers`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Fluxo
    * @param options Per-call overrides.
@@ -1318,6 +1376,7 @@ export class PayApprovalFlowsResource extends Resource {
    * gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/approval-flows`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1333,6 +1392,7 @@ export class PayApprovalFlowsResource extends Resource {
    * Retorna `404` se não encontrado no escopo do tenant.
    *
    * `DELETE /v1/pay/approval-flows/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Fluxo
    * @param options Per-call overrides.
@@ -1348,6 +1408,7 @@ export class PayApprovalFlowsResource extends Resource {
    * pelo `RequestContext`.
    *
    * `GET /v1/pay/approval-flows`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1372,6 +1433,7 @@ export class PayApprovalFlowsResource extends Resource {
    * `resolved == false` e `flow` é `null`. CC tem precedência sobre BU.
    *
    * `POST /v1/pay/approval-flows/resolve`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1387,6 +1449,7 @@ export class PayApprovalFlowsResource extends Resource {
    * Recriar era a única saída e quebrava o vínculo com instâncias já submetidas.
    *
    * `PATCH /v1/pay/approval-flows/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Fluxo de aprovação
    * @param body Request body.
@@ -1419,6 +1482,7 @@ export class PayApprovalInstancesResource extends Resource {
    * nunca vem do body.
    *
    * `POST /v1/pay/approval-steps/{step_instance_id}/decide`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param stepInstanceId Etapa da instância
    * @param body Request body.
@@ -1435,6 +1499,7 @@ export class PayApprovalInstancesResource extends Resource {
    * escopo do tenant.
    *
    * `GET /v1/pay/approval-instances/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Instância
    * @param options Per-call overrides.
@@ -1451,6 +1516,7 @@ export class PayApprovalInstancesResource extends Resource {
    * pelo `RequestContext`.
    *
    * `GET /v1/pay/approval-instances`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1476,6 +1542,7 @@ export class PayApprovalInstancesResource extends Resource {
    * `RequestContext` - nunca vêm do body.
    *
    * `POST /v1/pay/approval-instances`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1504,6 +1571,7 @@ export class PayBankAccountsResource extends Resource {
    * gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/bank-accounts`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1519,6 +1587,7 @@ export class PayBankAccountsResource extends Resource {
    * histórico da conciliação sem origem. Retorna `200 OK` com `{ deleted: bool }`.
    *
    * `DELETE /v1/pay/bank-accounts/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Conta bancária
    * @param options Per-call overrides.
@@ -1534,6 +1603,7 @@ export class PayBankAccountsResource extends Resource {
    * `200 OK` com `BankAccountsListDto`.
    *
    * `GET /v1/pay/bank-accounts`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1558,6 +1628,7 @@ export class PayBankAccountsResource extends Resource {
    * Retorna `404` se não encontrada no escopo do tenant.
    *
    * `PATCH /v1/pay/bank-accounts/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Conta bancária
    * @param body Request body.
@@ -1593,6 +1664,7 @@ export class PayBudgetsResource extends Resource {
    * Pede uma permissão própria, separada de editar.
    *
    * `POST /v1/pay/budgets/{id}/approve`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Orçamento
    * @param options Per-call overrides.
@@ -1607,6 +1679,7 @@ export class PayBudgetsResource extends Resource {
    * O ano fica sem orçamento aprovado até outro rascunho ser aprovado.
    *
    * `POST /v1/pay/budgets/{id}/archive`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Orçamento
    * @param options Per-call overrides.
@@ -1623,6 +1696,7 @@ export class PayBudgetsResource extends Resource {
    * como `unbudgeted`. Desvio é realizado menos orçado.
    *
    * `GET /v1/pay/budgets/{id}/comparison`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Orçamento
    * @param options Per-call overrides.
@@ -1640,6 +1714,7 @@ export class PayBudgetsResource extends Resource {
    * vivos mais próximos e é arredondado a 2 casas.
    *
    * `POST /v1/pay/budgets`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1654,6 +1729,7 @@ export class PayBudgetsResource extends Resource {
    * Aprovado e arquivado ficam no histórico.
    *
    * `DELETE /v1/pay/budgets/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Orçamento
    * @param options Per-call overrides.
@@ -1668,6 +1744,7 @@ export class PayBudgetsResource extends Resource {
    * Linhas em ordem de conta, centro e mês.
    *
    * `GET /v1/pay/budgets/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Orçamento
    * @param options Per-call overrides.
@@ -1683,6 +1760,7 @@ export class PayBudgetsResource extends Resource {
    * totais de receita e despesa.
    *
    * `GET /v1/pay/budgets`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1708,6 +1786,7 @@ export class PayBudgetsResource extends Resource {
    * centro junto com ancestral na mesma conta; até 20 mil linhas.
    *
    * `PUT /v1/pay/budgets/{id}/lines`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Orçamento
    * @param body Request body.
@@ -1723,6 +1802,7 @@ export class PayBudgetsResource extends Resource {
    * Aprovado e arquivado não mudam: para revisar, crie uma cópia.
    *
    * `PATCH /v1/pay/budgets/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Orçamento
    * @param body Request body.
@@ -1752,6 +1832,7 @@ export class PayBusinessUnitsResource extends Resource {
    * gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/business-units`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1767,6 +1848,7 @@ export class PayBusinessUnitsResource extends Resource {
    * Retorna `404` se não encontrada no escopo do tenant.
    *
    * `DELETE /v1/pay/business-units/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Unidade
    * @param options Per-call overrides.
@@ -1782,6 +1864,7 @@ export class PayBusinessUnitsResource extends Resource {
    * pelo `RequestContext`.
    *
    * `GET /v1/pay/business-units`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1806,6 +1889,7 @@ export class PayBusinessUnitsResource extends Resource {
    * Retorna `404` se não encontrada no escopo do tenant.
    *
    * `PATCH /v1/pay/business-units/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Unidade
    * @param body Request body.
@@ -1848,6 +1932,7 @@ export class PayCategoriesResource extends Resource {
    * sem histórico devolve lista vazia.
    *
    * `GET /v1/pay/categories/suggestions`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1863,6 +1948,7 @@ export class PayCategoriesResource extends Resource {
    * via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/categories`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1878,6 +1964,7 @@ export class PayCategoriesResource extends Resource {
    * Retorna `404` se não encontrada no escopo do tenant.
    *
    * `DELETE /v1/pay/categories/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Categoria
    * @param options Per-call overrides.
@@ -1893,6 +1980,7 @@ export class PayCategoriesResource extends Resource {
    * pelo `RequestContext`.
    *
    * `GET /v1/pay/categories`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1917,6 +2005,7 @@ export class PayCategoriesResource extends Resource {
    * Retorna `404` se não encontrada no escopo do tenant.
    *
    * `PATCH /v1/pay/categories/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Categoria
    * @param body Request body.
@@ -1957,6 +2046,7 @@ export class PayChargeInstructionsResource extends Resource {
    * não existe Snowflake aqui.
    *
    * `DELETE /v1/pay/charge-instructions/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Forma de cobrança (pix | boleto | bank_transfer | card | other)
    * @param query Query string parameters.
@@ -1976,6 +2066,7 @@ export class PayChargeInstructionsResource extends Resource {
    * não que a forma esteja indisponível.
    *
    * `GET /v1/pay/charge-instructions`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2004,6 +2095,7 @@ export class PayChargeInstructionsResource extends Resource {
    * duplicar.
    *
    * `PUT /v1/pay/charge-instructions`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2035,6 +2127,7 @@ export class PayChargeTermsTemplatesResource extends Resource {
    * É molde, não regra viva: a emissão copia os valores para dentro da cobrança.
    *
    * `POST /v1/pay/charge-terms-templates`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2052,6 +2145,7 @@ export class PayChargeTermsTemplatesResource extends Resource {
    * foram copiadas na emissão e continuam valendo para ela.
    *
    * `DELETE /v1/pay/charge-terms-templates/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da condição (Snowflake decimal)
    * @param options Per-call overrides.
@@ -2068,6 +2162,7 @@ export class PayChargeTermsTemplatesResource extends Resource {
    * possível sem recadastrar.
    *
    * `GET /v1/pay/charge-terms-templates/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da condição (Snowflake decimal)
    * @param options Per-call overrides.
@@ -2087,6 +2182,7 @@ export class PayChargeTermsTemplatesResource extends Resource {
    * padrão do tenant.
    *
    * `GET /v1/pay/charge-terms-templates`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2116,6 +2212,7 @@ export class PayChargeTermsTemplatesResource extends Resource {
    * combinado com o pagador ontem.
    *
    * `PATCH /v1/pay/charge-terms-templates/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da condição (Snowflake decimal)
    * @param body Request body.
@@ -2154,6 +2251,7 @@ export class PayChartOfAccountsResource extends Resource {
    * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/chart-of-accounts`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2170,6 +2268,7 @@ export class PayChartOfAccountsResource extends Resource {
    * Content` em sucesso. Retorna `404` se não encontrada.
    *
    * `DELETE /v1/pay/chart-of-accounts/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Conta contábil
    * @param options Per-call overrides.
@@ -2185,6 +2284,7 @@ export class PayChartOfAccountsResource extends Resource {
    * pelo `RequestContext` - o backend filtra pelo `tenant_id` automaticamente.
    *
    * `GET /v1/pay/chart-of-accounts`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2210,6 +2310,7 @@ export class PayChartOfAccountsResource extends Resource {
    * `SeedDefaultChartResultDto`. Não requer body (body vazio `{}` também aceito).
    *
    * `POST /v1/pay/chart-of-accounts/seed-default`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2226,6 +2327,7 @@ export class PayChartOfAccountsResource extends Resource {
    * Para listagem paginada use `GET /v1/pay/chart-of-accounts`.
    *
    * `GET /v1/pay/chart-of-accounts/tree`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2241,6 +2343,7 @@ export class PayChartOfAccountsResource extends Resource {
    * atualizado. Retorna `404` se não encontrada no escopo do tenant.
    *
    * `PATCH /v1/pay/chart-of-accounts/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Conta contábil
    * @param body Request body.
@@ -2277,6 +2380,7 @@ export class PayCommentsResource extends Resource {
    * fora do sistema.
    *
    * `POST /v1/pay/payables/{id}/comments`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do título a pagar
    * @param body Request body.
@@ -2293,6 +2397,7 @@ export class PayCommentsResource extends Resource {
    * escopo do título de cobrança.
    *
    * `POST /v1/pay/receivables/{id}/comments`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do título a receber
    * @param body Request body.
@@ -2309,6 +2414,7 @@ export class PayCommentsResource extends Resource {
    * que a discussão aconteceu.
    *
    * `GET /v1/pay/payables/{id}/comments`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do título a pagar
    * @param query Query string parameters.
@@ -2333,6 +2439,7 @@ export class PayCommentsResource extends Resource {
    * Lista os comentários do título a receber, paginados por cursor opaco.
    *
    * `GET /v1/pay/receivables/{id}/comments`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do título a receber
    * @param query Query string parameters.
@@ -2360,6 +2467,7 @@ export class PayCommentsResource extends Resource {
    * comentário para outro registro.
    *
    * `PATCH /v1/pay/comments/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do comentário
    * @param body Request body.
@@ -2401,6 +2509,7 @@ export class PayContractsResource extends Resource {
    * poder entrar nas linhas dos boletins de medição.
    *
    * `POST /v1/pay/contracts/{id}/items`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Contrato
    * @param body Request body.
@@ -2417,6 +2526,7 @@ export class PayContractsResource extends Resource {
    * valor antigo até a tabela ser completada.
    *
    * `POST /v1/pay/contracts/{id}/readjust`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Contrato
    * @param body Request body.
@@ -2432,6 +2542,7 @@ export class PayContractsResource extends Resource {
    * Pede uma permissão própria, separada de editar.
    *
    * `POST /v1/pay/contracts/{id}/measurements/{measurement_id}/approve`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Contrato
    * @param measurementId Boletim
@@ -2449,6 +2560,7 @@ export class PayContractsResource extends Resource {
    * do próximo ciclo emitido.
    *
    * `POST /v1/pay/contracts`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2464,6 +2576,7 @@ export class PayContractsResource extends Resource {
    * `409`; enquanto em rascunho, o boletim pode ser trocado inteiro.
    *
    * `POST /v1/pay/contracts/{id}/measurements`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Contrato
    * @param body Request body.
@@ -2480,6 +2593,7 @@ export class PayContractsResource extends Resource {
    * é o que ficou congelado nela.
    *
    * `GET /v1/pay/contracts/{id}/measurements/{measurement_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Contrato
    * @param measurementId Boletim
@@ -2497,6 +2611,7 @@ export class PayContractsResource extends Resource {
    * se não existisse.
    *
    * `GET /v1/pay/contracts/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Contrato
    * @param options Per-call overrides.
@@ -2513,6 +2628,7 @@ export class PayContractsResource extends Resource {
    * chamador alcança.
    *
    * `GET /v1/pay/contracts`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2537,6 +2653,7 @@ export class PayContractsResource extends Resource {
    * do boletim.
    *
    * `GET /v1/pay/contracts/{id}/measurements`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Contrato
    * @param options Per-call overrides.
@@ -2551,6 +2668,7 @@ export class PayContractsResource extends Resource {
    * A tabela é do tenant: quem administra grava a variação mensal publicada.
    *
    * `GET /v1/pay/index-rates`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2566,6 +2684,7 @@ export class PayContractsResource extends Resource {
    * dele, no fim do termo seguinte.
    *
    * `POST /v1/pay/contracts/{id}/non-renewal`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Contrato
    * @param options Per-call overrides.
@@ -2580,6 +2699,7 @@ export class PayContractsResource extends Resource {
    * `missing` lista os meses da janela que faltam na tabela do índice.
    *
    * `POST /v1/pay/contracts/{id}/readjust/preview`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Contrato
    * @param options Per-call overrides.
@@ -2595,6 +2715,7 @@ export class PayContractsResource extends Resource {
    * taxa não se aplica sozinho: entra no próximo ciclo ou ao reajustar à mão.
    *
    * `PUT /v1/pay/index-rates`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2610,6 +2731,7 @@ export class PayContractsResource extends Resource {
    * o preço vivo do item, então a mudança alcança os rascunhos abertos.
    *
    * `PATCH /v1/pay/contracts/{id}/items/{item_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Contrato
    * @param itemId Item
@@ -2627,6 +2749,7 @@ export class PayContractsResource extends Resource {
    * muda e responde `412`.
    *
    * `PUT /v1/pay/contracts/{id}/measurements/{measurement_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Contrato
    * @param measurementId Boletim
@@ -2644,6 +2767,7 @@ export class PayContractsResource extends Resource {
    * de contrato repetido ou duas alterações ao mesmo tempo respondem `409`.
    *
    * `PUT /v1/pay/contracts/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Contrato
    * @param body Request body.
@@ -2684,6 +2808,7 @@ export class PayCostCentersResource extends Resource {
    * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/cost-centers`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2699,6 +2824,7 @@ export class PayCostCentersResource extends Resource {
    * Retorna `404` se não encontrado no escopo do tenant.
    *
    * `DELETE /v1/pay/cost-centers/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Centro
    * @param options Per-call overrides.
@@ -2714,6 +2840,7 @@ export class PayCostCentersResource extends Resource {
    * pelo `RequestContext`.
    *
    * `GET /v1/pay/cost-centers`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2738,6 +2865,7 @@ export class PayCostCentersResource extends Resource {
    * Para listagem paginada use `GET /v1/pay/cost-centers`.
    *
    * `GET /v1/pay/cost-centers/tree`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2753,6 +2881,7 @@ export class PayCostCentersResource extends Resource {
    * Retorna `404` se não encontrado no escopo do tenant.
    *
    * `PATCH /v1/pay/cost-centers/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Centro
    * @param body Request body.
@@ -2782,6 +2911,7 @@ export class PayCreditPolicyResource extends Resource {
    * problema onde há apenas ausência de restrição.
    *
    * `GET /v1/pay/credit-policy`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2801,6 +2931,7 @@ export class PayCreditPolicyResource extends Resource {
    * saldo em aberto avaliado contra ela.
    *
    * `PUT /v1/pay/credit-policy`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2904,6 +3035,7 @@ export class PayDashboardsResource extends Resource {
    * Ciclo financeiro - PMR, PMP e a diferenca entre eles.
    *
    * `GET /v1/pay/dashboards/cash-cycle`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2916,6 +3048,7 @@ export class PayDashboardsResource extends Resource {
    * Fluxo de Caixa Previsto (AR/AP em aberto, próximos N dias).
    *
    * `GET /v1/pay/dashboards/cash-flow-forecast`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2928,6 +3061,7 @@ export class PayDashboardsResource extends Resource {
    * Fluxo de Caixa Realizado (janela ≤ 31 dias).
    *
    * `GET /v1/pay/dashboards/cash-flow-realized`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2940,6 +3074,7 @@ export class PayDashboardsResource extends Resource {
    * DRE simples do mês corrente (revenue − expense = result).
    *
    * `GET /v1/pay/dashboards/dre-current`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2952,6 +3087,7 @@ export class PayDashboardsResource extends Resource {
    * Aging Report de Contas a Pagar (envelhecimento do AP em aberto).
    *
    * `GET /v1/pay/dashboards/payables-aging`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2964,6 +3100,7 @@ export class PayDashboardsResource extends Resource {
    * Snapshot de posição financeira (caixa + AR aberto + AP aberto = líquido).
    *
    * `GET /v1/pay/dashboards/position`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2976,6 +3113,7 @@ export class PayDashboardsResource extends Resource {
    * Aging Report de Contas a Receber (envelhecimento do AR em aberto).
    *
    * `GET /v1/pay/dashboards/receivables-aging`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3016,6 +3154,7 @@ export class PayDebtsResource extends Resource {
    * pagar antes. O contrato cancelado continua legível e sai da posição.
    *
    * `POST /v1/pay/debts/{id}/cancel`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Contrato de dívida
    * @param options Per-call overrides.
@@ -3032,6 +3171,7 @@ export class PayDebtsResource extends Resource {
    * nascem depois, sob pedido, em `POST /v1/pay/debts/{id}/payables`.
    *
    * `POST /v1/pay/debts`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -3051,6 +3191,7 @@ export class PayDebtsResource extends Resource {
    * geração interrompida devolve os títulos que já existem.
    *
    * `POST /v1/pay/debts/{id}/payables`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Contrato de dívida
    * @param body Request body.
@@ -3067,6 +3208,7 @@ export class PayDebtsResource extends Resource {
    * partir dos títulos. Contrato fora da vista da sessão responde 404.
    *
    * `GET /v1/pay/debts/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Contrato de dívida
    * @param options Per-call overrides.
@@ -3082,6 +3224,7 @@ export class PayDebtsResource extends Resource {
    * de fora, a menos que `include_cancelled` seja verdadeiro.
    *
    * `GET /v1/pay/debts`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3108,6 +3251,7 @@ export class PayDebtsResource extends Resource {
    * juros. Acima de 2000 contratos ativos a resposta é 412.
    *
    * `GET /v1/pay/debts/portfolio`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3123,6 +3267,7 @@ export class PayDebtsResource extends Resource {
    * criar o contrato. Taxa anual vira a mensal equivalente composta.
    *
    * `POST /v1/pay/debts/simulate`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3139,6 +3284,7 @@ export class PayDebtsResource extends Resource {
    * (`debt_has_payables`). Contrato cancelado também é 412 (`debt_cancelled`).
    *
    * `PUT /v1/pay/debts/{id}/term`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Contrato de dívida
    * @param body Request body.
@@ -3169,6 +3315,7 @@ export class PayFinancialAccountsResource extends Resource {
    * Retorna `404` se a conta não existir ou não pertencer ao tenant.
    *
    * `DELETE /v1/pay/financial-accounts/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Conta gráfica
    * @param options Per-call overrides.
@@ -3185,6 +3332,7 @@ export class PayFinancialAccountsResource extends Resource {
    * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/financial-accounts`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3202,6 +3350,7 @@ export class PayFinancialAccountsResource extends Resource {
    * no `RequestContext` garante isolamento.
    *
    * `GET /v1/pay/financial-accounts/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Conta gráfica
    * @param options Per-call overrides.
@@ -3218,6 +3367,7 @@ export class PayFinancialAccountsResource extends Resource {
    * Retorna `200 OK` com `FinancialAccountsListDto`.
    *
    * `GET /v1/pay/financial-accounts`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3242,6 +3392,7 @@ export class PayFinancialAccountsResource extends Resource {
    * `FinancialAccountDto` atualizado. Retorna `404` se não encontrada.
    *
    * `PATCH /v1/pay/financial-accounts/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Conta gráfica
    * @param body Request body.
@@ -3325,6 +3476,7 @@ export class PayFinancialSettingsResource extends Resource {
    * a valer para a organização.
    *
    * `DELETE /v1/pay/financial-settings/method-discounts`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3339,6 +3491,7 @@ export class PayFinancialSettingsResource extends Resource {
    * O método e a modalidade voltam a ser escolhidos pelo menor custo.
    *
    * `DELETE /v1/pay/financial-settings/acquirer-pins`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3358,6 +3511,7 @@ export class PayFinancialSettingsResource extends Resource {
    * `found = false` significa que nenhum dos escopos tem configuração.
    *
    * `GET /v1/pay/financial-settings`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3373,6 +3527,7 @@ export class PayFinancialSettingsResource extends Resource {
    * que nunca configurou não passa a pagar a taxa de 12x sem saber.
    *
    * `GET /v1/pay/financial-settings/installments`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3395,6 +3550,7 @@ export class PayFinancialSettingsResource extends Resource {
    * não seria escolhida na emissão é defeito, e já aconteceu.
    *
    * `GET /v1/pay/financial-settings/acquiring-options`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3409,6 +3565,7 @@ export class PayFinancialSettingsResource extends Resource {
    * Uma regra por meio. Meio sem regra não tem desconto.
    *
    * `GET /v1/pay/financial-settings/method-discounts`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3424,6 +3581,7 @@ export class PayFinancialSettingsResource extends Resource {
    * custo.
    *
    * `GET /v1/pay/financial-settings/acquirer-pins`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3439,6 +3597,7 @@ export class PayFinancialSettingsResource extends Resource {
    * valor de cada parcela, com o repasse da taxa quando a política manda.
    *
    * `GET /v1/pay/financial-settings/installments/quote`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3460,6 +3619,7 @@ export class PayFinancialSettingsResource extends Resource {
    * do grupo.
    *
    * `PUT /v1/pay/financial-settings`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3476,6 +3636,7 @@ export class PayFinancialSettingsResource extends Resource {
    * são os produtos (sem frete). Vale para as vendas novas.
    *
    * `PUT /v1/pay/financial-settings/method-discounts`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3491,6 +3652,7 @@ export class PayFinancialSettingsResource extends Resource {
    * o menor custo.
    *
    * `PUT /v1/pay/financial-settings/acquirer-pins`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3506,6 +3668,7 @@ export class PayFinancialSettingsResource extends Resource {
    * qual parcela o comprador paga a taxa. Vale para as vendas novas.
    *
    * `PUT /v1/pay/financial-settings/installments`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3534,6 +3697,7 @@ export class PayFiscalDispatchResource extends Resource {
    * quem e em que periodicidade.
    *
    * `POST /v1/pay/fiscal-dispatch-schedules`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3549,6 +3713,7 @@ export class PayFiscalDispatchResource extends Resource {
    * programação dos próximos.
    *
    * `DELETE /v1/pay/fiscal-dispatch-schedules/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Agenda de envio
    * @param options Per-call overrides.
@@ -3563,6 +3728,7 @@ export class PayFiscalDispatchResource extends Resource {
    * Lista as agendas de envio do tenant com paginação por cursor opaco.
    *
    * `GET /v1/pay/fiscal-dispatch-schedules`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3602,6 +3768,7 @@ export class PayFiscalPeriodsResource extends Resource {
    * `RequestContext` - nunca do body.
    *
    * `POST /v1/pay/fiscal-periods/close`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3617,6 +3784,7 @@ export class PayFiscalPeriodsResource extends Resource {
    * preenchidos). tenant_id e member_id vêm do `RequestContext` - nunca do body.
    *
    * `POST /v1/pay/fiscal-periods/range`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3632,6 +3800,7 @@ export class PayFiscalPeriodsResource extends Resource {
    * `FiscalPeriodsListDto`.
    *
    * `GET /v1/pay/fiscal-periods`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3656,6 +3825,7 @@ export class PayFiscalPeriodsResource extends Resource {
    * foi fechado no escopo.
    *
    * `POST /v1/pay/fiscal-periods/reopen`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3687,6 +3857,7 @@ export class PayFiscalPlansResource extends Resource {
    * valer a partir de uma data.
    *
    * `POST /v1/pay/fiscal-plans`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3702,6 +3873,7 @@ export class PayFiscalPlansResource extends Resource {
    * recalculado.
    *
    * `DELETE /v1/pay/fiscal-plans/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Plano fiscal
    * @param options Per-call overrides.
@@ -3717,6 +3889,7 @@ export class PayFiscalPlansResource extends Resource {
    * de vigência encerrada, que são o que explica o cálculo de períodos anteriores.
    *
    * `GET /v1/pay/fiscal-plans`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3759,6 +3932,7 @@ export class PayFixedAssetsResource extends Resource {
    * centro de custo. A depreciação começa no mês do início de uso.
    *
    * `POST /v1/pay/fixed-assets`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3773,6 +3947,7 @@ export class PayFixedAssetsResource extends Resource {
    * Bem com qualquer mês lançado não apaga: baixe-o.
    *
    * `DELETE /v1/pay/fixed-assets/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Bem
    * @param options Per-call overrides.
@@ -3789,6 +3964,7 @@ export class PayFixedAssetsResource extends Resource {
    * informada.
    *
    * `POST /v1/pay/fixed-assets/{id}/dispose`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Bem
    * @param body Request body.
@@ -3805,6 +3981,7 @@ export class PayFixedAssetsResource extends Resource {
    * gravou.
    *
    * `GET /v1/pay/fixed-assets/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Bem
    * @param options Per-call overrides.
@@ -3821,6 +3998,7 @@ export class PayFixedAssetsResource extends Resource {
    * agora.
    *
    * `GET /v1/pay/fixed-assets`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3846,6 +4024,7 @@ export class PayFixedAssetsResource extends Resource {
    * da rodada para antes do fim, `more_pending` vem verdadeiro: rode de novo.
    *
    * `POST /v1/pay/fixed-assets/depreciation-runs`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3861,6 +4040,7 @@ export class PayFixedAssetsResource extends Resource {
    * residual, vida útil e contas só antes do primeiro mês lançado.
    *
    * `PATCH /v1/pay/fixed-assets/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Bem
    * @param body Request body.
@@ -3894,6 +4074,7 @@ export class PayHoldingResource extends Resource {
    * diferença que o contador precisa ver.
    *
    * `POST /v1/pay/socio-payments`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3911,6 +4092,7 @@ export class PayHoldingResource extends Resource {
    * lançamento é operação do ledger, não deste cadastro.
    *
    * `DELETE /v1/pay/socio-payments/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Pagamento a sócio
    * @param options Per-call overrides.
@@ -3925,6 +4107,7 @@ export class PayHoldingResource extends Resource {
    * Lista os pagamentos a sócio do tenant com paginação por cursor opaco.
    *
    * `GET /v1/pay/socio-payments`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3991,6 +4174,7 @@ export class PayLedgerResource extends Resource {
    * errada sem que houvesse erro.
    *
    * `GET /v1/pay/operations/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da operação
    * @param options Per-call overrides.
@@ -4011,6 +4195,7 @@ export class PayLedgerResource extends Resource {
    * Retorna `200 OK`.
    *
    * `GET /v1/pay/operations`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -4038,6 +4223,7 @@ export class PayLedgerResource extends Resource {
    * tenant_id é injetado pelo gateway via `RequestContext`, nunca vem do body.
    *
    * `POST /v1/pay/operations`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4056,6 +4242,7 @@ export class PayLedgerResource extends Resource {
    * Retorna `412` se a operação não estiver em `success`.
    *
    * `POST /v1/pay/operations/{id}/reverse`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Operação original
    * @param body Request body.
@@ -4072,6 +4259,7 @@ export class PayLedgerResource extends Resource {
    * tenant agrupada por moeda ISO 4217. Retorna `200 OK` com `SystemTotalsDto`.
    *
    * `GET /v1/pay/system-totals`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -4091,6 +4279,7 @@ export class PayLedgerResource extends Resource {
    * tenant.
    *
    * `GET /v1/pay/wallets/{wallet_id}/statement`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param walletId Wallet
    * @param query Query string parameters.
@@ -4142,6 +4331,7 @@ export class PayPartyTermsResource extends Resource {
    * Sem nenhuma ficha, valem a política de crédito e os prazos padrão.
    *
    * `DELETE /v1/pay/party-terms/{person_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId Pessoa
    * @param query Query string parameters.
@@ -4158,6 +4348,7 @@ export class PayPartyTermsResource extends Resource {
    * ainda cabe no limite, e diz se um título novo seria aceito agora.
    *
    * `GET /v1/pay/party-terms/{person_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param personId Pessoa
    * @param query Query string parameters.
@@ -4175,6 +4366,7 @@ export class PayPartyTermsResource extends Resource {
    * por cursor.
    *
    * `GET /v1/pay/party-terms`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -4199,6 +4391,7 @@ export class PayPartyTermsResource extends Resource {
    * da empresa.
    *
    * `PUT /v1/pay/party-terms/{person_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId Pessoa
    * @param body Request body.
@@ -4252,6 +4445,7 @@ export class PayPayablesResource extends Resource {
    * Retorna `200 OK` com o `AccountsPayableDto` atualizado.
    *
    * `POST /v1/pay/payables/{id}/apply-charges`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Title
    * @param body Request body.
@@ -4272,6 +4466,7 @@ export class PayPayablesResource extends Resource {
    * recusada: apagar o comprovante deixaria o título sem lastro.
    *
    * `POST /v1/pay/payables/{id}/attachments`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do título a pagar
    * @param body Request body.
@@ -4289,6 +4484,7 @@ export class PayPayablesResource extends Resource {
    * Retorna `204 No Content` em sucesso.
    *
    * `POST /v1/pay/payables/{id}/cancel`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Title
    * @param options Per-call overrides.
@@ -4304,6 +4500,7 @@ export class PayPayablesResource extends Resource {
    * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/payables`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4319,6 +4516,7 @@ export class PayPayablesResource extends Resource {
    * pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/payables/series`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4337,6 +4535,7 @@ export class PayPayablesResource extends Resource {
    * documental, e juntar as duas faria um clique no título destruir prova guardada.
    *
    * `DELETE /v1/pay/attachments/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do anexo (link)
    * @param options Per-call overrides.
@@ -4354,6 +4553,7 @@ export class PayPayablesResource extends Resource {
    * for baixado.
    *
    * `GET /v1/pay/payables/{id}/allocations`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do título a pagar
    * @param query Query string parameters.
@@ -4380,6 +4580,7 @@ export class PayPayablesResource extends Resource {
    * isolamento multi-tenant é garantido pelo `RequestContext`.
    *
    * `GET /v1/pay/payables/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Title
    * @param options Per-call overrides.
@@ -4392,6 +4593,7 @@ export class PayPayablesResource extends Resource {
    * Títulos a pagar em aberto de uma planilha.
    *
    * `POST /v1/pay/payables/import`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4410,6 +4612,7 @@ export class PayPayablesResource extends Resource {
    * o saldo devedor fica errado e ninguém percebe olhando uma parcela isolada.
    *
    * `POST /v1/pay/payables/installment-plan`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4425,6 +4628,7 @@ export class PayPayablesResource extends Resource {
    * pelo `RequestContext`.
    *
    * `GET /v1/pay/payables`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -4451,6 +4655,7 @@ export class PayPayablesResource extends Resource {
    * cofre, que aplicam a ACL do arquivo.
    *
    * `GET /v1/pay/payables/{id}/attachments`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do título a pagar
    * @param query Query string parameters.
@@ -4480,6 +4685,7 @@ export class PayPayablesResource extends Resource {
    * parcelamento que não depende de um título existir.
    *
    * `POST /v1/pay/installments/preview`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4498,6 +4704,7 @@ export class PayPayablesResource extends Resource {
    * anterior produz distribuição que ninguém escreveu e cuja soma não fecha.
    *
    * `PUT /v1/pay/payables/{id}/allocations`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do título a pagar
    * @param body Request body.
@@ -4515,6 +4722,7 @@ export class PayPayablesResource extends Resource {
    * Retorna `412` se o status não aceita baixa e `422` com valor acima do saldo.
    *
    * `POST /v1/pay/payables/{id}/settle`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Title
    * @param body Request body.
@@ -4532,6 +4740,7 @@ export class PayPayablesResource extends Resource {
    * como decimal em texto.
    *
    * `GET /v1/pay/payables/summary`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -4549,6 +4758,7 @@ export class PayPayablesResource extends Resource {
    * vencimento efetivo ficar antes da emissão.
    *
    * `PATCH /v1/pay/payables/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Title
    * @param body Request body.
@@ -4565,6 +4775,7 @@ export class PayPayablesResource extends Resource {
    * Parcelas já pagas (`paid`/`partial`/`canceled`) são ignoradas.
    *
    * `POST /v1/pay/payables/{id}/series`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID de qualquer parcela da série (âncora)
    * @param body Request body.
@@ -4597,6 +4808,7 @@ export class PayPaymentConditionsResource extends Resource {
    * É o molde que o parcelamento usa para propor datas e valores.
    *
    * `POST /v1/pay/payment-conditions`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4615,6 +4827,7 @@ export class PayPaymentConditionsResource extends Resource {
    * não dependem mais do molde.
    *
    * `DELETE /v1/pay/payment-conditions/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Condição de pagamento
    * @param options Per-call overrides.
@@ -4630,6 +4843,7 @@ export class PayPaymentConditionsResource extends Resource {
    * Lista as condições de pagamento do tenant com paginação por cursor opaco.
    *
    * `GET /v1/pay/payment-conditions`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -4655,6 +4869,7 @@ export class PayPaymentConditionsResource extends Resource {
    * que os títulos já emitidos referenciam.
    *
    * `PATCH /v1/pay/payment-conditions/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Condição de pagamento
    * @param body Request body.
@@ -4680,6 +4895,7 @@ export class PayPortalResource extends Resource {
    * página completa o desafio e chama `PUT.../card` com o `saved_card_id`.
    *
    * `POST /v1/pay/public/portal/subscriptions/{id}/cards` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da assinatura
    * @param body Request body.
@@ -4697,6 +4913,7 @@ export class PayPortalResource extends Resource {
    * aquele token um dia existiu (T10).
    *
    * `POST /v1/pay/public/portal/logout` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4715,6 +4932,7 @@ export class PayPortalResource extends Resource {
    * não é poder mudar de dono.
    *
    * `POST /v1/pay/public/portal/access/verify` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4732,6 +4950,7 @@ export class PayPortalResource extends Resource {
    * código existiu.
    *
    * `PUT /v1/pay/public/portal/contact` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-portal-session` (required).
@@ -4748,6 +4967,7 @@ export class PayPortalResource extends Resource {
    * encaminhado é o modelo de ameaça inteiro num objeto só.
    *
    * `POST /v1/pay/portal/handoff/{ticket}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param ticket Bilhete opaco de uso único
    * @param options Per-call overrides.
@@ -4768,6 +4988,7 @@ export class PayPortalResource extends Resource {
    * qualquer assinante do tenant (ameaça `T5`).
    *
    * `GET /v1/pay/public/portal/account` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `x-portal-session` (required).
    */
@@ -4783,6 +5004,7 @@ export class PayPortalResource extends Resource {
    * desligado sem precisar tratar 404, e nenhum bilhete é emitido enquanto isso.
    *
    * `GET /v1/pay/portal/settings`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -4803,6 +5025,7 @@ export class PayPortalResource extends Resource {
    * custo da porta errada.
    *
    * `POST /v1/pay/public/portal/challenge` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -4819,6 +5042,7 @@ export class PayPortalResource extends Resource {
    * quais ids existem em outro lugar.
    *
    * `POST /v1/pay/portal/tickets`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4840,6 +5064,7 @@ export class PayPortalResource extends Resource {
    * tem leitura qual adquirente o lojista usa.
    *
    * `GET /v1/pay/public/portal/subscriptions/{id}/card-key` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da assinatura
    * @param options Per-call overrides. Headers of this route: `x-portal-session` (required).
@@ -4861,6 +5086,7 @@ export class PayPortalResource extends Resource {
    * entrar como outra pessoa.
    *
    * `POST /v1/pay/public/portal/access` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4878,6 +5104,7 @@ export class PayPortalResource extends Resource {
    * quem acabou de cancelar, e ele cancelaria de novo.
    *
    * `POST /v1/pay/public/portal/subscriptions/{id}/cancellation` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da assinatura
    * @param body Request body.
@@ -4896,6 +5123,7 @@ export class PayPortalResource extends Resource {
    * existir.
    *
    * `POST /v1/pay/public/portal/contact/step-up` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-portal-session` (required).
@@ -4912,6 +5140,7 @@ export class PayPortalResource extends Resource {
    * resposta é `subscription_change_rejected`, e não um segundo cancelamento.
    *
    * `DELETE /v1/pay/public/portal/subscriptions/{id}/cancellation` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da assinatura
    * @param options Per-call overrides. Headers of this route: `x-portal-session` (required).
@@ -4929,6 +5158,7 @@ export class PayPortalResource extends Resource {
    * não.
    *
    * `PUT /v1/pay/portal/settings`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4944,6 +5174,7 @@ export class PayPortalResource extends Resource {
    * saem na conta): cartão novo é o `POST.../cards`, que guarda e já aponta.
    *
    * `PUT /v1/pay/public/portal/subscriptions/{id}/payment-method` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da assinatura
    * @param body Request body.
@@ -4960,6 +5191,7 @@ export class PayPortalResource extends Resource {
    * assinatura como está, sem aviso nem trilha.
    *
    * `PUT /v1/pay/public/portal/subscriptions/{id}/reminders` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da assinatura
    * @param body Request body.
@@ -4983,6 +5215,7 @@ export class PayPortalResource extends Resource {
    * fazer o resto, e o aviso é o que devolve ao titular a chance de perceber.
    *
    * `PUT /v1/pay/public/portal/profile` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-portal-session` (required).
@@ -5040,6 +5273,7 @@ export class PayProfitCentersResource extends Resource {
    * organizações. O pai precisa estar no mesmo escopo.
    *
    * `POST /v1/pay/profit-centers`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5055,6 +5289,7 @@ export class PayProfitCentersResource extends Resource {
    * lançamentos já atribuídos seguem contando para o centro no resultado.
    *
    * `DELETE /v1/pay/profit-centers/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Centro de lucro
    * @param options Per-call overrides.
@@ -5069,6 +5304,7 @@ export class PayProfitCentersResource extends Resource {
    * `profit_center` ausente quando o centro de custo não tem origem.
    *
    * `GET /v1/pay/cost-centers/{id}/profit-center`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Centro de custo
    * @param options Per-call overrides.
@@ -5084,6 +5320,7 @@ export class PayProfitCentersResource extends Resource {
    * apagado continua legível.
    *
    * `GET /v1/pay/profit-centers/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Centro de lucro
    * @param options Per-call overrides.
@@ -5099,6 +5336,7 @@ export class PayProfitCentersResource extends Resource {
    * custo.
    *
    * `GET /v1/pay/receivables/{id}/profit-center`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Título a receber
    * @param options Per-call overrides.
@@ -5115,6 +5353,7 @@ export class PayProfitCentersResource extends Resource {
    * títulos a receber ligados direto a ele.
    *
    * `GET /v1/pay/profit-centers/{id}/links`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Centro de lucro
    * @param options Per-call overrides.
@@ -5131,6 +5370,7 @@ export class PayProfitCentersResource extends Resource {
    * `include_deleted`.
    *
    * `GET /v1/pay/profit-centers`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5157,6 +5397,7 @@ export class PayProfitCentersResource extends Resource {
    * período.
    *
    * `GET /v1/pay/profit-centers/result`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5174,6 +5415,7 @@ export class PayProfitCentersResource extends Resource {
    * estar ativo e no escopo da organização do centro de custo.
    *
    * `PUT /v1/pay/cost-centers/{id}/profit-center`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Centro de custo
    * @param body Request body.
@@ -5191,6 +5433,7 @@ export class PayProfitCentersResource extends Resource {
    * seguir o centro de custo. O centro precisa estar ativo e no escopo do título.
    *
    * `PUT /v1/pay/receivables/{id}/profit-center`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Título a receber
    * @param body Request body.
@@ -5207,6 +5450,7 @@ export class PayProfitCentersResource extends Resource {
    * montar a árvore. Acima de 5000 centros a resposta é 412.
    *
    * `GET /v1/pay/profit-centers/tree`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5222,6 +5466,7 @@ export class PayProfitCentersResource extends Resource {
    * compartilhado só muda numa sessão do tenant inteiro.
    *
    * `PATCH /v1/pay/profit-centers/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Centro de lucro
    * @param body Request body.
@@ -5259,6 +5504,7 @@ export class PayProvidersResource extends Resource {
    * incluir adquirentes desativados. Retorna `200 OK` com `ProvidersListDto`.
    *
    * `GET /v1/pay/providers`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5283,6 +5529,7 @@ export class PayProvidersResource extends Resource {
    * combinações `(provider, currency)` antes de criar wallets.
    *
    * `GET /v1/pay/providers/{provider_id}/currencies`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param providerId Adquirente
    * @param query Query string parameters.
@@ -5349,6 +5596,7 @@ export class PayReceivablesResource extends Resource {
    * recalculado pelo backend. Retorna `200 OK` com o `AccountsReceivableDto`.
    *
    * `POST /v1/pay/receivables/{id}/interest-fine`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Title
    * @param body Request body.
@@ -5369,6 +5617,7 @@ export class PayReceivablesResource extends Resource {
    * recusada: apagar o comprovante deixaria o título sem lastro.
    *
    * `POST /v1/pay/receivables/{id}/attachments`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do título a receber
    * @param body Request body.
@@ -5386,6 +5635,7 @@ export class PayReceivablesResource extends Resource {
    * Retorna `204 No Content` em sucesso.
    *
    * `POST /v1/pay/receivables/{id}/cancel`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Title
    * @param options Per-call overrides.
@@ -5401,6 +5651,7 @@ export class PayReceivablesResource extends Resource {
    * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/receivables`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5416,6 +5667,7 @@ export class PayReceivablesResource extends Resource {
    * pelo gateway via `RequestContext`, nunca vem do body.
    *
    * `POST /v1/pay/receivables/series`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5433,6 +5685,7 @@ export class PayReceivablesResource extends Resource {
    * baixado.
    *
    * `GET /v1/pay/receivables/{id}/allocations`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do título a receber
    * @param query Query string parameters.
@@ -5459,6 +5712,7 @@ export class PayReceivablesResource extends Resource {
    * isolamento multi-tenant é garantido pelo `RequestContext`.
    *
    * `GET /v1/pay/receivables/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Title
    * @param options Per-call overrides.
@@ -5471,6 +5725,7 @@ export class PayReceivablesResource extends Resource {
    * Títulos a receber em aberto de uma planilha.
    *
    * `POST /v1/pay/receivables/import`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5489,6 +5744,7 @@ export class PayReceivablesResource extends Resource {
    * parcela isolada pareça errada.
    *
    * `POST /v1/pay/receivables/installment-plan`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5504,6 +5760,7 @@ export class PayReceivablesResource extends Resource {
    * pelo `RequestContext`.
    *
    * `GET /v1/pay/receivables`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5528,6 +5785,7 @@ export class PayReceivablesResource extends Resource {
    * continuam saindo pelas rotas do cofre, que aplicam a ACL do arquivo.
    *
    * `GET /v1/pay/receivables/{id}/attachments`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do título a receber
    * @param query Query string parameters.
@@ -5555,6 +5813,7 @@ export class PayReceivablesResource extends Resource {
    * Retorna `412` se o status != `paid`.
    *
    * `POST /v1/pay/receivables/{id}/refund`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Title
    * @param body Request body.
@@ -5574,6 +5833,7 @@ export class PayReceivablesResource extends Resource {
    * escreveu e cuja soma não fecha.
    *
    * `PUT /v1/pay/receivables/{id}/allocations`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do título a receber
    * @param body Request body.
@@ -5592,6 +5852,7 @@ export class PayReceivablesResource extends Resource {
    * Retorna `412` se o status não aceita baixa e `422` com `amount > saldo`.
    *
    * `POST /v1/pay/receivables/{id}/settle`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Title
    * @param body Request body.
@@ -5609,6 +5870,7 @@ export class PayReceivablesResource extends Resource {
    * como decimal em texto.
    *
    * `GET /v1/pay/receivables/summary`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5624,6 +5886,7 @@ export class PayReceivablesResource extends Resource {
    * Retorna `404` se não encontrado. Retorna `412` se o status não permite update.
    *
    * `PATCH /v1/pay/receivables/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Title
    * @param body Request body.
@@ -5641,6 +5904,7 @@ export class PayReceivablesResource extends Resource {
    * entrou.
    *
    * `POST /v1/pay/receivables/{id}/series`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID de qualquer parcela da série (âncora)
    * @param body Request body.
@@ -5699,6 +5963,7 @@ export class PayReconciliationResource extends Resource {
    * `unreconciled`, `reconciled` e `divergent`.
    *
    * `GET /v1/pay/reconciliations/dashboard`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5716,6 +5981,7 @@ export class PayReconciliationResource extends Resource {
    * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/bank-statement-lines`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5732,6 +5998,7 @@ export class PayReconciliationResource extends Resource {
    * arquivo não duplica: as linhas já vistas voltam em `skipped`.
    *
    * `POST /v1/pay/bank-statement-files`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5747,6 +6014,7 @@ export class PayReconciliationResource extends Resource {
    * pelo `RequestContext`.
    *
    * `GET /v1/pay/reconciliations`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5771,6 +6039,7 @@ export class PayReconciliationResource extends Resource {
    * pelo `RequestContext`.
    *
    * `GET /v1/pay/bank-statement-lines`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5800,6 +6069,7 @@ export class PayReconciliationResource extends Resource {
    * tenant_id é injetado pelo gateway via `RequestContext`.
    *
    * `POST /v1/pay/reconciliations`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5816,6 +6086,7 @@ export class PayReconciliationResource extends Resource {
    * conciliado. Nada é gravado: para conciliar, `POST /v1/pay/reconciliations`.
    *
    * `GET /v1/pay/bank-statement-lines/{id}/suggestions`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Linha do extrato
    * @param options Per-call overrides.
@@ -5834,6 +6105,7 @@ export class PayReconciliationResource extends Resource {
    * Retorna `404` se a conciliação não existir no tenant.
    *
    * `DELETE /v1/pay/reconciliations/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Conciliação
    * @param options Per-call overrides.
@@ -5882,6 +6154,7 @@ export class PayRecorrenciaResource extends Resource {
    * continuidade da assinatura e, dependendo do dia, cobra dois ciclos ou nenhum.
    *
    * `PATCH /v1/pay/recurrence/subscriptions/{id}/plan`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da assinatura
    * @param body Request body.
@@ -5903,6 +6176,7 @@ export class PayRecorrenciaResource extends Resource {
    * plano faria cada plano reimplementar calendário.
    *
    * `POST /v1/pay/recurrence/plans`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5917,6 +6191,7 @@ export class PayRecorrenciaResource extends Resource {
    * Lista os planos de recorrência do tenant, paginados por cursor opaco.
    *
    * `GET /v1/pay/recurrence/plans`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5943,6 +6218,7 @@ export class PayRecorrenciaResource extends Resource {
    * está.
    *
    * `GET /v1/pay/recurrence/subscriptions`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5972,6 +6248,7 @@ export class PayRecorrenciaResource extends Resource {
    * aviso.
    *
    * `POST /v1/pay/recurrence/subscriptions/{id}/cancellation`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da assinatura
    * @param body Request body.
@@ -5988,6 +6265,7 @@ export class PayRecorrenciaResource extends Resource {
    * `canceled`, e voltar é assinar de novo.
    *
    * `DELETE /v1/pay/recurrence/subscriptions/{id}/cancellation`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da assinatura
    * @param options Per-call overrides.
@@ -6005,6 +6283,7 @@ export class PayRecorrenciaResource extends Resource {
    * do plano, da próxima varredura em diante.
    *
    * `PATCH /v1/pay/recurrence/plans/{id}/reminders`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake do plano
    * @param body Request body.
@@ -6024,6 +6303,7 @@ export class PayRecorrenciaResource extends Resource {
    * banco: é `card` com outro cartão.
    *
    * `PATCH /v1/pay/recurrence/subscriptions/{id}/payment-method`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da assinatura
    * @param body Request body.
@@ -6043,6 +6323,7 @@ export class PayRecorrenciaResource extends Resource {
    * contato do canal desligado vazio.
    *
    * `PATCH /v1/pay/recurrence/subscriptions/{id}/reminders`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da assinatura
    * @param body Request body.
@@ -6059,6 +6340,7 @@ export class PayRecorrenciaResource extends Resource {
    * e reativar exige assinar de novo.
    *
    * `PATCH /v1/pay/recurrence/subscriptions/{id}/status`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da assinatura
    * @param body Request body.
@@ -6083,6 +6365,7 @@ export class PayRecorrenciaResource extends Resource {
    * desconto ainda não entra: ele é decidido ciclo a ciclo na emissão.
    *
    * `POST /v1/pay/recurrence/plans/simulate`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -6100,6 +6383,7 @@ export class PayRecorrenciaResource extends Resource {
    * assinatura tem o próprio ciclo, com data de início e situação próprias.
    *
    * `POST /v1/pay/recurrence/subscriptions`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -6135,6 +6419,7 @@ export class PayRolePaymentLimitsResource extends Resource {
    * definido aqui.
    *
    * `DELETE /v1/pay/role-payment-limits/{role_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param roleId Cargo no `iam`
    * @param query Query string parameters.
@@ -6154,6 +6439,7 @@ export class PayRolePaymentLimitsResource extends Resource {
    * alçada zero.
    *
    * `GET /v1/pay/role-payment-limits`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -6183,6 +6469,7 @@ export class PayRolePaymentLimitsResource extends Resource {
    * e estar dentro do teto.
    *
    * `PUT /v1/pay/role-payment-limits`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -6236,6 +6523,7 @@ export class PayTaxCalendarResource extends Resource {
    * consulta do calendário.
    *
    * `POST /v1/pay/tax-obligation-rules`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -6251,6 +6539,7 @@ export class PayTaxCalendarResource extends Resource {
    * Ocorrências pagas ou dispensadas da regra apagada continuam no histórico.
    *
    * `DELETE /v1/pay/tax-obligation-rules/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Regra
    * @param query Query string parameters.
@@ -6266,6 +6555,7 @@ export class PayTaxCalendarResource extends Resource {
    * Inclui a regra de origem, o valor da guia, o pagamento e a observação.
    *
    * `GET /v1/pay/tax-obligations/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Ocorrência
    * @param query Query string parameters.
@@ -6283,6 +6573,7 @@ export class PayTaxCalendarResource extends Resource {
    * competência, vencimento, valor, se está atrasada e o último aviso dado.
    *
    * `GET /v1/pay/tax-obligations`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -6308,6 +6599,7 @@ export class PayTaxCalendarResource extends Resource {
    * criadas pela própria organização.
    *
    * `GET /v1/pay/tax-obligation-rules`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -6324,6 +6616,7 @@ export class PayTaxCalendarResource extends Resource {
    * vêm da regra e não mudam aqui.
    *
    * `PATCH /v1/pay/tax-obligations/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Ocorrência
    * @param body Request body.
@@ -6340,6 +6633,7 @@ export class PayTaxCalendarResource extends Resource {
    * Ocorrências pagas ou dispensadas não mudam.
    *
    * `PUT /v1/pay/tax-obligation-rules/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Regra
    * @param body Request body.
@@ -6389,6 +6683,7 @@ export class PayTaxRatesResource extends Resource {
    * do corpo.
    *
    * `POST /v1/pay/tax-rates`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -6406,6 +6701,7 @@ export class PayTaxRatesResource extends Resource {
    * passado.
    *
    * `DELETE /v1/pay/tax-rates/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Alíquota
    * @param options Per-call overrides.
@@ -6420,6 +6716,7 @@ export class PayTaxRatesResource extends Resource {
    * Lista as alíquotas do tenant com paginação por cursor opaco.
    *
    * `GET /v1/pay/tax-rates`
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -6446,6 +6743,7 @@ export class PayTaxRatesResource extends Resource {
    * o que veio. É consulta, não cadastro, e não grava nada no tenant.
    *
    * `GET /v1/pay/cnpj-lookup/{cnpj}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param cnpj CNPJ (com ou sem máscara)
    * @param options Per-call overrides.
@@ -6465,6 +6763,7 @@ export class PayTaxRatesResource extends Resource {
    * pesa mais.
    *
    * `GET /v1/pay/simples-rate`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -6484,6 +6783,7 @@ export class PayTaxRatesResource extends Resource {
    * sai da varredura diária, só quando o nível ou a faixa sobem.
    *
    * `GET /v1/pay/simples-watch`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -6501,6 +6801,7 @@ export class PayTaxRatesResource extends Resource {
    * dentro do DAS vem de uma tabela aproximada, e o IBS fica de fora.
    *
    * `POST /v1/pay/simples-watch/simulate`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -6518,6 +6819,7 @@ export class PayTaxRatesResource extends Resource {
    * gravado não é reprocessado por esta rota.
    *
    * `PATCH /v1/pay/tax-rates/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Alíquota
    * @param body Request body.
@@ -6547,6 +6849,7 @@ export class PayWalletsResource extends Resource {
    * Retorna `404` se a wallet não existir ou não pertencer ao tenant.
    *
    * `GET /v1/pay/wallets/{wallet_id}/balance`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param walletId Wallet
    * @param options Per-call overrides.
@@ -6565,6 +6868,7 @@ export class PayWalletsResource extends Resource {
    * tenant_id é injetado pelo gateway via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/pay/financial-accounts/{account_id}/wallets`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param accountId Conta gráfica dona
    * @param body Request body.
@@ -6581,6 +6885,7 @@ export class PayWalletsResource extends Resource {
    * pelo `RequestContext` - o backend filtra pelo `tenant_id` automaticamente.
    *
    * `GET /v1/pay/financial-accounts/{account_id}/wallets`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param accountId Conta gráfica dona
    * @param query Query string parameters.
@@ -6615,6 +6920,7 @@ export class PayWalletsResource extends Resource {
    * as carteiras de tubulação, como taxa e externo, por último.
    *
    * `GET /v1/pay/wallets/all`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -6643,6 +6949,7 @@ export class PayWalletsResource extends Resource {
    * conta fora da lista enquanto a emissão a aceitava.
    *
    * `GET /v1/pay/wallets/charge-beneficiaries`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -6659,6 +6966,7 @@ export class PayWalletsResource extends Resource {
    * prontos para um `<select>` (`label = "{nome_da_conta} · {moeda}"`).
    *
    * `GET /v1/pay/wallets/internal`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */

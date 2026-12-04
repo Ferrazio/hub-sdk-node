@@ -1,7 +1,7 @@
 # Referência da API
 
 Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`).
-2335 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
+2345 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
 
 ## fz.archive
 
@@ -1721,6 +1721,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 
 | Método | Rota | O que faz |
 |---|---|---|
+| `addLeadCard` | `POST /v1/marketing/leads/{id}/cards` | Põe o lead num funil. |
 | `addLeadInteraction` | `POST /v1/marketing/leads/{id}/interactions` | Ligação, reunião, visita ou e-mail que aconteceu fora do sistema, com o canal e a data. |
 | `addLeadNote` | `POST /v1/marketing/leads/{id}/notes` | Anotação livre na linha do tempo. |
 | `blockLeads` | `POST /v1/marketing/leads/block` | Bloqueia o telefone, o @ e o e-mail dos leads (o "Bloquear" da linha e do lote). |
@@ -1766,6 +1767,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `mergeLeads` | `POST /v1/marketing/leads/merge` | Mescla dois leads. |
 | `openLeadQuote` | `POST /v1/marketing/leads/{id}/quote` | Abre no módulo de vendas o orçamento do último ganho do lead: vazio, com a pessoa do cadastro como cliente e o responsável do lead como vendedor. |
 | `recordLegitimateInterest` | `POST /v1/marketing/privacy/legitimate-interest` | Registra uma versão nova do teste de legítimo interesse. |
+| `removeLeadCard` | `DELETE /v1/marketing/leads/{id}/cards/{funnel_id}` | Tira o lead de um funil. Cartão ausente é 204; o do padrão é 412. |
 | `renameFunnel` | `PUT /v1/marketing/funnels/{id}` | Renomeia um funil. |
 | `reorderStages` | `PUT /v1/marketing/stages/order` | Reordena o funil inteiro. |
 | `retryLeadHandoff` | `POST /v1/marketing/leads/{id}/handoff/retry` | Põe de volta na fila a passagem do lead ganho ao cadastro que desistiu, com as tentativas zeradas. |
@@ -2523,6 +2525,19 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 |---|---|---|
 | `orderMargin` | `GET /v1/sales/orders/{id}/margin` | A margem de uma venda. |
 | `salesIndicators` | `GET /v1/sales/indicators` | Ticket médio e venda por período, vendedor e canal. |
+
+## fz.sales.localServer
+
+| Método | Rota | O que faz |
+|---|---|---|
+| `createPairingCode` | `POST /v1/sales/local-servers/pairing-codes` | Gera o código de pareamento. |
+| `listLocalServers` | `GET /v1/sales/local-servers` | Os servidores da loja da organização. |
+| `listNfceConflicts`, `listNfceConflictsAll` | `GET /v1/sales/local-servers/nfce-conflicts` | Notas de contingência da loja em conflito com o hub. |
+| `localServerFeed` | `GET /v1/sales/local-servers/feed` (pública) | Uma página de catálogo, preço, cliente ou operadores para o servidor da loja, assinada. |
+| `localServerSeq` | `GET /v1/sales/local-servers/seq` (pública) | A marca da última mudança de cada coleção do catálogo, assinada. |
+| `pairLocalServer` | `POST /v1/sales/local-servers/pair` (pública) | O servidor da loja troca o código de uso único pelo registro da sua chave pública. |
+| `revokeLocalServer` | `POST /v1/sales/local-servers/{id}/revoke` | Revoga o servidor. |
+| `submitLocalServerBatch` | `POST /v1/sales/local-servers/batches` (pública) | Lote da fila de saída do servidor da loja, assinado. |
 
 ## fz.sales.money
 

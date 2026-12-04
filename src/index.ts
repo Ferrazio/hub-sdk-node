@@ -58,5 +58,14 @@ export {
   type OAuthTokens,
 } from './core/oauth.js';
 export { Resource } from './core/resource.js';
+export {
+  localityOf,
+  type ConflictPolicy,
+  type DataOwner,
+  type Locality,
+  type OfflineWrite,
+  type OperationLocality,
+  type SyncDirection,
+} from './core/locality.js';
 export { VERSION } from './version.js';
 export * from './generated/index.js';
