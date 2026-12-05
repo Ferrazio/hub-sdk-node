@@ -88,6 +88,7 @@ export class AuditResource extends Resource {
    * sistema, e quem o serve é a auditoria: só quem lê a trilha baixa.
    *
    * `GET /v1/audit/archives/{file_id}/download`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param fileId Id do arquivo diário (de `GET /v1/audit/archives`)
    * @param options Per-call overrides.
@@ -106,6 +107,7 @@ export class AuditResource extends Resource {
    * está na própria trilha: `GET /v1/audit/events?entity_type=AUDIT_CAPTURE_POLICY`.
    *
    * `GET /v1/audit/capture-policy`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -125,6 +127,7 @@ export class AuditResource extends Resource {
    * `events_beyond_included` e `requests_beyond_included`.
    *
    * `GET /v1/audit/retention-policy`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -143,6 +146,7 @@ export class AuditResource extends Resource {
    * pelo nome.
    *
    * `GET /v1/audit/capture-catalog`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -160,6 +164,7 @@ export class AuditResource extends Resource {
    * que é mais antigo que `searchable_from` existe só nesses arquivos.
    *
    * `GET /v1/audit/archives`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -187,6 +192,7 @@ export class AuditResource extends Resource {
    * os de outra organização da mesma conta não aparecem.
    *
    * `GET /v1/audit/requests`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -215,6 +221,7 @@ export class AuditResource extends Resource {
    * cadeia inteira, e é o que transforma eventos soltos em uma história.
    *
    * `GET /v1/audit/events`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -244,6 +251,7 @@ export class AuditResource extends Resource {
    * Troca que não muda nada não gera versão.
    *
    * `PUT /v1/audit/capture-policy`
+   * Locality: `remote_only`, offline write `queue`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -263,6 +271,7 @@ export class AuditResource extends Resource {
    * e depois). Troca que não muda nada não gera versão.
    *
    * `PUT /v1/audit/retention-policy`
+   * Locality: `remote_only`, offline write `queue`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -288,6 +297,7 @@ export class AuditResource extends Resource {
    * histórico anterior expirou, não que foi adulterado.
    *
    * `GET /v1/audit/entities/{entity_type}/{entity_id}/verify`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param entityType Tipo da entidade
    * @param entityId ID da entidade

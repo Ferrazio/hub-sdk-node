@@ -26,6 +26,7 @@ export class MfaResource extends Resource {
    * - `503` - `auth` indisponível
    *
    * `POST /v1/auth/mfa/activate-totp`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -41,6 +42,7 @@ export class MfaResource extends Resource {
    * de etapa: a asserção não serve a outro desafio.
    *
    * `POST /v1/auth/mfa/passkey/begin` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -71,6 +73,7 @@ export class MfaResource extends Resource {
    * - `503` - `auth` indisponível
    *
    * `POST /v1/auth/mfa/confirm-totp`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -92,6 +95,7 @@ export class MfaResource extends Resource {
    * - `503`: `iam` indisponível.
    *
    * `POST /v1/auth/mfa/confirm-whatsapp`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -110,6 +114,7 @@ export class MfaResource extends Resource {
    * - `503`: `iam` indisponível.
    *
    * `DELETE /v1/auth/passkeys/{passkey_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param passkeyId ID da passkey (WebAuthn) a remover
    * @param options Per-call overrides.
@@ -128,6 +133,7 @@ export class MfaResource extends Resource {
    * - `503`: `iam` indisponível.
    *
    * `DELETE /v1/auth/mfa/{mfa_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param mfaId ID do método MFA (TOTP) a remover
    * @param options Per-call overrides.
@@ -151,6 +157,7 @@ export class MfaResource extends Resource {
    * - `503` - `auth` indisponível
    *
    * `POST /v1/auth/mfa/enroll-totp`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -174,6 +181,7 @@ export class MfaResource extends Resource {
    * - `503`: `iam` indisponível.
    *
    * `POST /v1/auth/mfa/enroll-whatsapp`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -189,6 +197,7 @@ export class MfaResource extends Resource {
    * Asserção recusada conta como tentativa errada do desafio.
    *
    * `POST /v1/auth/mfa/passkey/finish` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -210,6 +219,7 @@ export class MfaResource extends Resource {
    * - `503`: `iam` indisponível.
    *
    * `POST /v1/auth/mfa/recovery-codes`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -230,6 +240,7 @@ export class MfaResource extends Resource {
    * - `503`: `iam` indisponível.
    *
    * `GET /v1/auth/mfa`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -246,6 +257,7 @@ export class MfaResource extends Resource {
    * os canais.
    *
    * `POST /v1/auth/mfa/challenge` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -261,6 +273,7 @@ export class MfaResource extends Resource {
    * consumir o desafio. Só abre com o token de etapa do login.
    *
    * `POST /v1/auth/mfa/methods` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -291,6 +304,7 @@ export class MfaResource extends Resource {
    * - `503`: `auth` indisponível
    *
    * `POST /v1/auth/mfa/verify` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.

@@ -1,7 +1,7 @@
 # Referência da API
 
 Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`).
-2335 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
+2351 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
 
 ## fz.archive
 
@@ -1721,6 +1721,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 
 | Método | Rota | O que faz |
 |---|---|---|
+| `addLeadCard` | `POST /v1/marketing/leads/{id}/cards` | Põe o lead num funil. |
 | `addLeadInteraction` | `POST /v1/marketing/leads/{id}/interactions` | Ligação, reunião, visita ou e-mail que aconteceu fora do sistema, com o canal e a data. |
 | `addLeadNote` | `POST /v1/marketing/leads/{id}/notes` | Anotação livre na linha do tempo. |
 | `blockLeads` | `POST /v1/marketing/leads/block` | Bloqueia o telefone, o @ e o e-mail dos leads (o "Bloquear" da linha e do lote). |
@@ -1766,6 +1767,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `mergeLeads` | `POST /v1/marketing/leads/merge` | Mescla dois leads. |
 | `openLeadQuote` | `POST /v1/marketing/leads/{id}/quote` | Abre no módulo de vendas o orçamento do último ganho do lead: vazio, com a pessoa do cadastro como cliente e o responsável do lead como vendedor. |
 | `recordLegitimateInterest` | `POST /v1/marketing/privacy/legitimate-interest` | Registra uma versão nova do teste de legítimo interesse. |
+| `removeLeadCard` | `DELETE /v1/marketing/leads/{id}/cards/{funnel_id}` | Tira o lead de um funil. Cartão ausente é 204; o último cartão do lead é 412. |
 | `renameFunnel` | `PUT /v1/marketing/funnels/{id}` | Renomeia um funil. |
 | `reorderStages` | `PUT /v1/marketing/stages/order` | Reordena o funil inteiro. |
 | `retryLeadHandoff` | `POST /v1/marketing/leads/{id}/handoff/retry` | Põe de volta na fila a passagem do lead ganho ao cadastro que desistiu, com as tentativas zeradas. |
@@ -1963,6 +1965,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `createSplitProfile` | `POST /v1/pay/split-profiles` | Cria um perfil de split (versão 1, ativa). |
 | `getCardIntent` | `GET /v1/pay/card-intents/{id}` | Estado do intent, relido pelo app ao voltar do navegador. |
 | `getCharge` | `GET /v1/pay/charges/{id}` | Consulta uma cobrança por id - polling de status do checkout síncrono. |
+| `getHolderAccount` | `GET /v1/pay/acquiring/holder-account` | Estado gravado da conta do tenant no adquirente, sem chamar o adquirente. |
 | `getPayout` | `GET /v1/pay/payouts/{id}` | Lê um saque, com o andamento de cada perna. |
 | `getPixAutomaticOffer` | `GET /v1/pay/pix-automatic/offer` | Diz se o tenant pode oferecer Pix Automático e por qual adquirente. |
 | `getPixMandate` | `GET /v1/pay/pix-automatic/mandates/{id}` | Lê a autorização de Pix Automático. |
@@ -1984,7 +1987,10 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `payPublic` | `POST /v1/pay/public/links/{token}/pay` (pública) | Emite o instrumento do método escolhido. **Sem sessão.** |
 | `quote` | `GET /v1/pay/payouts/quote` | Cota o saque: o que cada adquirente pode sacar e de onde sai o valor. |
 | `refresh` | `POST /v1/pay/recipients/{id}/refresh` | Re-consulta o status do recipient no PSP (polling do funil de KYC) e atualiza o registro - `active` destrava a emissão no provedor. |
+| `refreshHolderAccount` | `POST /v1/pay/acquiring/holder-account/refresh` | Relê no adquirente o estado do cadastro do tenant e grava. |
 | `refund` | `POST /v1/pay/charges/{id}/refund` | Estorna (total ou parcial) ou cancela (void de pré-autorização) uma cobrança de cartão. |
+| `registerPixKeyRecipient` | `POST /v1/pay/recipients/pix-key` | Cadastra a chave Pix de uma conta como recebedor do split. |
+| `removePixKeyRecipient` | `DELETE /v1/pay/recipients/{id}/pix-key` | Remove o recebedor por chave Pix de uma conta. |
 | `request` | `POST /v1/pay/payouts` | Pede o saque do saldo para a conta bancária. |
 | `resolveCardIntentPublic` | `GET /v1/pay/public/card-intents/{token}` (pública) | Resolve o token do intent. **Sem sessão.** |
 | `resolvePublic` | `GET /v1/pay/public/links/{token}` (pública) | Resolve o token do link e devolve o que há para pagar. **Sem sessão.** |
@@ -1996,6 +2002,8 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `simulateOutcome` | `POST /v1/pay/charges/{id}/simulate-outcome` | `[DEV-ONLY]` Simula um desfecho NÃO-pago: `failed` (recusada pelo adquirente) ou `expired` (venceu sem pagamento). |
 | `simulatePaid` | `POST /v1/pay/charges/{id}/simulate-paid` | `[DEV-ONLY]` Simula o pagamento de uma cobrança - fecha o loop do checkout PIX sem um PSP/banco real, reusando a MESMA liquidação do webhook de produção. |
 | `simulateReceivablesRelease` | `POST /v1/pay/charges/{id}/simulate-receivables-release` | `[DEV-ONLY]` Libera TODOS os recebíveis pendentes da cobrança sem esperar o D+30 - fecha o loop de teste do cronograma (mesma rotina do job real). |
+| `submitHolderAccount` | `POST /v1/pay/acquiring/holder-account` | Cadastra a empresa do tenant no adquirente e abre a conta. |
+| `uploadHolderDocument` | `POST /v1/pay/acquiring/holder-account/documents` | Envia um documento do KYC (PDF até 2 MB) e relê o estado. |
 
 ## fz.pay.approvalFlows
 
@@ -2523,6 +2531,19 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 |---|---|---|
 | `orderMargin` | `GET /v1/sales/orders/{id}/margin` | A margem de uma venda. |
 | `salesIndicators` | `GET /v1/sales/indicators` | Ticket médio e venda por período, vendedor e canal. |
+
+## fz.sales.localServer
+
+| Método | Rota | O que faz |
+|---|---|---|
+| `createPairingCode` | `POST /v1/sales/local-servers/pairing-codes` | Gera o código de pareamento. |
+| `listLocalServers` | `GET /v1/sales/local-servers` | Os servidores da loja da organização. |
+| `listNfceConflicts`, `listNfceConflictsAll` | `GET /v1/sales/local-servers/nfce-conflicts` | Notas de contingência da loja em conflito com o hub. |
+| `localServerFeed` | `GET /v1/sales/local-servers/feed` (pública) | Uma página de catálogo, preço, cliente ou operadores para o servidor da loja, assinada. |
+| `localServerSeq` | `GET /v1/sales/local-servers/seq` (pública) | A marca da última mudança de cada coleção do catálogo, assinada. |
+| `pairLocalServer` | `POST /v1/sales/local-servers/pair` (pública) | O servidor da loja troca o código de uso único pelo registro da sua chave pública. |
+| `revokeLocalServer` | `POST /v1/sales/local-servers/{id}/revoke` | Revoga o servidor. |
+| `submitLocalServerBatch` | `POST /v1/sales/local-servers/batches` (pública) | Lote da fila de saída do servidor da loja, assinado. |
 
 ## fz.sales.money
 

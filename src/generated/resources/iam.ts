@@ -30,6 +30,7 @@ export class IamApiKeysResource extends Resource {
    * `organizations`) são recusados com `422`.
    *
    * `POST /v1/iam/api-keys`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -54,6 +55,7 @@ export class IamApiKeysResource extends Resource {
    * - `503` - `iam` fora do ar.
    *
    * `POST /v1/auth/api-key/token` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -81,6 +83,7 @@ export class IamApiKeysResource extends Resource {
    * nela: as do mesmo usuário fora desse alcance ficam de fora.
    *
    * `GET /v1/iam/api-keys`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -101,6 +104,7 @@ export class IamApiKeysResource extends Resource {
    * outra organização responde `404`, como a inexistente.
    *
    * `DELETE /v1/iam/api-keys/{key_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param keyId ID da chave a revogar
    * @param options Per-call overrides.
@@ -119,6 +123,7 @@ export class IamAppDevicesResource extends Resource {
    * grant. Desligada por padrão.
    *
    * `GET /v1/iam/cache-policy`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -133,6 +138,7 @@ export class IamAppDevicesResource extends Resource {
    * sessão alcança; o IAM decide as coleções por eles.
    *
    * `POST /v1/iam/cache-grants`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -148,6 +154,7 @@ export class IamAppDevicesResource extends Resource {
    * sessão humana: chave de API recebe `403`.
    *
    * `GET /v1/iam/app-devices`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -162,6 +169,7 @@ export class IamAppDevicesResource extends Resource {
    * membro, para achar o que foi perdido.
    *
    * `GET /v1/iam/members/{member_id}/app-devices`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId Membro da organização da sessão
    * @param options Per-call overrides.
@@ -178,6 +186,7 @@ export class IamAppDevicesResource extends Resource {
    * na próxima abertura online e apaga o cache.
    *
    * `PUT /v1/iam/cache-policy`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -193,6 +202,7 @@ export class IamAppDevicesResource extends Resource {
    * `200`. O aparelho removido nunca volta; o app gera outro id.
    *
    * `POST /v1/iam/app-devices`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -209,6 +219,7 @@ export class IamAppDevicesResource extends Resource {
    * `device_removed`, e o app apaga o cache offline dele.
    *
    * `DELETE /v1/iam/app-devices/{device_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `store` (`localityOf`).
    *
    * @param deviceId Id do aparelho
    * @param options Per-call overrides.
@@ -225,6 +236,7 @@ export class IamAppDevicesResource extends Resource {
    * `device_removed`, e o app apaga o cache offline dele.
    *
    * `DELETE /v1/iam/members/{member_id}/app-devices/{device_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `store` (`localityOf`).
    *
    * @param memberId Membro da organização da sessão
    * @param deviceId Id do aparelho
@@ -250,6 +262,7 @@ export class IamAppearanceResource extends Resource {
    * `expected_version` e devolve o documento inteiro, já com a versão nova.
    *
    * `POST /v1/iam/themes/{id}/activate`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do tema a ativar (`th_...`)
    * @param body Request body.
@@ -266,6 +279,7 @@ export class IamAppearanceResource extends Resource {
    * da sessão; exige `organization.update`.
    *
    * `DELETE /v1/iam/themes/organization`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -281,6 +295,7 @@ export class IamAppearanceResource extends Resource {
    * Com `activate`, o tema novo já sai ativo.
    *
    * `POST /v1/iam/themes`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -296,6 +311,7 @@ export class IamAppearanceResource extends Resource {
    * `expected_version` e devolve o documento inteiro, já com a versão nova.
    *
    * `POST /v1/iam/themes/deactivate`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -311,6 +327,7 @@ export class IamAppearanceResource extends Resource {
    * (`expected_version`), e a resposta é o documento sem o tema.
    *
    * `DELETE /v1/iam/themes/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do tema (`th_...`)
    * @param query Query string parameters.
@@ -328,6 +345,7 @@ export class IamAppearanceResource extends Resource {
    * `expected_version` e devolve o documento inteiro, já com a versão nova.
    *
    * `POST /v1/iam/themes/{id}/duplicate`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do tema a copiar (`th_...`)
    * @param body Request body.
@@ -344,6 +362,7 @@ export class IamAppearanceResource extends Resource {
    * Só exige sessão: todo mundo logado precisa da cor da própria tela.
    *
    * `GET /v1/iam/themes/active`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -358,6 +377,7 @@ export class IamAppearanceResource extends Resource {
    * lida aqui é a que toda escrita manda de volta em `expected_version`.
    *
    * `GET /v1/iam/themes`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -373,6 +393,7 @@ export class IamAppearanceResource extends Resource {
    * Sem versão: o último a gravar vence.
    *
    * `PUT /v1/iam/themes/organization`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -388,6 +409,7 @@ export class IamAppearanceResource extends Resource {
    * `expected_version` e devolve o documento inteiro, já com a versão nova.
    *
    * `PUT /v1/iam/themes/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do tema (`th_...`)
    * @param body Request body.
@@ -428,6 +450,7 @@ export class IamAppsResource extends Resource {
    * pelo `issued_at` que o `iam` regrava no segundo fator.
    *
    * `POST /v1/oauth/authorize/approve`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -444,6 +467,7 @@ export class IamAppsResource extends Resource {
    * pedido.
    *
    * `POST /v1/oauth/authorize/deny`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -459,6 +483,7 @@ export class IamAppsResource extends Resource {
    * e **não** volta ao aplicativo (RFC 6749 §4.1.2.1).
    *
    * `GET /v1/oauth/authorize`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -474,6 +499,7 @@ export class IamAppsResource extends Resource {
    * estado. O id vem da sessão, nunca do pedido.
    *
    * `GET /v1/oauth/installation`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -488,6 +514,7 @@ export class IamAppsResource extends Resource {
    * publica `iam.app.installation.revoked`.
    *
    * `DELETE /v1/iam/apps/installations/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da instalação (Snowflake, em string)
    * @param options Per-call overrides.
@@ -502,6 +529,7 @@ export class IamAppsResource extends Resource {
    * Poucos por organização, por isso sem cursor.
    *
    * `GET /v1/iam/apps/installations`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -518,6 +546,7 @@ export class IamAppsResource extends Resource {
    * validar a assinatura dos webhooks.
    *
    * `GET /v1/oauth/signing-keys`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -532,6 +561,7 @@ export class IamAppsResource extends Resource {
    * aquela sessão.
    *
    * `POST /v1/oauth/revoke` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -549,6 +579,7 @@ export class IamAppsResource extends Resource {
    * reusá-lo revoga a família inteira.
    *
    * `POST /v1/oauth/token` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -607,6 +638,7 @@ export class IamCadastroResource extends Resource {
    * `person_id` pertence ao tenant da sessão antes de persistir.
    *
    * `POST /v1/persons/{person_id}/addresses`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param body Request body.
@@ -623,6 +655,7 @@ export class IamCadastroResource extends Resource {
    * conta é o destino do repasse de comissão.
    *
    * `POST /v1/persons/{person_id}/bank-accounts`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param body Request body.
@@ -639,6 +672,7 @@ export class IamCadastroResource extends Resource {
    * `person_id` pertence ao tenant da sessão antes de persistir.
    *
    * `POST /v1/persons/{person_id}/emails`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param body Request body.
@@ -654,6 +688,7 @@ export class IamCadastroResource extends Resource {
    * A empresa precisa ser pessoa jurídica e as duas pessoas do mesmo tenant. `custom_role_id` só vale com `role` igual a `custom`. O mesmo par empresa e membro com o mesmo papel não se repete.
    *
    * `POST /v1/persons/links`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -669,6 +704,7 @@ export class IamCadastroResource extends Resource {
    * sessão. Exige step-up MFA: a conta é o destino do repasse de comissão.
    *
    * `POST /v1/me/bank-accounts`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -684,6 +720,7 @@ export class IamCadastroResource extends Resource {
    * `person_id` pertence ao tenant da sessão antes de persistir.
    *
    * `POST /v1/persons/{person_id}/phones`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param body Request body.
@@ -697,6 +734,7 @@ export class IamCadastroResource extends Resource {
    * Adiciona uma chave Pix à pessoa.
    *
    * `POST /v1/persons/{person_id}/pix-keys`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param body Request body.
@@ -710,6 +748,7 @@ export class IamCadastroResource extends Resource {
    * Cria uma nova pessoa no domínio de cadastro.
    *
    * `POST /v1/persons`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -724,6 +763,7 @@ export class IamCadastroResource extends Resource {
    * O nome é único no tenant e o tenant tem um teto de papéis próprios.
    *
    * `POST /v1/persons/link-roles`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -739,6 +779,7 @@ export class IamCadastroResource extends Resource {
    * vínculos ativos antes de remover; se deve conferir é decisão em aberto, e a spec só declara o que de fato sai.
    *
    * `DELETE /v1/persons/{person_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param options Per-call overrides.
@@ -753,6 +794,7 @@ export class IamCadastroResource extends Resource {
    * Recusa com `link_role_in_use` enquanto houver vínculo ativo com o papel: troque o papel desses vínculos antes.
    *
    * `DELETE /v1/persons/link-roles/{role_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param roleId ID do papel
    * @param options Per-call overrides.
@@ -777,6 +819,7 @@ export class IamCadastroResource extends Resource {
    * quando nada casa.
    *
    * `GET /v1/persons/by-document`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -793,6 +836,7 @@ export class IamCadastroResource extends Resource {
    * quando a pessoa existe e nada foi preenchido.
    *
    * `GET /v1/persons/{person_id}/additional-data`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param options Per-call overrides.
@@ -813,6 +857,7 @@ export class IamCadastroResource extends Resource {
    * tenant - o backend não distingue, para evitar enumeração cross-tenant).
    *
    * `GET /v1/persons/{person_id}/details`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param options Per-call overrides.
@@ -828,6 +873,7 @@ export class IamCadastroResource extends Resource {
    * cadastrados (a `Person` existe mas o upsert ainda não foi chamado).
    *
    * `GET /v1/persons/{person_id}/individual-details`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa (tipo individual)
    * @param options Per-call overrides.
@@ -843,6 +889,7 @@ export class IamCadastroResource extends Resource {
    * cadastrados (a `Person` existe mas o upsert ainda não foi chamado).
    *
    * `GET /v1/persons/{person_id}/legal-details`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa (tipo legal)
    * @param options Per-call overrides.
@@ -859,6 +906,7 @@ export class IamCadastroResource extends Resource {
    * casos para evitar enumeração cross-tenant).
    *
    * `GET /v1/persons/{person_id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param options Per-call overrides.
@@ -875,6 +923,7 @@ export class IamCadastroResource extends Resource {
    * pode ver a regra vigente antes de tentar cadastrar alguém.
    *
    * `GET /v1/persons/settings`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -891,6 +940,7 @@ export class IamCadastroResource extends Resource {
    * `celular`) são aceitos. Com `dry_run`, só confere. Modelo e regras em.
    *
    * `POST /v1/persons/import`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -906,6 +956,7 @@ export class IamCadastroResource extends Resource {
    * tenant da sessão - o backend rejeita `person_id` de outro tenant.
    *
    * `GET /v1/persons/{person_id}/addresses`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param options Per-call overrides.
@@ -920,6 +971,7 @@ export class IamCadastroResource extends Resource {
    * Só as ativas, com o número mascarado e sem o documento do titular.
    *
    * `GET /v1/persons/{person_id}/bank-accounts`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param options Per-call overrides.
@@ -936,6 +988,7 @@ export class IamCadastroResource extends Resource {
    * a decisão é humana e por par.
    *
    * `GET /v1/persons/duplicates`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -959,6 +1012,7 @@ export class IamCadastroResource extends Resource {
    * Retorna `200 OK` com `{ "emails": [...] }`. Isolado ao tenant da sessão.
    *
    * `GET /v1/persons/{person_id}/emails`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param options Per-call overrides.
@@ -973,6 +1027,7 @@ export class IamCadastroResource extends Resource {
    * Lista os dois lados: quando a pessoa é empresa, os membros dela; quando é membro, as empresas a que pertence. Vínculos encerrados (`until` no passado) também vêm, para a tela mostrar o histórico.
    *
    * `GET /v1/persons/{person_id}/links`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param options Per-call overrides.
@@ -989,6 +1044,7 @@ export class IamCadastroResource extends Resource {
    * qual pessoa respondeu.
    *
    * `GET /v1/persons/{person_id}/merges`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa (pode ser um id já fundido)
    * @param options Per-call overrides.
@@ -1005,6 +1061,7 @@ export class IamCadastroResource extends Resource {
    * comissão confere a própria conta de recebimento.
    *
    * `GET /v1/me/bank-accounts`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1021,6 +1078,7 @@ export class IamCadastroResource extends Resource {
    * dela e as da conta inteira (sem org), nunca as de outra organização.
    *
    * `GET /v1/persons`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1044,6 +1102,7 @@ export class IamCadastroResource extends Resource {
    * Retorna `200 OK` com `{ "phones": [...] }`. Isolado ao tenant da sessão.
    *
    * `GET /v1/persons/{person_id}/phones`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param options Per-call overrides.
@@ -1059,6 +1118,7 @@ export class IamCadastroResource extends Resource {
    * da sessão - o backend rejeita `person_id` de outro tenant.
    *
    * `GET /v1/persons/{person_id}/pix-keys`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param options Per-call overrides.
@@ -1073,6 +1133,7 @@ export class IamCadastroResource extends Resource {
    * Só os papéis criados pelo tenant, com quantos vínculos ativos usam cada um. Os papéis de base (sócio, administrador, funcionário, prestador e contato) são fixos e não aparecem aqui.
    *
    * `GET /v1/persons/link-roles`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1089,6 +1150,7 @@ export class IamCadastroResource extends Resource {
    * pessoa ou `404 Not Found` (envelope canônico) quando nada casa.
    *
    * `POST /v1/persons/lookup`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1104,6 +1166,7 @@ export class IamCadastroResource extends Resource {
    * usuário (o provedor é público e de terceiro).
    *
    * `GET /v1/persons/company-lookup/{cnpj}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param cnpj CNPJ sem máscara (14 posições)
    * @param options Per-call overrides.
@@ -1123,6 +1186,7 @@ export class IamCadastroResource extends Resource {
    * Repetir a mesma fusão devolve o mesmo resultado: clique duplo não é erro.
    *
    * `POST /v1/persons/{person_id}/merges`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param personId A pessoa que FICA (sobrevivente)
    * @param body Request body.
@@ -1139,6 +1203,7 @@ export class IamCadastroResource extends Resource {
    * pertence ao tenant da sessão; IDs de outros tenants resultam em `404`.
    *
    * `DELETE /v1/addresses/{address_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param addressId ID do endereço
    * @param options Per-call overrides.
@@ -1153,6 +1218,7 @@ export class IamCadastroResource extends Resource {
    * Se era a padrão, a mais antiga que sobrou vira padrão. Exige step-up MFA.
    *
    * `DELETE /v1/persons/{person_id}/bank-accounts/{bank_account_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param bankAccountId ID da conta
@@ -1169,6 +1235,7 @@ export class IamCadastroResource extends Resource {
    * de tenant; IDs de outros tenants resultam em `404`.
    *
    * `DELETE /v1/emails/{email_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param emailId ID do email
    * @param options Per-call overrides.
@@ -1183,6 +1250,7 @@ export class IamCadastroResource extends Resource {
    * Apaga só a ligação: o cadastro das duas pessoas continua como estava.
    *
    * `DELETE /v1/persons/links/{link_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param linkId ID do vínculo
    * @param options Per-call overrides.
@@ -1198,6 +1266,7 @@ export class IamCadastroResource extends Resource {
    * Exige step-up MFA.
    *
    * `DELETE /v1/me/bank-accounts/{bank_account_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param bankAccountId ID da conta
    * @param options Per-call overrides.
@@ -1213,6 +1282,7 @@ export class IamCadastroResource extends Resource {
    * de tenant; IDs de outros tenants resultam em `404`.
    *
    * `DELETE /v1/phones/{phone_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param phoneId ID do telefone
    * @param options Per-call overrides.
@@ -1228,6 +1298,7 @@ export class IamCadastroResource extends Resource {
    * outros tenants resultam em `404`.
    *
    * `DELETE /v1/pix-keys/{pix_key_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param pixKeyId ID da chave Pix
    * @param options Per-call overrides.
@@ -1242,6 +1313,7 @@ export class IamCadastroResource extends Resource {
    * Os vínculos que usam o papel passam a mostrar o nome novo.
    *
    * `PATCH /v1/persons/link-roles/{role_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param roleId ID do papel
    * @param body Request body.
@@ -1262,6 +1334,7 @@ export class IamCadastroResource extends Resource {
    * `{ "items": [...], "truncated": bool }`.
    *
    * `GET /v1/persons/emails`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1277,6 +1350,7 @@ export class IamCadastroResource extends Resource {
    * pertence ao tenant da sessão e que o objeto cabe nos limites.
    *
    * `PUT /v1/persons/{person_id}/additional-data`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param body Request body.
@@ -1293,6 +1367,7 @@ export class IamCadastroResource extends Resource {
    * MFA.
    *
    * `PUT /v1/persons/{person_id}/bank-accounts/{bank_account_id}/default`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param bankAccountId ID da conta
@@ -1309,6 +1384,7 @@ export class IamCadastroResource extends Resource {
    * houver) e valida que a chave pertence ao tenant da sessão.
    *
    * `PUT /v1/pix-keys/{pix_key_id}/main`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param pixKeyId ID da chave Pix
    * @param options Per-call overrides.
@@ -1324,6 +1400,7 @@ export class IamCadastroResource extends Resource {
    * conta da pessoa do usuário da sessão. Exige step-up MFA.
    *
    * `PUT /v1/me/bank-accounts/{bank_account_id}/default`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param bankAccountId ID da conta
    * @param options Per-call overrides.
@@ -1342,6 +1419,7 @@ export class IamCadastroResource extends Resource {
    * desta organização.
    *
    * `PUT /v1/persons/settings`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1358,6 +1436,7 @@ export class IamCadastroResource extends Resource {
    * uma tela velha é recusado em vez de desfazer a fusão errada.
    *
    * `DELETE /v1/persons/{person_id}/merges/{duplicate_person_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param personId A pessoa que ficou (sobrevivente)
    * @param duplicatePersonId O apelido a separar
@@ -1371,6 +1450,7 @@ export class IamCadastroResource extends Resource {
    * Substitui os campos de um endereço.
    *
    * `PATCH /v1/addresses/{address_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param addressId ID do endereço
    * @param body Request body.
@@ -1387,6 +1467,7 @@ export class IamCadastroResource extends Resource {
    * `email_id` pertence ao tenant da sessão.
    *
    * `PATCH /v1/emails/{email_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param emailId ID do email
    * @param body Request body.
@@ -1402,6 +1483,7 @@ export class IamCadastroResource extends Resource {
    * As duas pessoas do vínculo não mudam: para trocar a empresa ou o membro, desfaça o vínculo e crie outro.
    *
    * `PATCH /v1/persons/links/{link_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param linkId ID do vínculo
    * @param body Request body.
@@ -1419,6 +1501,7 @@ export class IamCadastroResource extends Resource {
    * pertence ao tenant da sessão antes de aplicar a modificação.
    *
    * `PATCH /v1/persons/{person_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa
    * @param body Request body.
@@ -1435,6 +1518,7 @@ export class IamCadastroResource extends Resource {
    * `phone_id` pertence ao tenant da sessão.
    *
    * `PATCH /v1/phones/{phone_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param phoneId ID do telefone
    * @param body Request body.
@@ -1452,6 +1536,7 @@ export class IamCadastroResource extends Resource {
    * `person_id` é do tipo `"individual"` e pertence ao tenant da sessão.
    *
    * `PUT /v1/persons/{person_id}/individual-details`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa (tipo individual)
    * @param body Request body.
@@ -1469,6 +1554,7 @@ export class IamCadastroResource extends Resource {
    * `person_id` é do tipo `"legal"` e pertence ao tenant da sessão.
    *
    * `PUT /v1/persons/{person_id}/legal-details`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param personId ID da pessoa (tipo legal)
    * @param body Request body.
@@ -1494,6 +1580,7 @@ export class IamDomainsResource extends Resource {
    * que é o que o painel precisa para guiar quem configura o DNS.
    *
    * `GET /v1/iam/domains`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1510,6 +1597,7 @@ export class IamDomainsResource extends Resource {
    * repete o pedido não invalida o registro que já publicou.
    *
    * `POST /v1/iam/domains`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1525,6 +1613,7 @@ export class IamDomainsResource extends Resource {
    * e pode ser cadastrado de novo, com outro token.
    *
    * `DELETE /v1/iam/domains/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID Snowflake do domínio
    * @param options Per-call overrides.
@@ -1541,6 +1630,7 @@ export class IamDomainsResource extends Resource {
    * a aceitar sozinho, para ninguém ficar sem porta.
    *
    * `PUT /v1/iam/domains/login-domain-only`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1556,6 +1646,7 @@ export class IamDomainsResource extends Resource {
    * tenant nunca fica com dois primários.
    *
    * `POST /v1/iam/domains/{id}/primary`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID Snowflake do domínio
    * @param options Per-call overrides.
@@ -1572,6 +1663,7 @@ export class IamDomainsResource extends Resource {
    * falha nunca rebaixa um domínio já verificado.
    *
    * `POST /v1/iam/domains/{id}/verify`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID Snowflake do domínio
    * @param options Per-call overrides.
@@ -1600,6 +1692,7 @@ export class IamFiscalResource extends Resource {
    * gestão que a escrita exige.
    *
    * `GET /v1/fiscal-period-policy`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1618,6 +1711,7 @@ export class IamFiscalResource extends Resource {
    * isso a escrita é protegida por permissão própria, separada da leitura.
    *
    * `PUT /v1/fiscal-period-policy`
+   * Locality: `remote_first`, offline write `reject`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1653,6 +1747,7 @@ export class IamGroupsResource extends Resource {
    * Idempotente: pôr de novo quem já está devolve 204. A pessoa precisa ser da mesma organização.
    *
    * `POST /v1/groups/{group_id}/members`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param groupId Id do grupo
    * @param body Request body.
@@ -1668,6 +1763,7 @@ export class IamGroupsResource extends Resource {
    * O grupo reúne pessoas de uma área (unidade) com um cargo base. O cargo base soma as permissões dele às de cada pessoa do grupo, e a área do grupo entra no alcance delas.
    *
    * `POST /v1/groups`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1682,6 +1778,7 @@ export class IamGroupsResource extends Resource {
    * Recusa com 422 quando o grupo ainda tem time vivo: apague ou mova os times antes.
    *
    * `DELETE /v1/groups/{group_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param groupId Id do grupo
    * @param options Per-call overrides.
@@ -1696,6 +1793,7 @@ export class IamGroupsResource extends Resource {
    * Devolve o grupo com a área, o cargo base e as contagens. Um time com o mesmo id responde 404.
    *
    * `GET /v1/groups/{group_id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param groupId Id do grupo
    * @param options Per-call overrides.
@@ -1710,6 +1808,7 @@ export class IamGroupsResource extends Resource {
    * Página por id crescente. Só grupos: os times ficam em `/v1/teams`.
    *
    * `GET /v1/groups`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1733,6 +1832,7 @@ export class IamGroupsResource extends Resource {
    * Página de pessoas do grupo, com o nome de cada uma.
    *
    * `GET /v1/groups/{group_id}/members`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param groupId Id do grupo
    * @param query Query string parameters.
@@ -1757,6 +1857,7 @@ export class IamGroupsResource extends Resource {
    * Idempotente: tirar quem não está devolve 204.
    *
    * `DELETE /v1/groups/{group_id}/members/{member_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param groupId Id do grupo
    * @param memberId Vínculo da pessoa
@@ -1772,6 +1873,7 @@ export class IamGroupsResource extends Resource {
    * Troca nome, descrição, área ou cargo base. Mandar `role_id` vazio tira o cargo base; a mudança vale para o acesso das pessoas na próxima leitura.
    *
    * `PATCH /v1/groups/{group_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param groupId Id do grupo
    * @param body Request body.
@@ -1788,6 +1890,7 @@ export class IamGroupsResource extends Resource {
    * e as unidades que ela alcança.
    *
    * `GET /v1/members/{member_id}/access`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId Vínculo da pessoa
    * @param options Per-call overrides.
@@ -1807,6 +1910,7 @@ export class IamIdpsResource extends Resource {
    * `vault_pending = true` e o login pelo IdP só funciona depois da aprovação.
    *
    * `POST /v1/iam/idps`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1822,6 +1926,7 @@ export class IamIdpsResource extends Resource {
    * e sem criação de conta na hora pelo IdP.
    *
    * `GET /v1/iam/sso-policy`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1836,6 +1941,7 @@ export class IamIdpsResource extends Resource {
    * vínculo no cofre; o segredo do cliente nunca sai do `iam`.
    *
    * `GET /v1/iam/idps`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1849,6 +1955,7 @@ export class IamIdpsResource extends Resource {
    * Contas já criadas por ele continuam; só a entrada pelo IdP some.
    *
    * `DELETE /v1/iam/idps/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID Snowflake do IdP
    * @param options Per-call overrides.
@@ -1866,6 +1973,7 @@ export class IamIdpsResource extends Resource {
    * pelo IdP sem conta no tenant ganha conta e esse cargo na hora.
    *
    * `PUT /v1/iam/sso-policy`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1881,6 +1989,7 @@ export class IamIdpsResource extends Resource {
    * mesma regra de aprovação do cadastro.
    *
    * `PUT /v1/iam/idps/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID Snowflake do IdP
    * @param body Request body.
@@ -1921,6 +2030,7 @@ export class IamLocationsResource extends Resource {
    * referência, e a UF vem de um `<select>` alimentado pela rota irmã.
    *
    * `GET /v1/locations/states/{state}/cities`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param state Sigla da UF (ex.: PR)
    * @param query Query string parameters.
@@ -1938,6 +2048,7 @@ export class IamLocationsResource extends Resource {
    * demais países, que não têm IBGE.
    *
    * `GET /v1/locations/states`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1959,6 +2070,7 @@ export class IamLocationsResource extends Resource {
    * espalhar a regra do formato por dois lugares.
    *
    * `GET /v1/locations/postal-code/{code}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code Código postal; no Brasil o CEP, com ou sem máscara
    * @param query Query string parameters.
@@ -2018,6 +2130,7 @@ export class IamMembersResource extends Resource {
    * não gera erro. O backend valida que o role pertence ao mesmo tenant.
    *
    * `POST /v1/members/{member_id}/roles`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId ID Snowflake do membro
    * @param body Request body.
@@ -2034,6 +2147,7 @@ export class IamMembersResource extends Resource {
    * Idempotente: associar o mesmo par duas vezes não gera erro.
    *
    * `POST /v1/members/{member_id}/units`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId ID Snowflake do membro
    * @param body Request body.
@@ -2050,6 +2164,7 @@ export class IamMembersResource extends Resource {
    * `organization_id` e `person_id` pertencem ao tenant da sessão.
    *
    * `POST /v1/members`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2065,6 +2180,7 @@ export class IamMembersResource extends Resource {
    * pelo backend. Isolamento de tenant garantido pelo backend.
    *
    * `DELETE /v1/members/{member_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId ID Snowflake do membro
    * @param options Per-call overrides.
@@ -2080,6 +2196,7 @@ export class IamMembersResource extends Resource {
    * existe também responde 204.
    *
    * `DELETE /v1/me/preferences/{key}`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `local_wins`, owner `hub` (`localityOf`).
    *
    * @param key Chave no formato `^[a-z][a-z0-9_.-]{0,63}$`
    * @param options Per-call overrides.
@@ -2094,6 +2211,7 @@ export class IamMembersResource extends Resource {
    * Retorna `200 OK` ou `404` (incluindo quando pertence a outro tenant).
    *
    * `GET /v1/members/{member_id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId ID Snowflake do membro
    * @param options Per-call overrides.
@@ -2110,6 +2228,7 @@ export class IamMembersResource extends Resource {
    * qualquer organização da sessão; não exige permissão.
    *
    * `GET /v1/me/preferences`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2127,6 +2246,7 @@ export class IamMembersResource extends Resource {
    * senha de outra pessoa. A pessoa precisa ser membro da organização da sessão.
    *
    * `POST /v1/persons/{person_id}/login-invite`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param personId ID Snowflake da pessoa
    * @param body Request body.
@@ -2145,6 +2265,7 @@ export class IamMembersResource extends Resource {
    * link novo. Teto de 3 contadores por empresa.
    *
    * `POST /v1/persons/{person_id}/accountant-invite`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param personId ID Snowflake da pessoa
    * @param body Request body.
@@ -2161,6 +2282,7 @@ export class IamMembersResource extends Resource {
    * obrigatório como query param. Isolamento de tenant aplicado pelo backend.
    *
    * `GET /v1/members`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2185,6 +2307,7 @@ export class IamMembersResource extends Resource {
    * contador ativo e vínculo encerrado. Contador não ocupa assento.
    *
    * `GET /v1/accountants`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2210,6 +2333,7 @@ export class IamMembersResource extends Resource {
    * Membros sem N+1. O backend exige `member.read` na org (403 sem a ação).
    *
    * `GET /v1/members/detailed`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2234,6 +2358,7 @@ export class IamMembersResource extends Resource {
    * detalhes do role - use `GET /v1/roles/{role_id}` para isso).
    *
    * `GET /v1/members/{member_id}/roles`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId ID Snowflake do membro
    * @param options Per-call overrides.
@@ -2249,6 +2374,7 @@ export class IamMembersResource extends Resource {
    * detalhes da unidade - use `GET /v1/organization-units/{unit_id}` para isso).
    *
    * `GET /v1/members/{member_id}/units`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId ID Snowflake do membro
    * @param options Per-call overrides.
@@ -2265,6 +2391,7 @@ export class IamMembersResource extends Resource {
    * usa as ações para esconder controles; o backend revalida a cada operação.
    *
    * `GET /v1/members/me`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2282,6 +2409,7 @@ export class IamMembersResource extends Resource {
    * até lá. A pessoa precisa ser membro da organização da sessão.
    *
    * `POST /v1/persons/{person_id}/password-reset`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param personId ID Snowflake da pessoa
    * @param options Per-call overrides.
@@ -2301,6 +2429,7 @@ export class IamMembersResource extends Resource {
    * O campo `scope` indica o alcance: `own`, `team` ou `all`.
    *
    * `GET /v1/members/{member_id}/permissions`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId ID Snowflake do membro
    * @param options Per-call overrides.
@@ -2317,6 +2446,7 @@ export class IamMembersResource extends Resource {
    * no máximo 100 chaves; gravar por cima de uma chave existente sempre passa.
    *
    * `PUT /v1/me/preferences/{key}`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `local_wins`, owner `hub` (`localityOf`).
    *
    * @param key Chave no formato `^[a-z][a-z0-9_.-]{0,63}$`
    * @param body Request body.
@@ -2338,6 +2468,7 @@ export class IamMembersResource extends Resource {
    * por pessoa. Ids de fora do tenant simplesmente não voltam, em vez de virar erro.
    *
    * `POST /v1/users/resolve`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2353,6 +2484,7 @@ export class IamMembersResource extends Resource {
    * empresa é bloqueado e as sessões dele terminam.
    *
    * `DELETE /v1/accountants/{link_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param linkId ID do vínculo
    * @param options Per-call overrides.
@@ -2368,6 +2500,7 @@ export class IamMembersResource extends Resource {
    * roles do membro não são afetados.
    *
    * `DELETE /v1/members/{member_id}/roles/{role_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId ID Snowflake do membro
    * @param roleId ID Snowflake do papel a revogar
@@ -2384,6 +2517,7 @@ export class IamMembersResource extends Resource {
    * `unit_id` - outras unidades do membro não são afetadas.
    *
    * `DELETE /v1/members/{member_id}/units/{unit_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId ID Snowflake do membro
    * @param unitId ID Snowflake da unidade a desassociar
@@ -2400,6 +2534,7 @@ export class IamMembersResource extends Resource {
    * informado (transação no backend). Exige `member.update` na org do membro.
    *
    * `PUT /v1/members/{member_id}/role`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId ID Snowflake do membro
    * @param body Request body.
@@ -2416,6 +2551,7 @@ export class IamMembersResource extends Resource {
    * seus roles ou unidades. O backend valida isolamento de tenant.
    *
    * `PATCH /v1/members/{member_id}/status`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId ID Snowflake do membro
    * @param body Request body.
@@ -2454,6 +2590,7 @@ export class IamOrganizationsResource extends Resource {
    * Retorna `201 Created` com o `OrganizationSummary` criado.
    *
    * `POST /v1/organizations`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2469,6 +2606,7 @@ export class IamOrganizationsResource extends Resource {
    * unidades ativas (`409 Conflict`). Isolamento de tenant aplicado pelo backend.
    *
    * `DELETE /v1/organizations/{organization_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param organizationId ID Snowflake da organização
    * @param options Per-call overrides.
@@ -2486,6 +2624,7 @@ export class IamOrganizationsResource extends Resource {
    * Retorna `200 OK` ou `404` (também quando o ID pertence a outro tenant).
    *
    * `GET /v1/organizations/{organization_id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param organizationId ID Snowflake da organização
    * @param options Per-call overrides.
@@ -2503,6 +2642,7 @@ export class IamOrganizationsResource extends Resource {
    * `/all` e na sub-árvore.
    *
    * `GET /v1/organizations`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2519,6 +2659,7 @@ export class IamOrganizationsResource extends Resource {
    * `{ "organizations": [...] }` e mesmos filtros hierárquicos de `list`.
    *
    * `GET /v1/organizations/all`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2538,6 +2679,7 @@ export class IamOrganizationsResource extends Resource {
    * membership ou permissões que precisam abranger uma sub-árvore inteira.
    *
    * `GET /v1/organizations/{organization_id}/subtree`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param organizationId ID Snowflake da organização raiz da sub-árvore
    * @param options Per-call overrides.
@@ -2552,6 +2694,7 @@ export class IamOrganizationsResource extends Resource {
    * Retorna `204 No Content`. O backend valida isolamento de tenant.
    *
    * `PATCH /v1/organizations/{organization_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param organizationId ID Snowflake da organização
    * @param body Request body.
@@ -2598,6 +2741,7 @@ export class IamRolesResource extends Resource {
    * hoje); o acesso exige `role.read` na org informada.
    *
    * `GET /v1/permissions`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2613,6 +2757,7 @@ export class IamRolesResource extends Resource {
    * `organization_id` pertence ao tenant da sessão.
    *
    * `POST /v1/roles`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2629,6 +2774,7 @@ export class IamRolesResource extends Resource {
    * aplicado pelo backend.
    *
    * `DELETE /v1/roles/{role_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param roleId ID Snowflake do role
    * @param options Per-call overrides.
@@ -2643,6 +2789,7 @@ export class IamRolesResource extends Resource {
    * Retorna `200 OK` ou `404` (incluindo quando pertence a outro tenant).
    *
    * `GET /v1/roles/{role_id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param roleId ID Snowflake do role
    * @param options Per-call overrides.
@@ -2659,6 +2806,7 @@ export class IamRolesResource extends Resource {
    * ao backend - o backend armazena como `conditions_json`.
    *
    * `POST /v1/roles/{role_id}/permissions`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param roleId ID Snowflake do role
    * @param body Request body.
@@ -2675,6 +2823,7 @@ export class IamRolesResource extends Resource {
    * O backend filtra automaticamente pelo tenant da sessão.
    *
    * `GET /v1/roles`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2700,6 +2849,7 @@ export class IamRolesResource extends Resource {
    * `role.read` na org (403 sem a ação).
    *
    * `GET /v1/roles/detailed`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2724,6 +2874,7 @@ export class IamRolesResource extends Resource {
    * `action`, `scope` e `conditions` (objeto JSON ou `null`).
    *
    * `GET /v1/roles/{role_id}/permissions`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param roleId ID Snowflake do role
    * @param options Per-call overrides.
@@ -2739,6 +2890,7 @@ export class IamRolesResource extends Resource {
    * Retorna `204 No Content`. O backend valida isolamento de tenant.
    *
    * `DELETE /v1/roles/{role_id}/permissions/{action}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param roleId ID Snowflake do role
    * @param action Código da ação a revogar (identificador da permissão no role)
@@ -2754,6 +2906,7 @@ export class IamRolesResource extends Resource {
    * Retorna `204 No Content`. O backend valida isolamento de tenant.
    *
    * `PATCH /v1/roles/{role_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param roleId ID Snowflake do role
    * @param body Request body.
@@ -2790,6 +2943,7 @@ export class IamTeamsResource extends Resource {
    * Idempotente: pôr de novo quem já está devolve 204. A pessoa precisa ser da mesma organização.
    *
    * `POST /v1/teams/{team_id}/members`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param teamId Id do time
    * @param body Request body.
@@ -2805,6 +2959,7 @@ export class IamTeamsResource extends Resource {
    * O time fica dentro de um grupo e herda a área dele quando não declara uma. O cargo base do time soma permissões às de cada pessoa do time.
    *
    * `POST /v1/teams`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2819,6 +2974,7 @@ export class IamTeamsResource extends Resource {
    * Apaga o time. As pessoas continuam na organização e no grupo.
    *
    * `DELETE /v1/teams/{team_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param teamId Id do time
    * @param options Per-call overrides.
@@ -2833,6 +2989,7 @@ export class IamTeamsResource extends Resource {
    * Devolve o time com o grupo, a área, o cargo base e as contagens. Um grupo com o mesmo id responde 404.
    *
    * `GET /v1/teams/{team_id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param teamId Id do time
    * @param options Per-call overrides.
@@ -2847,6 +3004,7 @@ export class IamTeamsResource extends Resource {
    * Página por id crescente. Filtra por grupo com `group_id`.
    *
    * `GET /v1/teams`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2870,6 +3028,7 @@ export class IamTeamsResource extends Resource {
    * Página de pessoas do time, com o nome de cada uma.
    *
    * `GET /v1/teams/{team_id}/members`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param teamId Id do time
    * @param query Query string parameters.
@@ -2894,6 +3053,7 @@ export class IamTeamsResource extends Resource {
    * Idempotente: tirar quem não está devolve 204.
    *
    * `DELETE /v1/teams/{team_id}/members/{member_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param teamId Id do time
    * @param memberId Vínculo da pessoa
@@ -2909,6 +3069,7 @@ export class IamTeamsResource extends Resource {
    * Troca nome, descrição, grupo, área ou cargo base. Mandar `role_id` vazio tira o cargo base.
    *
    * `PATCH /v1/teams/{team_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param teamId Id do time
    * @param body Request body.
@@ -2935,6 +3096,7 @@ export class IamUnitsResource extends Resource {
    * Retorna `201 Created` com o `OrganizationUnitSummary` criado.
    *
    * `POST /v1/organization-units`
+   * Locality: `remote_first`, offline write `queue`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2950,6 +3112,7 @@ export class IamUnitsResource extends Resource {
    * associados à unidade (`409 Conflict`). Isolamento de tenant aplicado.
    *
    * `DELETE /v1/organization-units/{unit_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param unitId ID Snowflake da unidade
    * @param options Per-call overrides.
@@ -2967,6 +3130,7 @@ export class IamUnitsResource extends Resource {
    * Retorna `200 OK` ou `404` (incluindo quando o ID pertence a outro tenant).
    *
    * `GET /v1/organization-units/{unit_id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param unitId ID Snowflake da unidade
    * @param options Per-call overrides.
@@ -2985,6 +3149,7 @@ export class IamUnitsResource extends Resource {
    * como query param. O backend valida isolamento de tenant.
    *
    * `GET /v1/organization-units`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3004,6 +3169,7 @@ export class IamUnitsResource extends Resource {
    * de membership ou permissões escopadas por sub-árvore de unidades.
    *
    * `GET /v1/organization-units/{unit_id}/subtree`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param unitId ID Snowflake da unidade raiz da sub-árvore
    * @param options Per-call overrides.
@@ -3018,6 +3184,7 @@ export class IamUnitsResource extends Resource {
    * Retorna `204 No Content`. O backend valida isolamento de tenant.
    *
    * `PATCH /v1/organization-units/{unit_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param unitId ID Snowflake da unidade
    * @param body Request body.

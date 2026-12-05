@@ -17276,7 +17276,7 @@
      {
       "name": "package_key",
       "in": "path",
-      "description": "Chave do pacote no catálogo, ex.: checkout_completo",
+      "description": "Chave do pacote no catálogo, ex.: mei",
       "required": true,
       "schema": {
        "type": "string"
@@ -17453,7 +17453,7 @@
      {
       "name": "package_key",
       "in": "path",
-      "description": "Chave do pacote no catálogo, ex.: checkout_completo",
+      "description": "Chave do pacote no catálogo, ex.: mei",
       "required": true,
       "schema": {
        "type": "string"
@@ -164184,6 +164184,291 @@
      "owner": "hub",
      "sync": "down"
     }
+   },
+   "post": {
+    "tags": [
+     "marketing · leads"
+    ],
+    "summary": "`POST /v1/marketing/leads/{id}/cards` - põe o lead num funil.",
+    "description": "Sem `stage_id`, o cartão nasce na etapa de entrada do funil. Se o lead já\nestá no funil, devolve 200 com o cartão como está.",
+    "operationId": "marketing_leads_add_lead_card",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "ID do lead (Snowflake)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MarketingLeadCardInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "O lead ja estava no funil; devolve o cartao atual, sem mudar a etapa",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MarketingFunnelCard"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Cartao criado no funil",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MarketingFunnelCard"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Módulo `marketing` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "O membro da sessão não tem a ação `marketing.leads.write` no RBAC, ou a API key usada não a tem no escopo. O portão é fail-closed: operação fora de `` e fora das dispensas também recebe 403.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Lead ou funil inexistente, removido ou de outra organizacao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado pelo gateway ANTES de qualquer leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo. Sai o envelope canônico com o motivo `payload_too_large`, recusado pela camada ou pelo extrator.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "A etapa nao e deste funil",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Rate limit da borda excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ]
+   }
+  },
+  "/v1/marketing/leads/{id}/cards/{funnel_id}": {
+   "delete": {
+    "tags": [
+     "marketing · leads"
+    ],
+    "summary": "`DELETE /v1/marketing/leads/{id}/cards/{funnel_id}` - tira o lead de um\nfunil. Cartão ausente é 204; o último cartão do lead\né 412.",
+    "operationId": "marketing_leads_remove_lead_card",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "ID do lead (Snowflake)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "funnel_id",
+      "in": "path",
+      "description": "ID do funil (Snowflake)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "O lead saiu do funil (ou nao estava nele)"
+     },
+     "402": {
+      "description": "Módulo `marketing` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "O membro da sessão não tem a ação `marketing.leads.write` no RBAC, ou a API key usada não a tem no escopo. O portão é fail-closed: operação fora de `` e fora das dispensas também recebe 403.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Lead ou funil inexistente, removido ou de outra organizacao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "412": {
+      "description": "O lead ficaria sem funil: este e o ultimo cartao dele (code last_funnel_card)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Rate limit da borda excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ]
    }
   },
   "/v1/marketing/leads/{id}/form-answers": {
@@ -195180,6 +195465,502 @@
     }
    }
   },
+  "/v1/pay/acquiring/holder-account": {
+   "get": {
+    "tags": [
+     "pay · acquiring"
+    ],
+    "summary": "Estado gravado da conta do tenant no adquirente, sem chamar o adquirente.",
+    "description": "Lê apenas o registro local; 404 quando o tenant ainda não tem cadastro.",
+    "operationId": "pay_acquiring_get_holder_account",
+    "responses": {
+     "200": {
+      "description": "Estado gravado da conta do tenant",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HolderAccountDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Módulo `pay` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "O membro da sessão não tem a ação `pay.acquiring.recipient.read` no RBAC, ou a API key usada não a tem no escopo. O portão é fail-closed: operação fora de `` e fora das dispensas também recebe 403.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tenant sem cadastro no adquirente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Rate limit da borda excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A leitura pode ser repetida.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "pay · acquiring"
+    ],
+    "summary": "Cadastra a empresa do tenant no adquirente e abre a conta.",
+    "description": "O IP do aceite é o de quem chama, como o gateway o viu.",
+    "operationId": "pay_acquiring_submit_holder_account",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubmitHolderAccountBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Empresa cadastrada no adquirente; o KYC segue por documentos e webhooks",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HolderAccountDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Módulo `pay` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "O membro da sessão não tem a ação `pay.acquiring.recipient.create` no RBAC, ou a API key usada não a tem no escopo. O portão é fail-closed: operação fora de `` e fora das dispensas também recebe 403.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. A borda responde 404 opaco a toda falha de autenticação por antienumeração: um 401 confirmaria ao atacante que a rota existe e exige sessão.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "O tenant já tem cadastro neste adquirente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado pelo gateway ANTES de qualquer leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo. Sai o envelope canônico com o motivo `payload_too_large`, recusado pela camada ou pelo extrator.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Dado inválido (CNPJ, CPF, ticket médio)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Rate limit da borda excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Cadastro desligado (sem chave de instituição) ou adquirente fora",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ]
+   }
+  },
+  "/v1/pay/acquiring/holder-account/documents": {
+   "post": {
+    "tags": [
+     "pay · acquiring"
+    ],
+    "summary": "Envia um documento do KYC (PDF até 2 MB) e relê o estado.",
+    "description": "O documento segue ao adquirente e o estado gravado é atualizado com a resposta.",
+    "operationId": "pay_acquiring_upload_holder_document",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UploadHolderDocumentBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Documento enviado; estado relido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HolderAccountDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Módulo `pay` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "O membro da sessão não tem a ação `pay.acquiring.recipient.update` no RBAC, ou a API key usada não a tem no escopo. O portão é fail-closed: operação fora de `` e fora das dispensas também recebe 403.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tenant sem cadastro no adquirente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado pelo gateway ANTES de qualquer leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo. Sai o envelope canônico com o motivo `payload_too_large`, recusado pela camada ou pelo extrator.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Não é PDF, passa de 2 MB ou tipo desconhecido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Rate limit da borda excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ]
+   }
+  },
+  "/v1/pay/acquiring/holder-account/refresh": {
+   "post": {
+    "tags": [
+     "pay · acquiring"
+    ],
+    "summary": "Relê no adquirente o estado do cadastro do tenant e grava.",
+    "description": "Consulta o adquirente e atualiza o registro; use depois de enviar documentos ou para conferir a abertura.",
+    "operationId": "pay_acquiring_refresh_holder_account",
+    "responses": {
+     "200": {
+      "description": "Estado relido no adquirente e gravado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HolderAccountDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Módulo `pay` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "O membro da sessão não tem a ação `pay.acquiring.recipient.update` no RBAC, ou a API key usada não a tem no escopo. O portão é fail-closed: operação fora de `` e fora das dispensas também recebe 403.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tenant sem cadastro no adquirente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Rate limit da borda excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Cadastro desligado ou adquirente fora",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ]
+   }
+  },
   "/v1/pay/approval-flows": {
    "get": {
     "tags": [
@@ -221812,7 +222593,7 @@
      "pay · acquiring"
     ],
     "summary": "Cria a autorização de Pix Automático de uma assinatura.",
-    "description": "A carteira e o contrato vêm da assinatura. Devolve o copia e cola que o\npagador autoriza no banco; a partir dali a Amivu cobra cada parcela.",
+    "description": "A carteira e o contrato vêm da assinatura. Devolve o copia e cola que o\npagador autoriza no banco; a partir dali a Ingot cobra cada parcela.",
     "operationId": "pay_acquiring_create_pix_mandate",
     "requestBody": {
      "content": {
@@ -222204,7 +222985,7 @@
      "pay · acquiring"
     ],
     "summary": "Diz se o tenant pode oferecer Pix Automático e por qual adquirente.",
-    "description": "Só é oferecido quando o adquirente habilitado declara o meio (hoje a Amivu).",
+    "description": "Só é oferecido quando o adquirente habilitado declara o meio (hoje a Ingot).",
     "operationId": "pay_acquiring_get_pix_automatic_offer",
     "responses": {
      "200": {
@@ -230623,6 +231404,163 @@
     }
    }
   },
+  "/v1/pay/recipients/pix-key": {
+   "post": {
+    "tags": [
+     "pay · acquiring"
+    ],
+    "summary": "Cadastra a chave Pix de uma conta como recebedor do split.",
+    "description": "Vale para adquirente que paga o split por chave Pix (Ingot): não há KYC lá\nfora e o recebedor nasce ativo. Idempotente pelo conteúdo: reenviar a mesma\nchave para a mesma conta devolve o mesmo recebedor.",
+    "operationId": "pay_acquiring_register_pix_key_recipient",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegisterPixKeyRecipientBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Recebedor por chave Pix gravado (ou o mesmo já existente, no reenvio)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecipientDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Módulo `pay` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "O membro da sessão não tem a ação `pay.acquiring.recipient.create` no RBAC, ou a API key usada não a tem no escopo. O portão é fail-closed: operação fora de `` e fora das dispensas também recebe 403.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Conta financeira ou adquirente inexistente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "A chave já é recebedor de outra conta neste adquirente (`recipient_pix_key_taken`) ou a conta já tem recebedor (`recipient_already_active`)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado pelo gateway ANTES de qualquer leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo. Sai o envelope canônico com o motivo `payload_too_large`, recusado pela camada ou pelo extrator.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Chave Pix inválida ou adquirente que não paga por chave",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Rate limit da borda excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ]
+   }
+  },
   "/v1/pay/recipients/{id}": {
    "get": {
     "tags": [
@@ -231201,6 +232139,134 @@
      "owner": "hub",
      "sync": "none"
     }
+   }
+  },
+  "/v1/pay/recipients/{id}/pix-key": {
+   "delete": {
+    "tags": [
+     "pay · acquiring"
+    ],
+    "summary": "Remove o recebedor por chave Pix de uma conta.",
+    "description": "Subconta com KYC no adquirente não sai por aqui: ela migra. Recebedor que já\nrecebeu cobrança fica, porque o histórico aponta para ele.",
+    "operationId": "pay_acquiring_remove_pix_key_recipient",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Snowflake decimal do recebedor",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Recebedor por chave Pix removido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecipientDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Módulo `pay` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "O membro da sessão não tem a ação `pay.acquiring.recipient.update` no RBAC, ou a API key usada não a tem no escopo. O portão é fail-closed: operação fora de `` e fora das dispensas também recebe 403.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Inexistente ou de outro tenant",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Recebedor já usado por cobrança",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Não é recebedor por chave Pix",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Rate limit da borda excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ]
    }
   },
   "/v1/pay/recipients/{id}/refresh": {
@@ -246698,7 +247764,7 @@
      {
       "name": "provider",
       "in": "path",
-      "description": "Código do PSP de origem (`stripe`, `pagarme`, `pluggo`, `amivu`)",
+      "description": "Código do PSP de origem (`stripe`, `pagarme`, `pluggo`, `ingot`; `amivu` segue aceito como apelido da `ingot`, a URL antiga cadastrada no provedor)",
       "required": true,
       "schema": {
        "type": "string"
@@ -256476,6 +257542,1134 @@
      "offline_write": "read_only",
      "owner": "hub",
      "sync": "down"
+    }
+   }
+  },
+  "/v1/sales/local-servers": {
+   "get": {
+    "tags": [
+     "sales · local server"
+    ],
+    "summary": "`GET /v1/sales/local-servers`: os servidores da loja da organização.",
+    "description": "Lista pendentes, ativos e revogados, com o último contato.",
+    "operationId": "sales_local_server_list_local_servers",
+    "responses": {
+     "200": {
+      "description": "Servidores da organização",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LocalServerListDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Módulo `sales` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "O membro da sessão não tem a ação `sales.local_server.manage` no RBAC, ou a API key usada não a tem no escopo. O portão é fail-closed: operação fora de `` e fora das dispensas também recebe 403.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. A borda responde 404 opaco a toda falha de autenticação por antienumeração: um 401 confirmaria ao atacante que a rota existe e exige sessão.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Rate limit da borda excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A leitura pode ser repetida.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/sales/local-servers/batches": {
+   "post": {
+    "tags": [
+     "sales · local server"
+    ],
+    "summary": "`POST /v1/sales/local-servers/batches`: lote da fila de saída do servidor\nda loja, assinado.",
+    "description": "Idempotente pelo id do item: o item já aceito volta como `duplicate`.\nSó com o módulo pago da loja em `full`.",
+    "operationId": "sales_local_server_submit_local_server_batch",
+    "parameters": [
+     {
+      "name": "x-fz-server",
+      "in": "header",
+      "description": "Id do servidor",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-fz-timestamp",
+      "in": "header",
+      "description": "Segundos Unix (tolerância de 300 s)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-fz-nonce",
+      "in": "header",
+      "description": "Nonce de uso único (16-64 base64url)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-fz-signature",
+      "in": "header",
+      "description": "Ed25519 de fz-local-server/v1, método, caminho, carimbo, nonce e sha256 do corpo (base64url)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LocalServerBatchBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Resultado por item",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LocalServerBatchResultDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Servidor desconhecido ou revogado, assinatura errada, relógio fora ou nonce repetido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Tenant sem o módulo pago da loja em `full` (code `local_module_required`): a loja guarda a fila",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima de 2 MiB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Lote inválido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Teto por origem da rota",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Módulo pago do tenant sem resposta do IAM e sem cache",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/sales/local-servers/feed": {
+   "get": {
+    "tags": [
+     "sales · local server"
+    ],
+    "summary": "`GET /v1/sales/local-servers/feed`: uma página de catálogo, preço, cliente\nou operadores para o servidor da loja, assinada.",
+    "description": "O caminho com a query entra na assinatura como foi enviado. Só com o\nmódulo pago da loja em `full` ou `read_only`.",
+    "operationId": "sales_local_server_local_server_feed",
+    "parameters": [
+     {
+      "name": "collection",
+      "in": "query",
+      "description": "products, prices, barcodes, terminals, stock, customers ou operators",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "description": "Opaco; vazio é carga completa",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "1 a 1000; padrão 200",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "minimum": 0
+      }
+     },
+     {
+      "name": "x-fz-server",
+      "in": "header",
+      "description": "Id do servidor",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-fz-timestamp",
+      "in": "header",
+      "description": "Segundos Unix (tolerância de 300 s)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-fz-nonce",
+      "in": "header",
+      "description": "Nonce de uso único (16-64 base64url)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-fz-signature",
+      "in": "header",
+      "description": "Ed25519 de fz-local-server/v1, GET, caminho com a query, carimbo, nonce e sha256 do corpo vazio (base64url)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Página do feed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LocalServerFeedDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Query string inválida: tipo incompatível, chave repetida ou percent-encoding quebrado. Recusada no extrator, antes do handler, com o envelope canônico. Recusa de negócio sobre um filtro válido sai do handler.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Servidor desconhecido ou revogado, assinatura errada, relógio fora ou nonce repetido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Tenant sem o módulo pago da loja nem em leitura (code `local_module_required`)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Coleção, cursor ou limite inválido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Teto por origem da rota",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Módulo pago do tenant sem resposta do IAM e sem cache",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "x-fz-locality": {
+     "conflict": "hub_wins",
+     "locality": "remote_only",
+     "offline_write": "read_only",
+     "owner": "hub",
+     "sync": "down"
+    }
+   }
+  },
+  "/v1/sales/local-servers/nfce-conflicts": {
+   "get": {
+    "tags": [
+     "sales · local server"
+    ],
+    "summary": "`GET /v1/sales/local-servers/nfce-conflicts`: notas de contingência da loja\nem conflito com o hub.",
+    "description": "A venda já tinha nota do hub ou o hub recusou a venda: cada linha diz o\nmotivo e o que fazer.",
+    "operationId": "sales_local_server_list_nfce_conflicts",
+    "parameters": [
+     {
+      "name": "page_size",
+      "in": "query",
+      "description": "Tamanho da página (até 100)",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32",
+       "minimum": 0
+      }
+     },
+     {
+      "name": "page_token",
+      "in": "query",
+      "description": "Cursor opaco da página anterior",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Conflitos de NFC-e da loja (envelope { items, next_page_token })",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NfceConflictPageDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Query string inválida: tipo incompatível, chave repetida ou percent-encoding quebrado. Recusada no extrator, antes do handler, com o envelope canônico. Recusa de negócio sobre um filtro válido sai do handler.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Módulo `sales` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "O membro da sessão não tem a ação `sales.local_server.manage` no RBAC, ou a API key usada não a tem no escopo. O portão é fail-closed: operação fora de `` e fora das dispensas também recebe 403.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. A borda responde 404 opaco a toda falha de autenticação por antienumeração: um 401 confirmaria ao atacante que a rota existe e exige sessão.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Cursor inválido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Rate limit da borda excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A leitura pode ser repetida.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/sales/local-servers/pair": {
+   "post": {
+    "tags": [
+     "sales · local server"
+    ],
+    "summary": "`POST /v1/sales/local-servers/pair`: o servidor da loja troca o código de\nuso único pelo registro da sua chave pública.",
+    "description": "Sem sessão: a credencial é o código.",
+    "operationId": "sales_local_server_pair_local_server",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LocalServerPairBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Pareado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LocalServerPairedDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Código inválido, vencido ou já usado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Chave pública já pareada",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado pelo gateway ANTES de qualquer leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo. Sai o envelope canônico com o motivo `payload_too_large`, recusado pela camada ou pelo extrator.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Corpo inválido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Teto por origem da rota",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/sales/local-servers/pairing-codes": {
+   "post": {
+    "tags": [
+     "sales · local server"
+    ],
+    "summary": "`POST /v1/sales/local-servers/pairing-codes`: gera o código de pareamento.",
+    "description": "Cria o servidor pendente com validade de 24 h. O código só aparece aqui.",
+    "operationId": "sales_local_server_create_pairing_code",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreatePairingCodeBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Servidor pendente e o código (mostrado uma vez)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LocalServerPairingCodeDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Módulo `sales` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "O membro da sessão não tem a ação `sales.local_server.manage` no RBAC, ou a API key usada não a tem no escopo. O portão é fail-closed: operação fora de `` e fora das dispensas também recebe 403.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Recurso inexistente no escopo do tenant/organização da sessão, **ou** sessão ausente/expirada/inválida. A borda responde 404 opaco a toda falha de autenticação por antienumeração: um 401 confirmaria ao atacante que a rota existe e exige sessão.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado pelo gateway ANTES de qualquer leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo. Sai o envelope canônico com o motivo `payload_too_large`, recusado pela camada ou pelo extrator.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Campo inválido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Rate limit da borda excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
+    }
+   }
+  },
+  "/v1/sales/local-servers/seq": {
+   "get": {
+    "tags": [
+     "sales · local server"
+    ],
+    "summary": "`GET /v1/sales/local-servers/seq`: a marca da última mudança de cada\ncoleção do catálogo, assinada.",
+    "description": "A loja só lê o feed da coleção cuja marca mudou desde a última passada\ncompleta. O gateway acrescenta `local_module` com o módulo pago do tenant\n: o `catalog` devolve o escopo do servidor e não conhece\nentitlements. Sem como resolver o módulo, `503`: a loja guarda a última\nconfirmação e a deixa envelhecer, sem trava falsa.",
+    "operationId": "sales_local_server_local_server_seq",
+    "parameters": [
+     {
+      "name": "x-fz-server",
+      "in": "header",
+      "description": "Id do servidor",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-fz-timestamp",
+      "in": "header",
+      "description": "Segundos Unix (tolerância de 300 s)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-fz-nonce",
+      "in": "header",
+      "description": "Nonce de uso único (16-64 base64url)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "x-fz-signature",
+      "in": "header",
+      "description": "Ed25519 de fz-local-server/v1, GET, caminho, carimbo, nonce e sha256 do corpo vazio (base64url)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Marca de cada coleção e o módulo pago da loja",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LocalServerSeqDto"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Servidor desconhecido ou revogado, assinatura errada, relógio fora ou nonce repetido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Teto por origem da rota",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Módulo pago do tenant sem resposta do IAM e sem cache: a loja guarda o que sabia",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "x-fz-locality": {
+     "conflict": "hub_wins",
+     "locality": "remote_only",
+     "offline_write": "read_only",
+     "owner": "hub",
+     "sync": "down"
+    }
+   }
+  },
+  "/v1/sales/local-servers/{id}/revoke": {
+   "post": {
+    "tags": [
+     "sales · local server"
+    ],
+    "summary": "`POST /v1/sales/local-servers/{id}/revoke`: revoga o servidor.",
+    "description": "A chave deixa de valer na hora; parear de novo exige outro código.",
+    "operationId": "sales_local_server_revoke_local_server",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Id do servidor (Snowflake)",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Revogado: o próximo lote assinado leva 401",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LocalServerDto"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "Módulo `sales` não contratado pelo tenant/organização da sessão. Se a contratação não puder ser conferida, a resposta é 503, nunca 402..",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "O membro da sessão não tem a ação `sales.local_server.manage` no RBAC, ou a API key usada não a tem no escopo. O portão é fail-closed: operação fora de `` e fora das dispensas também recebe 403.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Inexistente ou de outra organização",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Rate limit da borda excedido (por usuário nas rotas autenticadas, por origem nas públicas). Aguarde e repita.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer_auth": []
+     }
+    ],
+    "x-fz-locality": {
+     "conflict": "none",
+     "locality": "remote_only",
+     "offline_write": "reject",
+     "owner": "hub",
+     "sync": "none"
     }
    }
   },
@@ -346799,7 +348993,11 @@
     "enum": [
      "module",
      "usage",
-     "carryover"
+     "carryover",
+     "overage",
+     "split_retention",
+     "wallet_payment",
+     "wallet_invoiced"
     ]
    },
    "BillingInvoicePayMethod": {
@@ -347003,20 +349201,70 @@
      "card"
     ]
    },
+   "BillingWalletBonusDto": {
+    "type": "object",
+    "description": "Um bônus com resto no saldo.",
+    "required": [
+     "id",
+     "reason",
+     "amount",
+     "remaining",
+     "expires_at"
+    ],
+    "properties": {
+     "amount": {
+      "$ref": "#/components/schemas/DecimalText",
+      "description": "O valor dado, decimal em texto."
+     },
+     "expires_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "Até quando vale (RFC 3339); `null` quando não vence. Vencido, o resto\nsai do saldo numa linha `bonus_expiry` do extrato."
+     },
+     "id": {
+      "type": "string",
+      "description": "Id do bônus (Snowflake em texto); o mesmo `bonus_id` do extrato."
+     },
+     "reason": {
+      "type": "string",
+      "description": "O motivo do bônus (\"bônus parceiro\")."
+     },
+     "remaining": {
+      "$ref": "#/components/schemas/DecimalText",
+      "description": "O que ainda resta dele no saldo, decimal em texto."
+     }
+    }
+   },
    "BillingWalletDto": {
     "type": "object",
     "description": "O saldo pré-pago da conta.",
     "required": [
      "balance",
+     "available",
      "currency",
      "has_card",
      "min_top_up",
-     "max_top_up"
+     "max_top_up",
+     "bonuses"
     ],
     "properties": {
+     "available": {
+      "$ref": "#/components/schemas/DecimalText",
+      "description": "Quanto a conta pode gastar agora, decimal em texto. Igual a `balance`\nna conta comum; é o que a compra confere antes de pedir recarga."
+     },
      "balance": {
       "$ref": "#/components/schemas/DecimalText",
       "description": "Saldo de agora, decimal em texto. `0` para quem nunca recarregou."
+     },
+     "bonuses": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/BillingWalletBonusDto"
+      },
+      "description": "A parte do saldo que é bônus, já contida em `balance`:\ncada bônus com resto e ainda válido, do que sai primeiro (vence antes)\npara o que sai por último. Toda compra gasta o bônus antes da recarga\npaga. Vazia quando não há bônus."
      },
      "currency": {
       "type": "string",
@@ -347045,7 +349293,12 @@
      "hold",
      "release",
      "refund",
-     "bonus"
+     "bonus",
+     "bonus_expiry",
+     "invoice_payment",
+     "bonus_revoke",
+     "invoiced",
+     "double_payment"
     ]
    },
    "BinLevelBody": {
@@ -362646,6 +364899,48 @@
     },
     "additionalProperties": false
    },
+   "CounterCardBody": {
+    "type": "object",
+    "description": "O comprovante do cartão, com a mesma regra do lote do servidor da loja.",
+    "required": [
+     "brand",
+     "nsu",
+     "authorization"
+    ],
+    "properties": {
+     "acquirer_tax_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "CNPJ da credenciadora (14 posições, com ou sem pontuação)."
+     },
+     "authorization": {
+      "type": "string",
+      "description": "Código de autorização: letras e dígitos, até 20."
+     },
+     "brand": {
+      "$ref": "#/components/schemas/SalesCounterCardBrand",
+      "description": "Bandeira."
+     },
+     "entry": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/SalesCounterCardEntry",
+        "description": "`pos` (padrão) ou `tef`."
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "nsu": {
+      "type": "string",
+      "description": "NSU do comprovante: letras e dígitos, até 20."
+     }
+    },
+    "additionalProperties": false
+   },
    "CounterPaymentBody": {
     "type": "object",
     "description": "Um pagamento.",
@@ -362657,6 +364952,17 @@
      "amount": {
       "$ref": "#/components/schemas/DecimalText",
       "description": "Valor que esta forma paga da venda."
+     },
+     "card": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/CounterCardBody",
+        "description": "Só `debit_card` e `credit_card`: o comprovante, para a conciliação com\no extrato da credenciadora. Ausente = sem comprovante."
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "installments": {
       "type": [
@@ -365485,6 +367791,25 @@
       "type": "string",
       "description": "ID Snowflake da unidade pai (para criar sub-unidades). Vazio = unidade raiz\ndentro da organização. Máximo 64 chars.",
       "maxLength": 64
+     }
+    },
+    "additionalProperties": false
+   },
+   "CreatePairingCodeBody": {
+    "type": "object",
+    "description": "Pedido de código de pareamento.",
+    "required": [
+     "name",
+     "warehouse_id"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "Nome do servidor (ex.: \"Loja Centro\")."
+     },
+     "warehouse_id": {
+      "type": "string",
+      "description": "Depósito da loja (Snowflake)."
      }
     },
     "additionalProperties": false
@@ -376290,6 +378615,127 @@
      "resolved",
      "closed"
     ]
+   },
+   "HolderAccountDto": {
+    "type": "object",
+    "description": "Estado da conta do tenant no adquirente.",
+    "required": [
+     "provider_code",
+     "customer_id",
+     "kyc_status",
+     "active",
+     "updated_at",
+     "account_id",
+     "account_status",
+     "opening_status",
+     "status_reason"
+    ],
+    "properties": {
+     "account_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Id da conta de pagamento, quando aberta."
+     },
+     "account_status": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "`pending`, `active` ou `blocked`, quando há conta."
+     },
+     "active": {
+      "type": "boolean",
+      "description": "`true` quando cobrança, saque, saldo e extrato já podem usar esta conta\n(falta ainda a chave da empresa cadastrada nas credenciais)."
+     },
+     "customer_id": {
+      "type": "string",
+      "description": "Id da empresa no adquirente."
+     },
+     "kyc_status": {
+      "type": "string",
+      "description": "`pending`, `in_review`, `approved` ou `rejected`."
+     },
+     "opening_status": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Estado da abertura informado pelo adquirente."
+     },
+     "provider_code": {
+      "type": "string",
+      "description": "Código do adquirente (`ingot`)."
+     },
+     "status_reason": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Motivo de recusa, bloqueio ou ação pedida."
+     },
+     "updated_at": {
+      "type": "string",
+      "description": "Última atualização (RFC 3339)."
+     }
+    }
+   },
+   "HolderRepresentativeBody": {
+    "type": "object",
+    "description": "Representante legal no cadastro.",
+    "required": [
+     "document",
+     "name",
+     "email",
+     "phone",
+     "pep",
+     "role"
+    ],
+    "properties": {
+     "birth_date": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "`YYYY-MM-DD`."
+     },
+     "document": {
+      "type": "string",
+      "description": "CPF, só dígitos.",
+      "maxLength": 14,
+      "minLength": 11
+     },
+     "email": {
+      "type": "string",
+      "description": "E-mail do representante.",
+      "maxLength": 254,
+      "minLength": 3
+     },
+     "name": {
+      "type": "string",
+      "description": "Nome completo.",
+      "maxLength": 200,
+      "minLength": 1
+     },
+     "pep": {
+      "type": "boolean",
+      "description": "Pessoa exposta politicamente."
+     },
+     "phone": {
+      "type": "string",
+      "description": "Telefone com DDD, só dígitos.",
+      "maxLength": 20,
+      "minLength": 8
+     },
+     "role": {
+      "type": "string",
+      "description": "`partner` ou `representative`.",
+      "maxLength": 32,
+      "minLength": 1
+     }
+    },
+    "additionalProperties": false
    },
    "HookDeliveryReplayBody": {
     "type": "object",
@@ -395920,6 +398366,8 @@
      "lines",
      "carried_months",
      "carried_into",
+     "top_up_id",
+     "payment_amount",
      "charge_expires_at",
      "created_at",
      "paid_at"
@@ -395995,6 +398443,10 @@
       "format": "date-time",
       "description": "RFC 3339. `null` = não paga."
      },
+     "payment_amount": {
+      "$ref": "#/components/schemas/DecimalText",
+      "description": "Valor do código vivo (`qr_code`, `boleto_line`), decimal em texto: o da\nrecarga quando há `top_up_id` (total menos o saldo, no mínimo R$ 5,00),\nsenão o `total`. É o que a tela mostra ao lado do código."
+     },
      "period": {
       "type": "string",
       "description": "Primeiro dia do mês cobrado (`YYYY-MM-DD`)."
@@ -396006,6 +398458,10 @@
      "status": {
       "$ref": "#/components/schemas/BillingInvoiceStatus",
       "description": "`open` | `paid` | `exempt` (total zero) | `carried` (abaixo do mínimo\ncobrável: o valor foi para a fatura seguinte) | `waived` (três meses e\nainda abaixo do mínimo: perdoada) | `canceled` (dívida cancelada no\nencerramento da conta) | `forecast` (ainda não emitida). Só `open` é\ncobrada."
+     },
+     "top_up_id": {
+      "type": "string",
+      "description": "A recarga aberta pelo Pagar: o valor entra no saldo e o\nsaldo quita a fatura. O `qr_code` e o `boleto_line` são dela. Vazio =\nsem recarga."
      },
      "total": {
       "$ref": "#/components/schemas/DecimalText",
@@ -396053,7 +398509,7 @@
      },
      "kind": {
       "$ref": "#/components/schemas/BillingInvoiceLineKind",
-      "description": "`module` (mensalidade de um módulo), `usage` (faixa de uso) ou\n`carryover` (saldo de uma fatura acumulada)."
+      "description": "`module` (mensalidade de um módulo), `usage` (faixa de uso),\n`carryover` (saldo de uma fatura acumulada), `overage`\n(excedente do plano), `split_retention` (o retido nas vendas, negativa),\n`wallet_payment` (\"Pago com saldo\", negativa) ou\n`wallet_invoiced` (\"Consumo lançado na fatura\")."
      },
      "package_key": {
       "type": "string",
@@ -396879,6 +399335,7 @@
      "pairs",
      "unit_price",
      "amount",
+     "payment_amount",
      "currency",
      "qr_code",
      "boleto_line",
@@ -396967,6 +399424,10 @@
        "$ref": "#/components/schemas/LeadPackPairDto"
       },
       "description": "Pares cobrados, sem repetição, na ordem do pedido."
+     },
+     "payment_amount": {
+      "$ref": "#/components/schemas/DecimalText",
+      "description": "Valor do código vivo: o da recarga do que falta quando\na compra por Pix ou boleto vai pelo saldo (`method = wallet` com\n`top_up_id`), senão o `amount`. A tela mostra este valor ao lado do\nPix ou do boleto."
      },
      "product": {
       "type": "string",
@@ -397677,6 +400138,479 @@
      "look_down",
      "move_closer"
     ]
+   },
+   "LocalModuleDto": {
+    "type": "object",
+    "description": "O módulo pago da loja.",
+    "required": [
+     "level",
+     "valid_until"
+    ],
+    "properties": {
+     "level": {
+      "type": "string",
+      "description": "`full`, `read_only` ou `none`. A loja só vende com `full`."
+     },
+     "valid_until": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Fim do período pago (`full`) ou da janela de leitura (`read_only`),\nRFC 3339; `null` sem fim agendado ou com `none`."
+     }
+    }
+   },
+   "LocalServerBatchBody": {
+    "type": "object",
+    "description": "Lote da fila de saída (até 50 itens).",
+    "required": [
+     "items"
+    ],
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/LocalServerBatchItemDto"
+      },
+      "description": "Itens, na ordem da fila."
+     }
+    },
+    "additionalProperties": false
+   },
+   "LocalServerBatchItemDto": {
+    "type": "object",
+    "description": "Item do lote.",
+    "required": [
+     "id",
+     "kind",
+     "payload"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Id do item na fila de saída: a chave de idempotência."
+     },
+     "kind": {
+      "type": "string",
+      "description": "`counter_sale`, `cash_session_open`, `cash_movement`,\n`cash_session_close`, `order_create`, `order_cancel`,\n`stock_movement`, `stock_transfer`, `person_create` ou `sales_hourly`."
+     },
+     "occurred_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Quando aconteceu na loja (RFC 3339)."
+     },
+     "payload": {
+      "description": "Conteúdo do item."
+     }
+    },
+    "additionalProperties": false
+   },
+   "LocalServerBatchResultDto": {
+    "type": "object",
+    "description": "Resposta do lote.",
+    "required": [
+     "server_time",
+     "results"
+    ],
+    "properties": {
+     "results": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/LocalServerItemResultDto"
+      },
+      "description": "Um resultado por item, na ordem do pedido."
+     },
+     "server_time": {
+      "type": "string",
+      "description": "Hora do hub (RFC 3339)."
+     }
+    }
+   },
+   "LocalServerDto": {
+    "type": "object",
+    "description": "Servidor da loja.",
+    "required": [
+     "id",
+     "organization_id",
+     "warehouse_id",
+     "name",
+     "status",
+     "code_expires_at",
+     "created_at",
+     "key_fingerprint",
+     "last_seen_at",
+     "paired_at",
+     "revoked_at",
+     "version"
+    ],
+    "properties": {
+     "code_expires_at": {
+      "type": "string",
+      "description": "Validade do código de pareamento."
+     },
+     "created_at": {
+      "type": "string",
+      "description": "Cadastro."
+     },
+     "id": {
+      "type": "string",
+      "description": "Id (Snowflake)."
+     },
+     "key_fingerprint": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Impressão digital da chave pública (16 hex)."
+     },
+     "last_seen_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Último contato assinado."
+     },
+     "name": {
+      "type": "string",
+      "description": "Nome dado pelo admin."
+     },
+     "organization_id": {
+      "type": "string",
+      "description": "Organização."
+     },
+     "paired_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Pareamento."
+     },
+     "revoked_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Revogação."
+     },
+     "status": {
+      "type": "string",
+      "description": "`pending`, `active` ou `revoked`."
+     },
+     "version": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Versão informada no pareamento."
+     },
+     "warehouse_id": {
+      "type": "string",
+      "description": "Depósito da loja."
+     }
+    }
+   },
+   "LocalServerFeedDto": {
+    "type": "object",
+    "description": "Página de feed hub -> loja.",
+    "required": [
+     "collection",
+     "upserts",
+     "deletes",
+     "next_cursor",
+     "reset",
+     "has_more",
+     "server_time"
+    ],
+    "properties": {
+     "collection": {
+      "type": "string",
+      "description": "`products`, `prices`, `barcodes`, `terminals`, `stock`, `customers`\nou `operators`."
+     },
+     "deletes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Ids que saíram."
+     },
+     "has_more": {
+      "type": "boolean",
+      "description": "Há mais páginas: chamar de novo com `next_cursor`."
+     },
+     "next_cursor": {
+      "type": "string",
+      "description": "Cursor da próxima chamada."
+     },
+     "reset": {
+      "type": "boolean",
+      "description": "A loja recomeça a coleção antes de aplicar."
+     },
+     "server_time": {
+      "type": "string",
+      "description": "Hora do hub (RFC 3339)."
+     },
+     "upserts": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      },
+      "description": "Linhas novas ou mudadas."
+     }
+    }
+   },
+   "LocalServerItemResultDto": {
+    "type": "object",
+    "description": "Resultado de um item.",
+    "required": [
+     "id",
+     "status",
+     "code",
+     "hub_id",
+     "message",
+     "order_id"
+    ],
+    "properties": {
+     "code": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Motivo (slug)."
+     },
+     "hub_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Registro que o item criou no hub (pessoa do `person_create`, turno,\npedido, movimento): a loja guarda para nao mandar o id dela de novo."
+     },
+     "id": {
+      "type": "string",
+      "description": "Id do item."
+     },
+     "message": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Detalhe."
+     },
+     "order_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Pedido criado no hub."
+     },
+     "status": {
+      "type": "string",
+      "description": "`accepted`, `duplicate`, `refused` ou `retry`."
+     }
+    }
+   },
+   "LocalServerListDto": {
+    "type": "object",
+    "description": "Lista dos servidores da organização.",
+    "required": [
+     "items"
+    ],
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/LocalServerDto"
+      },
+      "description": "Servidores, do mais novo ao mais antigo."
+     }
+    }
+   },
+   "LocalServerPairBody": {
+    "type": "object",
+    "description": "Pedido de pareamento, como o servidor da loja envia.",
+    "required": [
+     "code",
+     "public_key"
+    ],
+    "properties": {
+     "code": {
+      "type": "string",
+      "description": "Código de uso único."
+     },
+     "public_key": {
+      "type": "string",
+      "description": "Chave pública Ed25519 (32 bytes, base64url sem preenchimento)."
+     },
+     "version": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Versão do servidor."
+     }
+    },
+    "additionalProperties": false
+   },
+   "LocalServerPairedDto": {
+    "type": "object",
+    "description": "Resposta do pareamento.",
+    "required": [
+     "server_id",
+     "tenant_id",
+     "organization_id",
+     "warehouse_id",
+     "name",
+     "server_time",
+     "app_bundle_keys",
+     "nfce_series"
+    ],
+    "properties": {
+     "app_bundle_keys": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Chaves públicas Ed25519 (base64url sem preenchimento) que assinam o\npacote do App servido pela loja. A loja soma às do build.\nSó são confiáveis porque o pareamento anda em canal autenticado (TLS\ndo hub com certificado conferido e código de uso único). Vazia quando\no hub não tem chave configurada."
+     },
+     "name": {
+      "type": "string",
+      "description": "Nome."
+     },
+     "nfce_series": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/LocalServerReservedSeriesDto",
+        "description": "Série de NFC-e de contingência reservada ao servidor (faixa 501-889); `null` quando a faixa do tenant está cheia."
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "organization_id": {
+      "type": "string",
+      "description": "Organização."
+     },
+     "server_id": {
+      "type": "string",
+      "description": "Id do servidor (vai no `x-fz-server`)."
+     },
+     "server_time": {
+      "type": "string",
+      "description": "Hora do hub (RFC 3339)."
+     },
+     "tenant_id": {
+      "type": "string",
+      "description": "Tenant."
+     },
+     "warehouse_id": {
+      "type": "string",
+      "description": "Depósito."
+     }
+    }
+   },
+   "LocalServerPairingCodeDto": {
+    "type": "object",
+    "description": "Código de pareamento: aparece uma vez só.",
+    "required": [
+     "server",
+     "code",
+     "expires_at"
+    ],
+    "properties": {
+     "code": {
+      "type": "string",
+      "description": "Código de uso único, digitado no `pdv-server pair`."
+     },
+     "expires_at": {
+      "type": "string",
+      "description": "Validade do código."
+     },
+     "server": {
+      "$ref": "#/components/schemas/LocalServerDto",
+      "description": "O servidor criado (`pending`)."
+     }
+    }
+   },
+   "LocalServerReservedSeriesDto": {
+    "type": "object",
+    "description": "Série de NFC-e reservada no pareamento.",
+    "required": [
+     "series",
+     "last_number"
+    ],
+    "properties": {
+     "last_number": {
+      "type": "integer",
+      "format": "int64",
+      "description": "Último número já usado na série: a loja começa no seguinte."
+     },
+     "series": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Série (501-889)."
+     }
+    }
+   },
+   "LocalServerSeqDto": {
+    "type": "object",
+    "description": "Marcas das coleções do feed.",
+    "required": [
+     "collections",
+     "server_time",
+     "capabilities",
+     "local_module"
+    ],
+    "properties": {
+     "capabilities": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "O que este hub sabe receber além do lote básico.\n`store_note`: venda com NFC-e da loja e o item `nfce_contingency`. Sem\nela a loja segura essas vendas na fila. `local_module`: a resposta\ntraz `LocalServerSeqDto::local_module`; sem ela a loja\nnão trava."
+     },
+     "collections": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/LocalServerSeqItemDto"
+      },
+      "description": "Uma por coleção que o hub sabe marcar; as outras a loja consulta sempre."
+     },
+     "local_module": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/LocalModuleDto",
+        "description": "O módulo pago da loja no tenant do servidor que assinou. A resposta não é assinada: o campo viaja no TLS do hub\nem resposta a um pedido assinado pela loja, e não há assinatura de\nresposta a estender."
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "server_time": {
+      "type": "string",
+      "description": "Hora do hub (RFC 3339)."
+     }
+    }
+   },
+   "LocalServerSeqItemDto": {
+    "type": "object",
+    "description": "Marca de uma coleção do feed.",
+    "required": [
+     "collection",
+     "seq"
+    ],
+    "properties": {
+     "collection": {
+      "type": "string",
+      "description": "`products`, `prices`, `barcodes` ou `terminals`."
+     },
+     "seq": {
+      "type": "string",
+      "description": "Opaca. Igual à da leitura anterior: nada novo na coleção."
+     }
+    }
    },
    "LocationCityDto": {
     "type": "object",
@@ -405971,6 +408905,27 @@
      "merged",
      "form_submitted"
     ]
+   },
+   "MarketingLeadCardInput": {
+    "type": "object",
+    "description": "O lead entrando num funil.",
+    "required": [
+     "funnel_id"
+    ],
+    "properties": {
+     "funnel_id": {
+      "type": "string",
+      "description": "O funil (Snowflake).",
+      "maxLength": 40,
+      "minLength": 1
+     },
+     "stage_id": {
+      "type": "string",
+      "description": "A etapa do funil onde o cartão nasce. Ausente = a etapa de entrada.",
+      "maxLength": 40
+     }
+    },
+    "additionalProperties": false
    },
    "MarketingLeadConflict": {
     "type": "object",
@@ -417723,6 +420678,91 @@
     },
     "additionalProperties": false
    },
+   "NfceConflictDto": {
+    "type": "object",
+    "description": "NFC-e de contingência da loja em conflito com o hub.",
+    "required": [
+     "access_key",
+     "server_id",
+     "server_name",
+     "series",
+     "number",
+     "reason",
+     "message",
+     "has_xml",
+     "conflict_at",
+     "order_id"
+    ],
+    "properties": {
+     "access_key": {
+      "type": "string",
+      "description": "Chave de acesso (44 posições)."
+     },
+     "conflict_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Quando o conflito foi visto (RFC 3339)."
+     },
+     "has_xml": {
+      "type": "boolean",
+      "description": "O XML assinado da nota já chegou ao hub."
+     },
+     "message": {
+      "type": "string",
+      "description": "O que fazer, em texto para a tela."
+     },
+     "number": {
+      "type": "integer",
+      "format": "int64",
+      "description": "Número da NFC-e."
+     },
+     "order_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Venda do hub; ausente quando o hub recusou a venda."
+     },
+     "reason": {
+      "type": "string",
+      "description": "`hub_note_exists` (a venda já tinha nota do hub) ou `sale_refused`\n(o hub recusou a venda e a nota ficou sem venda)."
+     },
+     "series": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Série da NFC-e."
+     },
+     "server_id": {
+      "type": "string",
+      "description": "Servidor da loja que emitiu a nota."
+     },
+     "server_name": {
+      "type": "string",
+      "description": "Nome do servidor."
+     }
+    }
+   },
+   "NfceConflictPageDto": {
+    "type": "object",
+    "description": "Página de conflitos de NFC-e.",
+    "required": [
+     "items",
+     "next_page_token"
+    ],
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NfceConflictDto"
+      },
+      "description": "Conflitos, do mais novo ao mais antigo."
+     },
+     "next_page_token": {
+      "type": "string",
+      "description": "Vazio = última página."
+     }
+    }
+   },
    "NfeAddress": {
     "type": "object",
     "description": "Endereço (`enderEmit`/`enderDest`).",
@@ -421271,7 +424311,7 @@
      },
      "key": {
       "type": "string",
-      "description": "Chave estável do pacote (ex.: `\"checkout_completo\"`). Não é `module_key`:\num pacote agrupa módulos, não é um módulo."
+      "description": "Chave estável do pacote (ex.: `\"mei\"`). Não é `module_key`:\num pacote agrupa módulos, não é um módulo."
      },
      "name": {
       "type": "string",
@@ -433474,6 +436514,36 @@
     },
     "additionalProperties": false
    },
+   "RegisterPixKeyRecipientBody": {
+    "type": "object",
+    "description": "Corpo de `POST /v1/pay/recipients/pix-key`.",
+    "required": [
+     "financial_account_id",
+     "provider_id",
+     "pix_key"
+    ],
+    "properties": {
+     "financial_account_id": {
+      "type": "string",
+      "description": "Conta financeira do recebedor (Snowflake decimal).",
+      "maxLength": 64,
+      "minLength": 1
+     },
+     "pix_key": {
+      "type": "string",
+      "description": "Chave Pix: CPF, CNPJ, e-mail, telefone ou aleatória.",
+      "maxLength": 140,
+      "minLength": 1
+     },
+     "provider_id": {
+      "type": "string",
+      "description": "Adquirente que paga o split por chave Pix (Snowflake decimal).",
+      "maxLength": 64,
+      "minLength": 1
+     }
+    },
+    "additionalProperties": false
+   },
    "RegisterPushDeviceBody": {
     "type": "object",
     "description": "Body de `PUT /v1/notify/push-devices`.",
@@ -436645,6 +439715,67 @@
      }
     }
    },
+   "SalesCounterCardBrand": {
+    "type": "string",
+    "description": "Bandeira do cartão: só documenta os valores, o fio é texto.",
+    "enum": [
+     "visa",
+     "mastercard",
+     "amex",
+     "sorocred",
+     "diners",
+     "elo",
+     "hipercard",
+     "aura",
+     "cabal",
+     "alelo",
+     "other"
+    ]
+   },
+   "SalesCounterCardDto": {
+    "type": "object",
+    "description": "O comprovante do cartão gravado no pagamento.",
+    "required": [
+     "brand",
+     "entry",
+     "nsu",
+     "authorization",
+     "acquirer_tax_id"
+    ],
+    "properties": {
+     "acquirer_tax_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "CNPJ da credenciadora, só dígitos e letras; `null` quando o caixa não\nmandou."
+     },
+     "authorization": {
+      "type": "string",
+      "description": "Autorização, maiúscula."
+     },
+     "brand": {
+      "$ref": "#/components/schemas/SalesCounterCardBrand",
+      "description": "Bandeira, minúscula."
+     },
+     "entry": {
+      "$ref": "#/components/schemas/SalesCounterCardEntry",
+      "description": "`pos` ou `tef`."
+     },
+     "nsu": {
+      "type": "string",
+      "description": "NSU, maiúsculo."
+     }
+    }
+   },
+   "SalesCounterCardEntry": {
+    "type": "string",
+    "description": "Como o cartão foi cobrado: só documenta os valores, o fio é texto.",
+    "enum": [
+     "pos",
+     "tef"
+    ]
+   },
    "SalesCounterCustomerDto": {
     "type": "object",
     "description": "O cliente, lido agora no `iam` (vazio quando ele não respondeu).",
@@ -436789,12 +439920,24 @@
      "amount",
      "received_amount",
      "change_amount",
-     "installments"
+     "installments",
+     "card"
     ],
     "properties": {
      "amount": {
       "$ref": "#/components/schemas/DecimalText",
       "description": "Quanto esta forma abate do total."
+     },
+     "card": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/SalesCounterCardDto",
+        "description": "O comprovante do cartão; `null` quando o caixa não mandou."
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "change_amount": {
       "$ref": "#/components/schemas/DecimalText",
@@ -458068,6 +461211,62 @@
     },
     "additionalProperties": false
    },
+   "SubmitHolderAccountBody": {
+    "type": "object",
+    "description": "Corpo de `POST /v1/pay/acquiring/holder-account`.",
+    "required": [
+     "document",
+     "legal_name",
+     "monthly_revenue",
+     "average_ticket",
+     "representative"
+    ],
+    "properties": {
+     "average_ticket": {
+      "type": "string",
+      "description": "Ticket médio em reais, decimal em texto.",
+      "maxLength": 32,
+      "minLength": 1
+     },
+     "document": {
+      "type": "string",
+      "description": "CNPJ, só dígitos.",
+      "maxLength": 18,
+      "minLength": 14
+     },
+     "founded_on": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "`YYYY-MM-DD`."
+     },
+     "legal_name": {
+      "type": "string",
+      "description": "Razão social.",
+      "maxLength": 200,
+      "minLength": 1
+     },
+     "monthly_revenue": {
+      "type": "string",
+      "description": "Faturamento mensal em reais, decimal em texto.",
+      "maxLength": 32,
+      "minLength": 1
+     },
+     "representative": {
+      "$ref": "#/components/schemas/HolderRepresentativeBody",
+      "description": "Representante legal da empresa."
+     },
+     "trade_name": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Nome fantasia."
+     }
+    },
+    "additionalProperties": false
+   },
    "SubscribeBody": {
     "type": "object",
     "description": "Corpo de `POST /v1/pay/recurrence/subscriptions` - adere um pagador a um\nplano.",
@@ -462875,6 +466074,43 @@
     },
     "additionalProperties": false
    },
+   "UploadHolderDocumentBody": {
+    "type": "object",
+    "description": "Corpo de `POST /v1/pay/acquiring/holder-account/documents`.",
+    "required": [
+     "owner",
+     "kind",
+     "filename",
+     "content_base64"
+    ],
+    "properties": {
+     "content_base64": {
+      "type": "string",
+      "description": "PDF em base64, até 2 MB decodificado.",
+      "maxLength": 2900000,
+      "minLength": 1
+     },
+     "filename": {
+      "type": "string",
+      "description": "Nome do arquivo enviado.",
+      "maxLength": 200,
+      "minLength": 1
+     },
+     "kind": {
+      "type": "string",
+      "description": "Tipo publicado pelo adquirente (ex.: `social_contract`, `identity`).",
+      "maxLength": 64,
+      "minLength": 1
+     },
+     "owner": {
+      "type": "string",
+      "description": "`company` ou `representative`.",
+      "maxLength": 32,
+      "minLength": 1
+     }
+    },
+    "additionalProperties": false
+   },
    "UpsertCscBody": {
     "type": "object",
     "description": "Corpo de `PUT /v1/fiscal/csc` - cadastra/troca o CSC do emitente por ambiente.",
@@ -467063,6 +470299,7 @@
      "refund_purchase_id",
      "refund_profiles",
      "bonus_id",
+     "invoice_id",
      "description",
      "created_at"
     ],
@@ -467077,7 +470314,7 @@
      },
      "bonus_id": {
       "type": "string",
-      "description": "O bônus, quando `kind = bonus`."
+      "description": "O bônus, quando `kind = bonus`, `bonus_expiry` ou `bonus_revoke`."
      },
      "created_at": {
       "type": "string",
@@ -467090,15 +470327,19 @@
      },
      "description": {
       "type": "string",
-      "description": "O que a reserva descreveu (`hold`, `release`) ou o motivo do bônus\n(`bonus`). Vazio nas demais."
+      "description": "O que a reserva descreveu (`hold`, `release`), o motivo do bônus\n(`bonus`, `bonus_expiry`) ou o motivo do estorno (`bonus_revoke`).\nVazio nas demais."
      },
      "id": {
       "type": "string",
       "description": "Id da linha (Snowflake em texto)."
      },
+     "invoice_id": {
+      "type": "string",
+      "description": "A fatura que o saldo pagou, quando `kind = invoice_payment`."
+     },
      "kind": {
       "$ref": "#/components/schemas/BillingWalletMovementKind",
-      "description": "`top_up` (entrou) | `spend` (saiu) | `hold` (reservou) | `release`\n(voltou da reserva) | `refund` (o que a compra de blocos do Instagram\nnão entregou no prazo voltou ao saldo) | `bonus` (crédito\ndado pela Ferrazio, sem cobrança)."
+      "description": "`top_up` (entrou) | `spend` (saiu) | `hold` (reservou) | `release`\n(voltou da reserva) | `refund` (o que a compra de blocos do Instagram\nnão entregou no prazo voltou ao saldo) | `bonus` (crédito\ndado pela Ferrazio, sem cobrança) | `bonus_expiry` (o\nresto de um bônus com validade saiu do saldo ao vencer) |\n`invoice_payment` (o saldo pagou uma fatura inteira) |\n`bonus_revoke` (o resto de um bônus estornado pela Ferrazio saiu do\nsaldo; o que já foi gasto fica gasto) | `invoiced` (o\nconsumo foi lançado na fatura e o saldo voltou a zero)."
      },
      "lead_pack_purchase_id": {
       "type": "string",
@@ -470158,6 +473399,10 @@
   {
    "name": "sales · cash register",
    "description": "Vendas: caixa do PDV, terminal, turno, sangria, suprimento e fechamento cego com relatórios X e Z"
+  },
+  {
+   "name": "sales · local server",
+   "description": "Vendas: servidor da loja (Ferrazio Local), pareamento por código, lote assinado da fila de saída e revogação"
   },
   {
    "name": "sales · indicators",

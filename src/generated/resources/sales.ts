@@ -33,6 +33,7 @@ export class SalesCashRegisterResource extends Resource {
    * para quem tem `sales.cash_register.supervise`.
    *
    * `POST /v1/sales/cash-sessions/{id}/movements`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do turno (Snowflake)
    * @param body Request body.
@@ -49,6 +50,7 @@ export class SalesCashRegisterResource extends Resource {
    * gera o relatório Z do turno.
    *
    * `POST /v1/sales/cash-sessions/{id}/close`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do turno (Snowflake)
    * @param body Request body.
@@ -66,6 +68,7 @@ export class SalesCashRegisterResource extends Resource {
    * de sangria e de desconto acima dos quais o supervisor autoriza.
    *
    * `POST /v1/sales/cash-terminals`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -81,6 +84,7 @@ export class SalesCashRegisterResource extends Resource {
    * para quem tem `sales.cash_register.supervise`; o operador conta às cegas.
    *
    * `GET /v1/sales/cash-sessions/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do turno (Snowflake)
    * @param options Per-call overrides.
@@ -95,6 +99,7 @@ export class SalesCashRegisterResource extends Resource {
    * Devolve o terminal da organização pelo id, ligado ou desligado.
    *
    * `GET /v1/sales/cash-terminals/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do terminal (Snowflake)
    * @param options Per-call overrides.
@@ -110,6 +115,7 @@ export class SalesCashRegisterResource extends Resource {
    * esperado da gaveta só sai para quem tem `sales.cash_register.supervise`.
    *
    * `GET /v1/sales/cash-sessions`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -134,6 +140,7 @@ export class SalesCashRegisterResource extends Resource {
    * desligados só vêm com `include_inactive`.
    *
    * `GET /v1/sales/cash-terminals`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -149,6 +156,7 @@ export class SalesCashRegisterResource extends Resource {
    * sem turno aberto.
    *
    * `POST /v1/sales/cash-sessions`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key` (required).
@@ -164,6 +172,7 @@ export class SalesCashRegisterResource extends Resource {
    * não muda.
    *
    * `PATCH /v1/sales/cash-terminals/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do terminal (Snowflake)
    * @param body Request body.
@@ -202,6 +211,7 @@ export class SalesCommissionResource extends Resource {
    * Quem ficou sem ela segue o nível de cima. A comissão já lançada não muda.
    *
    * `DELETE /v1/sales/commission-rules/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da regra (Snowflake)
    * @param options Per-call overrides.
@@ -217,6 +227,7 @@ export class SalesCommissionResource extends Resource {
    * base `received`, só a fração já recebida, lida no `pay` na hora.
    *
    * `GET /v1/sales/commission-statement`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -232,6 +243,7 @@ export class SalesCommissionResource extends Resource {
    * A da pessoa ajusta a do cargo, que ajusta a do tenant.
    *
    * `GET /v1/sales/commission-rules`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -246,6 +258,7 @@ export class SalesCommissionResource extends Resource {
    * percentual e o bolo do papel.
    *
    * `GET /v1/sales/orders/{id}/commissions`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da venda (Snowflake)
    * @param options Per-call overrides.
@@ -262,6 +275,7 @@ export class SalesCommissionResource extends Resource {
    * a data). O membro é sempre o da sessão.
    *
    * `GET /v1/sales/commission/me`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -277,6 +291,7 @@ export class SalesCommissionResource extends Resource {
    * `412`.
    *
    * `POST /v1/sales/orders/{id}/commissions/recalculate`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da venda (Snowflake)
    * @param options Per-call overrides.
@@ -294,6 +309,7 @@ export class SalesCommissionResource extends Resource {
    * alçada como qualquer conta a pagar.
    *
    * `POST /v1/sales/commission/me/payouts`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -311,6 +327,7 @@ export class SalesCommissionResource extends Resource {
    * ajustam o nível de cima e não levam termos.
    *
    * `PUT /v1/sales/commission-rules`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -340,6 +357,7 @@ export class SalesCounterResource extends Resource {
    * vendas.
    *
    * `GET /v1/sales/counter-sales/summary`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -356,6 +374,7 @@ export class SalesCounterResource extends Resource {
    * do título.
    *
    * `GET /v1/sales/counter-sales/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID da venda (Snowflake)
    * @param options Per-call overrides.
@@ -374,6 +393,7 @@ export class SalesCounterResource extends Resource {
    * saída de novo.
    *
    * `POST /v1/sales/counter-sales`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key` (required).
@@ -390,6 +410,7 @@ export class SalesCounterResource extends Resource {
    * venda e responde 412.
    *
    * `POST /v1/sales/counter-sales/{id}/retry`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID da venda (Snowflake)
    * @param options Per-call overrides.
@@ -436,6 +457,7 @@ export class SalesCouponsResource extends Resource {
    * que de fato entrou no documento.
    *
    * `POST /v1/sales/orders/{id}/coupon`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param body Request body.
@@ -453,6 +475,7 @@ export class SalesCouponsResource extends Resource {
    * por documento que impedem uma pessoa esvaziar a promoção sozinha.
    *
    * `POST /v1/sales/coupons`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -469,6 +492,7 @@ export class SalesCouponsResource extends Resource {
    * linha. Um id é sempre numérico e um código nunca é.
    *
    * `GET /v1/sales/coupons/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha, ou o CÓDIGO dela
    * @param options Per-call overrides.
@@ -488,6 +512,7 @@ export class SalesCouponsResource extends Resource {
    * sim as colunas onde o teto global é imposto.
    *
    * `GET /v1/sales/coupons`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -512,6 +537,7 @@ export class SalesCouponsResource extends Resource {
    * do cliente não aparece**, nem em hash.
    *
    * `GET /v1/sales/coupons/{id}/redemptions`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param query Query string parameters.
@@ -537,6 +563,7 @@ export class SalesCouponsResource extends Resource {
    * enquanto a pessoa digita o código.
    *
    * `POST /v1/sales/orders/{id}/coupon/preview`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param body Request body.
@@ -556,6 +583,7 @@ export class SalesCouponsResource extends Resource {
    * Remover onde não havia cupom é inofensivo.
    *
    * `DELETE /v1/sales/orders/{id}/coupon`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `local_wins`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param options Per-call overrides.
@@ -572,6 +600,7 @@ export class SalesCouponsResource extends Resource {
    * campanha acabou.
    *
    * `POST /v1/sales/coupons/{id}/status`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param body Request body.
@@ -588,6 +617,7 @@ export class SalesCouponsResource extends Resource {
    * desconto de quem já recebeu o código.
    *
    * `PATCH /v1/sales/coupons/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param body Request body.
@@ -635,6 +665,7 @@ export class SalesGoalsResource extends Resource {
    * `percent`), por faturamento, quantidade ou pedidos.
    *
    * `POST /v1/sales/goals`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -650,6 +681,7 @@ export class SalesGoalsResource extends Resource {
    * fim.
    *
    * `DELETE /v1/sales/goals/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da meta (Snowflake)
    * @param options Per-call overrides.
@@ -666,6 +698,7 @@ export class SalesGoalsResource extends Resource {
    * fechamento (`closed_at` preenchido), com o cargo da época.
    *
    * `GET /v1/sales/goals/progress`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -680,6 +713,7 @@ export class SalesGoalsResource extends Resource {
    * Metas da empresa, do cargo e da pessoa, com filtro por pessoa.
    *
    * `GET /v1/sales/goals`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -703,6 +737,7 @@ export class SalesGoalsResource extends Resource {
    * O mesmo painel, só da pessoa da sessão. O membro é sempre o da sessão.
    *
    * `GET /v1/sales/goals/me`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -718,6 +753,7 @@ export class SalesGoalsResource extends Resource {
    * reescreve.
    *
    * `PUT /v1/sales/goals/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da meta (Snowflake)
    * @param body Request body.
@@ -748,6 +784,7 @@ export class SalesIndicatorsResource extends Resource {
    * das somas, e `complete` vem `false`.
    *
    * `GET /v1/sales/orders/{id}/margin`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da venda (Snowflake)
    * @param options Per-call overrides.
@@ -766,12 +803,173 @@ export class SalesIndicatorsResource extends Resource {
    * vendas: as dela e as sem dono.
    *
    * `GET /v1/sales/indicators`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
    */
   salesIndicators(query: SalesIndicatorsSalesIndicatorsQuery, options?: RequestOptions): Promise<S.SalesIndicatorsDto> {
     return this._http.request({ method: 'GET', path: `/v1/sales/indicators`, query, options });
+  }
+}
+
+/** Query of `GET /v1/sales/local-servers/nfce-conflicts`. */
+export interface SalesLocalServerListNfceConflictsQuery {
+  /** Tamanho da página (até 100) */
+  page_size?: number;
+  /** Cursor opaco da página anterior */
+  page_token?: string;
+}
+
+/** Query of `GET /v1/sales/local-servers/feed`. */
+export interface SalesLocalServerLocalServerFeedQuery {
+  /** products, prices, barcodes, terminals, stock, customers ou operators */
+  collection: string;
+  /** Opaco; vazio é carga completa */
+  cursor?: string;
+  /** 1 a 1000; padrão 200 */
+  limit?: number;
+}
+
+/** Routes tagged `sales · local server`. */
+export class SalesLocalServerResource extends Resource {
+  /**
+   * Gera o código de pareamento.
+   *
+   * Cria o servidor pendente com validade de 24 h. O código só aparece aqui.
+   *
+   * `POST /v1/sales/local-servers/pairing-codes`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  createPairingCode(body: S.CreatePairingCodeBody, options?: RequestOptions): Promise<S.LocalServerPairingCodeDto> {
+    return this._http.request({ method: 'POST', path: `/v1/sales/local-servers/pairing-codes`, body, options });
+  }
+
+  /**
+   * Os servidores da loja da organização.
+   *
+   * Lista pendentes, ativos e revogados, com o último contato.
+   *
+   * `GET /v1/sales/local-servers`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param options Per-call overrides.
+   */
+  listLocalServers(options?: RequestOptions): Promise<S.LocalServerListDto> {
+    return this._http.request({ method: 'GET', path: `/v1/sales/local-servers`, options });
+  }
+
+  /**
+   * Notas de contingência da loja
+   * em conflito com o hub.
+   *
+   * A venda já tinha nota do hub ou o hub recusou a venda: cada linha diz o
+   * motivo e o que fazer.
+   *
+   * `GET /v1/sales/local-servers/nfce-conflicts`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param query Query string parameters.
+   * @param options Per-call overrides.
+   */
+  listNfceConflicts(query?: SalesLocalServerListNfceConflictsQuery, options?: RequestOptions): Promise<S.NfceConflictPageDto> {
+    return this._http.request({ method: 'GET', path: `/v1/sales/local-servers/nfce-conflicts`, query, options });
+  }
+
+  /**
+   * Iterates every item of `listNfceConflicts`, following `next_page_token` page after page.
+   *
+   * `GET /v1/sales/local-servers/nfce-conflicts`
+   */
+  listNfceConflictsAll(query?: SalesLocalServerListNfceConflictsQuery, options?: RequestOptions): Paginator<NonNullable<S.NfceConflictPageDto["items"]>[number], S.NfceConflictPageDto> {
+    return new Paginator((page_token) => this.listNfceConflicts({ ...query, page_token } as SalesLocalServerListNfceConflictsQuery, options), "items", query?.page_token ?? undefined);
+  }
+
+  /**
+   * Uma página de catálogo, preço, cliente
+   * ou operadores para o servidor da loja, assinada.
+   *
+   * O caminho com a query entra na assinatura como foi enviado. Só com o
+   * módulo pago da loja em `full` ou `read_only`.
+   *
+   * `GET /v1/sales/local-servers/feed` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
+   *
+   * @param query Query string parameters.
+   * @param options Per-call overrides. Headers of this route: `x-fz-server` (required), `x-fz-timestamp` (required), `x-fz-nonce` (required), `x-fz-signature` (required).
+   */
+  localServerFeed(query: SalesLocalServerLocalServerFeedQuery, options: RequestOptions & { headers: { "x-fz-server": string; "x-fz-timestamp": string; "x-fz-nonce": string; "x-fz-signature": string } }): Promise<S.LocalServerFeedDto> {
+    return this._http.request({ method: 'GET', path: `/v1/sales/local-servers/feed`, query, auth: false, options });
+  }
+
+  /**
+   * A marca da última mudança de cada
+   * coleção do catálogo, assinada.
+   *
+   * A loja só lê o feed da coleção cuja marca mudou desde a última passada
+   * completa. O gateway acrescenta `local_module` com o módulo pago do tenant
+   * : o `catalog` devolve o escopo do servidor e não conhece
+   * entitlements. Sem como resolver o módulo, `503`: a loja guarda a última
+   * confirmação e a deixa envelhecer, sem trava falsa.
+   *
+   * `GET /v1/sales/local-servers/seq` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
+   *
+   * @param options Per-call overrides. Headers of this route: `x-fz-server` (required), `x-fz-timestamp` (required), `x-fz-nonce` (required), `x-fz-signature` (required).
+   */
+  localServerSeq(options: RequestOptions & { headers: { "x-fz-server": string; "x-fz-timestamp": string; "x-fz-nonce": string; "x-fz-signature": string } }): Promise<S.LocalServerSeqDto> {
+    return this._http.request({ method: 'GET', path: `/v1/sales/local-servers/seq`, auth: false, options });
+  }
+
+  /**
+   * O servidor da loja troca o código de
+   * uso único pelo registro da sua chave pública.
+   *
+   * Sem sessão: a credencial é o código.
+   *
+   * `POST /v1/sales/local-servers/pair` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  pairLocalServer(body: S.LocalServerPairBody, options?: RequestOptions): Promise<S.LocalServerPairedDto> {
+    return this._http.request({ method: 'POST', path: `/v1/sales/local-servers/pair`, body, auth: false, options });
+  }
+
+  /**
+   * Revoga o servidor.
+   *
+   * A chave deixa de valer na hora; parear de novo exige outro código.
+   *
+   * `POST /v1/sales/local-servers/{id}/revoke`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param id Id do servidor (Snowflake)
+   * @param options Per-call overrides.
+   */
+  revokeLocalServer(id: string, options?: RequestOptions): Promise<S.LocalServerDto> {
+    return this._http.request({ method: 'POST', path: `/v1/sales/local-servers/${seg(id)}/revoke`, options });
+  }
+
+  /**
+   * Lote da fila de saída do servidor
+   * da loja, assinado.
+   *
+   * Idempotente pelo id do item: o item já aceito volta como `duplicate`.
+   * Só com o módulo pago da loja em `full`.
+   *
+   * `POST /v1/sales/local-servers/batches` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param body Request body.
+   * @param options Per-call overrides. Headers of this route: `x-fz-server` (required), `x-fz-timestamp` (required), `x-fz-nonce` (required), `x-fz-signature` (required).
+   */
+  submitLocalServerBatch(body: S.LocalServerBatchBody, options: RequestOptions & { headers: { "x-fz-server": string; "x-fz-timestamp": string; "x-fz-nonce": string; "x-fz-signature": string } }): Promise<S.LocalServerBatchResultDto> {
+    return this._http.request({ method: 'POST', path: `/v1/sales/local-servers/batches`, body, auth: false, options });
   }
 }
 
@@ -794,6 +992,7 @@ export class SalesMoneyResource extends Resource {
    * configurar.
    *
    * `POST /v1/sales/orders/{id}/receivables`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param body Request body.
@@ -811,6 +1010,7 @@ export class SalesMoneyResource extends Resource {
    * precisar tratar "ainda não existe" como erro.
    *
    * `GET /v1/sales/financial-config`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -826,6 +1026,7 @@ export class SalesMoneyResource extends Resource {
    * tratar "ainda não existe" como erro.
    *
    * `GET /v1/sales/fiscal-config`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -845,6 +1046,7 @@ export class SalesMoneyResource extends Resource {
    * documento. Pago é o que o contas a receber da venda mostra.
    *
    * `GET /v1/sales/orders/{id}/checkout`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param options Per-call overrides.
@@ -873,6 +1075,7 @@ export class SalesMoneyResource extends Resource {
    * cadastro diferente.
    *
    * `POST /v1/sales/orders/{id}/fiscal-documents`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param body Request body.
@@ -894,6 +1097,7 @@ export class SalesMoneyResource extends Resource {
    * sobre o fisco no primeiro cancelamento feito de lá.
    *
    * `GET /v1/sales/orders/{id}/fiscal-documents`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param options Per-call overrides.
@@ -910,6 +1114,7 @@ export class SalesMoneyResource extends Resource {
    * vazia.
    *
    * `GET /v1/sales/orders/{id}/checkouts`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param options Per-call overrides.
@@ -926,6 +1131,7 @@ export class SalesMoneyResource extends Resource {
    * ainda não gerou título".
    *
    * `GET /v1/sales/orders/{id}/receivables`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param options Per-call overrides.
@@ -945,6 +1151,7 @@ export class SalesMoneyResource extends Resource {
    * cópia do estado aqui envelheceria no primeiro cancelamento feito de lá.
    *
    * `GET /v1/sales/orders/{id}/reservations`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param options Per-call overrides.
@@ -970,6 +1177,7 @@ export class SalesMoneyResource extends Resource {
    * vinda do adquirente, aqui a única prova é a palavra de quem clicou.
    *
    * `POST /v1/sales/orders/{id}/receivables/mark-paid-externally`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param body Request body.
@@ -996,6 +1204,7 @@ export class SalesMoneyResource extends Resource {
    * dariam 990 dívidas falsas no aging, cada uma indistinguível de uma real.
    *
    * `POST /v1/sales/orders/{id}/checkout`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param body Request body.
@@ -1025,6 +1234,7 @@ export class SalesMoneyResource extends Resource {
    * inválido" mandam a pessoa para lugares diferentes.
    *
    * `POST /v1/sales/orders/{id}/reservations`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param body Request body.
@@ -1049,6 +1259,7 @@ export class SalesMoneyResource extends Resource {
    * para evitar.
    *
    * `DELETE /v1/sales/orders/{id}/checkout`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param options Per-call overrides.
@@ -1066,6 +1277,7 @@ export class SalesMoneyResource extends Resource {
    * configurável: é a fronteira do tenant, resolvida pelo `pay`.
    *
    * `PUT /v1/sales/financial-config`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1082,6 +1294,7 @@ export class SalesMoneyResource extends Resource {
    * carrega NCM, CFOP, CST e alíquota; vendas manda o perfil e a quantidade.
    *
    * `PUT /v1/sales/fiscal-config`
+   * Locality: `remote_first`, offline write `queue`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1128,6 +1341,7 @@ export class SalesOrdersResource extends Resource {
    * documento em vez de dobrar a linha.
    *
    * `POST /v1/sales/orders/{id}/items`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param body Request body.
@@ -1153,6 +1367,7 @@ export class SalesOrdersResource extends Resource {
    * com a venda cancelada à vista.
    *
    * `POST /v1/sales/orders/{id}/cancel`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param body Request body.
@@ -1179,6 +1394,7 @@ export class SalesOrdersResource extends Resource {
    * entregue e pago.
    *
    * `POST /v1/sales/orders/{id}/confirm`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param options Per-call overrides.
@@ -1209,6 +1425,7 @@ export class SalesOrdersResource extends Resource {
    * orçamentos.
    *
    * `POST /v1/sales/orders`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -1228,6 +1445,7 @@ export class SalesOrdersResource extends Resource {
    * faria o documento afirmar "pago" sobre dinheiro devolvido.
    *
    * `GET /v1/sales/orders/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param options Per-call overrides.
@@ -1244,6 +1462,7 @@ export class SalesOrdersResource extends Resource {
    * precisa das linhas chama `GET /v1/sales/orders/{id}`.
    *
    * `GET /v1/sales/orders`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1268,6 +1487,7 @@ export class SalesOrdersResource extends Resource {
    * aqueles números, e reaproveitá-los faria a segunda via divergir da primeira.
    *
    * `DELETE /v1/sales/orders/{id}/items/{item_id}`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `local_wins`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param itemId ID da linha (Snowflake)
@@ -1285,6 +1505,7 @@ export class SalesOrdersResource extends Resource {
    * a tabela de hoje.
    *
    * `PATCH /v1/sales/orders/{id}/items/{item_id}`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `local_wins`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param itemId ID da linha (Snowflake)
@@ -1302,6 +1523,7 @@ export class SalesOrdersResource extends Resource {
    * as rotas de `items`, que recalculam os totais na mesma transação.
    *
    * `PATCH /v1/sales/orders/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `local_wins`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param body Request body.
@@ -1345,6 +1567,7 @@ export class SalesPriceListsResource extends Resource {
    * recusar a operação, porque foi isso que o operador quis dizer.
    *
    * `POST /v1/sales/price-lists`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1361,6 +1584,7 @@ export class SalesPriceListsResource extends Resource {
    * precificar nada novo.
    *
    * `GET /v1/sales/price-lists`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1386,6 +1610,7 @@ export class SalesPriceListsResource extends Resource {
    * branco quando um id não casa.
    *
    * `GET /v1/sales/price-lists/{id}/prices`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da tabela (Snowflake)
    * @param query Query string parameters.
@@ -1412,6 +1637,7 @@ export class SalesPriceListsResource extends Resource {
    * orçamento entregue ontem de mudar de valor hoje.
    *
    * `DELETE /v1/sales/price-lists/{id}/prices/{variant_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da tabela (Snowflake)
    * @param variantId ID da variante/SKU (Snowflake)
@@ -1432,6 +1658,7 @@ export class SalesPriceListsResource extends Resource {
    * valores diferentes.
    *
    * `PUT /v1/sales/price-lists/{id}/prices/{variant_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da tabela (Snowflake)
    * @param variantId ID da variante/SKU (Snowflake)
@@ -1451,6 +1678,7 @@ export class SalesPriceListsResource extends Resource {
    * todo preço já gravado nela. Quem precisa de outra moeda cria outra tabela.
    *
    * `PATCH /v1/sales/price-lists/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da tabela (Snowflake)
    * @param body Request body.
@@ -1469,6 +1697,7 @@ export class SalesReturnsResource extends Resource {
    * Inclui as linhas devolvidas e a situação da devolução.
    *
    * `GET /v1/sales/returns/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID da devolução (Snowflake)
    * @param options Per-call overrides.
@@ -1484,6 +1713,7 @@ export class SalesReturnsResource extends Resource {
    * cada linha. **Idempotente**: repetir devolve a mesma nota.
    *
    * `POST /v1/sales/returns/{id}/fiscal-documents`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID da devolução (Snowflake)
    * @param body Request body.
@@ -1499,6 +1729,7 @@ export class SalesReturnsResource extends Resource {
    * A nota fiscal emitida para a devolução, com a situação dela.
    *
    * `GET /v1/sales/returns/{id}/fiscal-documents`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID da devolução (Snowflake)
    * @param options Per-call overrides.
@@ -1513,6 +1744,7 @@ export class SalesReturnsResource extends Resource {
    * Cada devolução traz as linhas devolvidas e o valor.
    *
    * `GET /v1/sales/orders/{id}/returns`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID da venda (Snowflake)
    * @param options Per-call overrides.
@@ -1529,6 +1761,7 @@ export class SalesReturnsResource extends Resource {
    * resto, para a soma nunca passar do que foi cobrado.
    *
    * `POST /v1/sales/orders/{id}/returns`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID da venda (Snowflake)
    * @param body Request body.
@@ -1567,6 +1800,7 @@ export class SalesTeamResource extends Resource {
    * Só quem está ativo na equipe entra como vendedor ou executante de um pedido.
    *
    * `POST /v1/sales/salespeople`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1582,6 +1816,7 @@ export class SalesTeamResource extends Resource {
    * como referência.
    *
    * `POST /v1/sales/roles`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1597,6 +1832,7 @@ export class SalesTeamResource extends Resource {
    * Com vendedor ativo no cargo responde `412`.
    *
    * `DELETE /v1/sales/roles/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do cargo (Snowflake)
    * @param options Per-call overrides.
@@ -1612,6 +1848,7 @@ export class SalesTeamResource extends Resource {
    * comissão por papel usa na confirmação.
    *
    * `GET /v1/sales/orders/{id}/participants`
+   * Locality: `local_first`, offline write `read_only`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param options Per-call overrides.
@@ -1627,6 +1864,7 @@ export class SalesTeamResource extends Resource {
    * meio da meta e da comissão, entre a empresa e a pessoa.
    *
    * `GET /v1/sales/roles`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1651,6 +1889,7 @@ export class SalesTeamResource extends Resource {
    * do `iam` na tela.
    *
    * `GET /v1/sales/salespeople`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1675,6 +1914,7 @@ export class SalesTeamResource extends Resource {
    * recalcular.
    *
    * `PUT /v1/sales/orders/{id}/participants/{role}`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `local_wins`, owner `store` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param role seller | executor
@@ -1693,6 +1933,7 @@ export class SalesTeamResource extends Resource {
    * ele.
    *
    * `PATCH /v1/sales/roles/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do cargo (Snowflake)
    * @param body Request body.
@@ -1709,6 +1950,7 @@ export class SalesTeamResource extends Resource {
    * lançada.
    *
    * `PATCH /v1/sales/salespeople/{member_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param memberId Membro (Snowflake)
    * @param body Request body.
@@ -1727,6 +1969,7 @@ export class SalesResource extends Resource {
   readonly coupons = new SalesCouponsResource(this._http);
   readonly goals = new SalesGoalsResource(this._http);
   readonly indicators = new SalesIndicatorsResource(this._http);
+  readonly localServer = new SalesLocalServerResource(this._http);
   readonly money = new SalesMoneyResource(this._http);
   readonly orders = new SalesOrdersResource(this._http);
   readonly priceLists = new SalesPriceListsResource(this._http);

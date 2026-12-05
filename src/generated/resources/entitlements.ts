@@ -18,6 +18,7 @@ export class EntitlementsResource extends Resource {
    * contratados") e é ela que deve aparecer.
    *
    * `GET /v1/modules`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
