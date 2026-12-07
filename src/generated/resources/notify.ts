@@ -26,6 +26,7 @@ export class NotifyResource extends Resource {
    * Também devolve o badge atualizado.
    *
    * `POST /v1/notify/items/{id}/archive`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `local_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do item
    * @param options Per-call overrides.
@@ -47,6 +48,7 @@ export class NotifyResource extends Resource {
    * todo o mecanismo de atualização.
    *
    * `GET /v1/notify/badge`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -73,6 +75,7 @@ export class NotifyResource extends Resource {
    * Preferências de silenciamento do usuário corrente.
    *
    * `GET /v1/notify/preferences`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -87,6 +90,7 @@ export class NotifyResource extends Resource {
    * Lista, por tipo de evento, se o push está ligado para a pessoa da sessão.
    *
    * `GET /v1/notify/push-preferences`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -108,6 +112,7 @@ export class NotifyResource extends Resource {
    * linhas.
    *
    * `GET /v1/notify/inbox`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -132,6 +137,7 @@ export class NotifyResource extends Resource {
    * destaque de cada item. Comunicado não entra: não tem leitura por item.
    *
    * `POST /v1/notify/read-all`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `local_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -148,6 +154,7 @@ export class NotifyResource extends Resource {
    * ou a lista perde o destaque do que ainda não foi lido.
    *
    * `POST /v1/notify/seen`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `local_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -165,6 +172,7 @@ export class NotifyResource extends Resource {
    * inexistente.
    *
    * `POST /v1/notify/items/{id}/read`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `local_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do item
    * @param options Per-call overrides.
@@ -185,6 +193,7 @@ export class NotifyResource extends Resource {
    * controle: quem limita de verdade é o rate limit da borda.
    *
    * `GET /v1/notify/ping`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -199,6 +208,7 @@ export class NotifyResource extends Resource {
    * O app chama a cada abertura com rede; registro sem renovar por 30 dias sai.
    *
    * `PUT /v1/notify/push-devices`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -215,6 +225,7 @@ export class NotifyResource extends Resource {
    * também responde sucesso.
    *
    * `DELETE /v1/notify/push-devices/{token}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token do provedor, codificado para caminho
    * @param options Per-call overrides.
@@ -230,6 +241,7 @@ export class NotifyResource extends Resource {
    * round-trip, sem um segundo `GET` que poderia cruzar com outra aba.
    *
    * `PUT /v1/notify/preferences/{event_type}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param eventType Tipo de evento BASE do catálogo
    * @param body Request body.
@@ -246,6 +258,7 @@ export class NotifyResource extends Resource {
    * sininho continua como está.
    *
    * `PUT /v1/notify/push-preferences/{event_type}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param eventType Tipo de evento BASE do catálogo
    * @param body Request body.

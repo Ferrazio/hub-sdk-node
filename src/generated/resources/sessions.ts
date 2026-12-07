@@ -20,6 +20,7 @@ export class SessionsResource extends Resource {
    * um `401` faria o cliente mandar o usuário para o login por um erro de digitação.
    *
    * `POST /v1/auth/password`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -35,6 +36,7 @@ export class SessionsResource extends Resource {
    * com `is_current=true`.
    *
    * `GET /v1/auth/sessions`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -56,6 +58,7 @@ export class SessionsResource extends Resource {
    * or revoking the session ends it at once, saved or not.
    *
    * `POST /v1/auth/session/remember`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -70,6 +73,7 @@ export class SessionsResource extends Resource {
    * sessão chamadora (logout de todos os outros dispositivos).
    *
    * `DELETE /v1/auth/sessions`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -86,6 +90,7 @@ export class SessionsResource extends Resource {
    * inexistente ou expirada é idempotente.
    *
    * `DELETE /v1/auth/sessions/{session_id}`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param sessionId Identificador opaco da sessão a revogar
    * @param options Per-call overrides.
@@ -107,6 +112,7 @@ export class SessionsResource extends Resource {
    * to keep a session alive past its expiry - and does not touch `mfa_passed`.
    *
    * `POST /v1/auth/session/organization`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.

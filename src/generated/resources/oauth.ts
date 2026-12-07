@@ -31,6 +31,7 @@ export class OauthResource extends Resource {
    * - `503`: `auth` indisponível
    *
    * `POST /v1/auth/oauth/callback` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -55,6 +56,7 @@ export class OauthResource extends Resource {
    * - `503`: `iam` indisponível
    *
    * `POST /v1/auth/oauth/handoff` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -81,6 +83,7 @@ export class OauthResource extends Resource {
    * - `503`: `auth` indisponível
    *
    * `POST /v1/auth/oauth/initiate` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -97,6 +100,7 @@ export class OauthResource extends Resource {
    * token. Does not issue a new session: the existing session remains active.
    *
    * `POST /v1/auth/oauth/link/callback`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -113,6 +117,7 @@ export class OauthResource extends Resource {
    * `authorization_url` and preserve `state` to pass to `oauth/link/callback`.
    *
    * `POST /v1/auth/oauth/link/initiate`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -131,6 +136,7 @@ export class OauthResource extends Resource {
    * local, sem outra conta vinculada e sem passkey, o desvínculo é recusado.
    *
    * `DELETE /v1/auth/oauth/identities/{identity_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param identityId ID da conta de terceiro (campo `id` de `oauth_identities` em GET /v1/auth/mfa)
    * @param options Per-call overrides.

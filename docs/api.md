@@ -1,7 +1,7 @@
 # Referência da API
 
 Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`).
-2335 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
+2379 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
 
 ## fz.archive
 
@@ -105,7 +105,9 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `getCardKey` | `GET /v1/billing/card-key` | Chave pública do adquirente da plataforma, para tokenizar o cartão no navegador antes de comprar ou de ligar o débito automático. |
 | `getCatalog` | `GET /v1/billing/catalog` | Catálogo da loja de módulos: o que existe para contratar e por quanto. |
 | `getEnterpriseTrial` | `GET /v1/billing/enterprise-trial` | O teste empresarial do tenant da sessão: estado, termo e janela. |
+| `getExtraCharge` | `GET /v1/billing/extra-charges/{id}` | Uma cobrança adicional com todas as parcelas. |
 | `getInvoice` | `GET /v1/billing/invoices/{invoice_id}` | Uma fatura. É o que faz a tela virar sozinha enquanto o cliente olha o QR. |
+| `getInvoiceSupport` | `GET /v1/billing/support-requests/{id}` | Um pedido de suporte sobre fatura, com protocolo e estado. |
 | `getLeadPackPurchase` | `GET /v1/billing/lead-packs/purchases/{purchase_id}` | Estado de uma compra de pacotes. |
 | `getLicensePurchase` | `GET /v1/billing/licenses/purchases/{purchase_id}` | Estado de uma compra de licenças. |
 | `getLicenses` | `GET /v1/billing/licenses` | Licenças de usuário da organização. |
@@ -114,12 +116,16 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `getWallet` | `GET /v1/billing/wallet` | O saldo pré-pago da conta do tenant/org da sessão. |
 | `getWalletTopUp` | `GET /v1/billing/wallet/top-ups/{top_up_id}` | Estado de uma recarga. É o que faz a tela virar sozinha enquanto o cliente olha o QR. |
 | `listContracts` | `GET /v1/billing/modules` | Contratações de módulo do tenant/org da sessão. |
+| `listExtraCharges`, `listExtraChargesAll` | `GET /v1/billing/extra-charges` | Cobranças adicionais da Ferrazio para a organização da sessão, da mais nova para a mais antiga. |
 | `listInvoices`, `listInvoicesAll` | `GET /v1/billing/invoices` | Faturas mensais da conta, da mais nova para a mais antiga, com as linhas. |
+| `listInvoiceSupport`, `listInvoiceSupportAll` | `GET /v1/billing/support-requests` | Lista os pedidos de suporte sobre fatura da organização da sessão. |
 | `listLicenseActivations`, `listLicenseActivationsAll` | `GET /v1/billing/licenses/activations` | Detalhe da cobrança por ativação. |
 | `listLicenseHolders`, `listLicenseHoldersAll` | `GET /v1/billing/licenses/holders` | Pessoas com licença no tenant. |
 | `listPlanPolicies` | `GET /v1/billing/plan-policies` | Políticas de excedente dos planos contratados. |
 | `listPurchases`, `listPurchasesAll` | `GET /v1/billing/purchases` | Histórico do que a conta já comprou da plataforma. |
 | `listWalletEntries`, `listWalletEntriesAll` | `GET /v1/billing/wallet/entries` | Extrato do saldo pré-pago, da linha mais nova para a mais velha. |
+| `openInvoiceSupport` | `POST /v1/billing/support-requests` | Abre um "Suporte sobre fatura" (.2): um pedido sobre a fatura do sistema ou sobre uma parcela de cobrança adicional, com os detalhes e o comprovante. |
+| `payExtraChargeWithBalance` | `POST /v1/billing/extra-charges/{id}/installments/{installment_id}/pay-with-balance` | Paga com o saldo pré-pago o que falta de uma parcela de cobrança adicional. |
 | `payInvoice` | `POST /v1/billing/invoices/{invoice_id}/pay` | Gera o Pix ou o boleto de uma fatura em aberto. |
 | `purchaseLeadPacks` | `POST /v1/billing/lead-packs/purchases` | Compra pacotes de leads, R$ por par nicho x município no modo pedido, compra única. |
 | `purchaseLicenses` | `POST /v1/billing/licenses/purchases` | Compra licenças de usuário para a organização do contexto: quantidade x meses x preço, pago na hora. |
@@ -1394,6 +1400,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `deleteRole` | `DELETE /v1/persons/link-roles/{role_id}` | Apaga um papel próprio sem uso. |
 | `findByDocument` | `GET /v1/persons/by-document` | A pessoa da conta com aquele CPF ou CNPJ. |
 | `getAdditionalData` | `GET /v1/persons/{person_id}/additional-data` | Lê os dados adicionais. |
+| `getBillingProfile` | `GET /v1/persons/{person_id}/billing-profile` | Lê o contato de cobrança e as etiquetas. |
 | `getDetails` | `GET /v1/persons/{person_id}/details` | Cadastro completo numa só resposta. |
 | `getIndividual` | `GET /v1/persons/{person_id}/individual-details` | Lê os detalhes PF. |
 | `getLegal` | `GET /v1/persons/{person_id}/legal-details` | Lê os detalhes PJ. |
@@ -1424,10 +1431,12 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `renameRole` | `PATCH /v1/persons/link-roles/{role_id}` | Renomeia um papel próprio. |
 | `search` | `GET /v1/persons/emails` | Os e-mails das pessoas do cadastro (clientes, fornecedores, colaboradores) que começam pelo prefixo. |
 | `setAdditionalData` | `PUT /v1/persons/{person_id}/additional-data` | Substitui os dados adicionais. |
+| `setBillingContact` | `PUT /v1/persons/{person_id}/billing-contact` | Grava o e-mail e o WhatsApp de cobrança. |
 | `setDefaultBankAccount` | `PUT /v1/persons/{person_id}/bank-accounts/{bank_account_id}/default` | Escolhe a conta de liquidação. |
 | `setMain` | `PUT /v1/pix-keys/{pix_key_id}/main` | Define a chave como principal da pessoa. |
 | `setMyDefaultBankAccount` | `PUT /v1/me/bank-accounts/{bank_account_id}/default` | Escolhe a conta de liquidação. |
 | `setSettings` | `PUT /v1/persons/settings` | Define (upsert) a configuração no escopo exato. Requer a permissão RBAC `iam.configuracoes.cadastro.manage` (aplicada no `iam` → 403). |
+| `setTags` | `PUT /v1/persons/{person_id}/tags` | Substitui as etiquetas da pessoa. |
 | `unmerge` | `DELETE /v1/persons/{person_id}/merges/{duplicate_person_id}` | Desfaz. |
 | `updateAddress` | `PATCH /v1/addresses/{address_id}` | Substitui os campos de um endereço. |
 | `updateEmail` | `PATCH /v1/emails/{email_id}` | Atualiza o flag `is_main` de um email. |
@@ -1436,6 +1445,16 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `updatePhone` | `PATCH /v1/phones/{phone_id}` | Substitui os campos de um telefone. |
 | `upsertIndividual` | `PUT /v1/persons/{person_id}/individual-details` | Upsert dos detalhes PF. |
 | `upsertLegal` | `PUT /v1/persons/{person_id}/legal-details` | Upsert dos detalhes PJ. |
+
+## fz.iam.cashOperator
+
+| Método | Rota | O que faz |
+|---|---|---|
+| `checkSupervisorPin` | `POST /v1/sales/cash-register/supervisor-check` | Confere o aval do supervisor. |
+| `getMemberCashOperator` | `GET /v1/members/{member_id}/cash-operator` | O operador de caixa de um membro. |
+| `getMyCashOperator` | `GET /v1/me/cash-operator` | O próprio operador de caixa. |
+| `setMyCashPin` | `PUT /v1/me/cash-operator/pin` | Define ou troca o próprio PIN do caixa. |
+| `updateMemberCashOperator` | `PATCH /v1/members/{member_id}/cash-operator` | Muda o código de operador ou destrava o PIN. |
 
 ## fz.iam.domains
 
@@ -1721,6 +1740,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 
 | Método | Rota | O que faz |
 |---|---|---|
+| `addLeadCard` | `POST /v1/marketing/leads/{id}/cards` | Põe o lead num funil. |
 | `addLeadInteraction` | `POST /v1/marketing/leads/{id}/interactions` | Ligação, reunião, visita ou e-mail que aconteceu fora do sistema, com o canal e a data. |
 | `addLeadNote` | `POST /v1/marketing/leads/{id}/notes` | Anotação livre na linha do tempo. |
 | `blockLeads` | `POST /v1/marketing/leads/block` | Bloqueia o telefone, o @ e o e-mail dos leads (o "Bloquear" da linha e do lote). |
@@ -1766,6 +1786,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `mergeLeads` | `POST /v1/marketing/leads/merge` | Mescla dois leads. |
 | `openLeadQuote` | `POST /v1/marketing/leads/{id}/quote` | Abre no módulo de vendas o orçamento do último ganho do lead: vazio, com a pessoa do cadastro como cliente e o responsável do lead como vendedor. |
 | `recordLegitimateInterest` | `POST /v1/marketing/privacy/legitimate-interest` | Registra uma versão nova do teste de legítimo interesse. |
+| `removeLeadCard` | `DELETE /v1/marketing/leads/{id}/cards/{funnel_id}` | Tira o lead de um funil. |
 | `renameFunnel` | `PUT /v1/marketing/funnels/{id}` | Renomeia um funil. |
 | `reorderStages` | `PUT /v1/marketing/stages/order` | Reordena o funil inteiro. |
 | `retryLeadHandoff` | `POST /v1/marketing/leads/{id}/handoff/retry` | Põe de volta na fila a passagem do lead ganho ao cadastro que desistiu, com as tentativas zeradas. |
@@ -1963,6 +1984,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `createSplitProfile` | `POST /v1/pay/split-profiles` | Cria um perfil de split (versão 1, ativa). |
 | `getCardIntent` | `GET /v1/pay/card-intents/{id}` | Estado do intent, relido pelo app ao voltar do navegador. |
 | `getCharge` | `GET /v1/pay/charges/{id}` | Consulta uma cobrança por id - polling de status do checkout síncrono. |
+| `getHolderAccount` | `GET /v1/pay/acquiring/holder-account` | Estado gravado da conta do tenant no adquirente, sem chamar o adquirente. |
 | `getPayout` | `GET /v1/pay/payouts/{id}` | Lê um saque, com o andamento de cada perna. |
 | `getPixAutomaticOffer` | `GET /v1/pay/pix-automatic/offer` | Diz se o tenant pode oferecer Pix Automático e por qual adquirente. |
 | `getPixMandate` | `GET /v1/pay/pix-automatic/mandates/{id}` | Lê a autorização de Pix Automático. |
@@ -1974,6 +1996,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `issueToken` | `POST /v1/pay/sandbox/card-tokens` | Tokeniza um cartão de teste canônico. |
 | `kycLink` | `POST /v1/pay/recipients/{id}/kyc-link` | Pede ao adquirente o link em que o recebedor faz a **prova de vida**. |
 | `listCharges`, `listChargesAll` | `GET /v1/pay/charges` | Lista as cobranças por adquirente. |
+| `listPaymentLinks`, `listPaymentLinksAll` | `GET /v1/pay/payment-links` | Lista os links de pagamento. |
 | `listPayouts`, `listPayoutsAll` | `GET /v1/pay/payouts` | Lista os saques do escopo, mais novos primeiro. |
 | `listReceivables`, `listReceivablesAll` | `GET /v1/pay/charges/{id}/receivables` | Lista o cronograma de recebíveis de uma cobrança de cartão: parcela, valores, data prevista de liberação e status. |
 | `listRecipients`, `listRecipientsAll` | `GET /v1/pay/recipients` | Lista recipients do tenant (pipeline de onboarding) com paginação por cursor. |
@@ -1984,18 +2007,23 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `payPublic` | `POST /v1/pay/public/links/{token}/pay` (pública) | Emite o instrumento do método escolhido. **Sem sessão.** |
 | `quote` | `GET /v1/pay/payouts/quote` | Cota o saque: o que cada adquirente pode sacar e de onde sai o valor. |
 | `refresh` | `POST /v1/pay/recipients/{id}/refresh` | Re-consulta o status do recipient no PSP (polling do funil de KYC) e atualiza o registro - `active` destrava a emissão no provedor. |
+| `refreshHolderAccount` | `POST /v1/pay/acquiring/holder-account/refresh` | Relê no adquirente o estado do cadastro do tenant e grava. |
 | `refund` | `POST /v1/pay/charges/{id}/refund` | Estorna (total ou parcial) ou cancela (void de pré-autorização) uma cobrança de cartão. |
+| `registerPixKeyRecipient` | `POST /v1/pay/recipients/pix-key` | Cadastra a chave Pix de uma conta como recebedor do split. |
+| `removePixKeyRecipient` | `DELETE /v1/pay/recipients/{id}/pix-key` | Remove o recebedor por chave Pix de uma conta. |
 | `request` | `POST /v1/pay/payouts` | Pede o saque do saldo para a conta bancária. |
 | `resolveCardIntentPublic` | `GET /v1/pay/public/card-intents/{token}` (pública) | Resolve o token do intent. **Sem sessão.** |
 | `resolvePublic` | `GET /v1/pay/public/links/{token}` (pública) | Resolve o token do link e devolve o que há para pagar. **Sem sessão.** |
 | `revokePaymentLink` | `POST /v1/pay/payment-links/{id}/revoke` | Tira o link do ar sem tocar no título. |
 | `revokeSavedCard` | `POST /v1/pay/saved-cards/{id}/revoke` | Revoga um cartão salvo. |
 | `save` | `POST /v1/pay/saved-cards` | Guarda um cartão no cofre do adquirente. |
-| `setActive` | `POST /v1/pay/split-profiles/{id}/active` | Ativa/desativa uma versão específica de um perfil. |
+| `setActive` | `POST /v1/pay/split-profiles/{id}/active` | Ativa ou pausa um perfil. |
 | `simulateChargeback` | `POST /v1/pay/charges/{id}/simulate-chargeback` | `[DEV-ONLY]` Simula um chargeback (disputa perdida) - mesmo efeito do webhook real: recebíveis consumidos, perda na perna liable da plataforma. |
 | `simulateOutcome` | `POST /v1/pay/charges/{id}/simulate-outcome` | `[DEV-ONLY]` Simula um desfecho NÃO-pago: `failed` (recusada pelo adquirente) ou `expired` (venceu sem pagamento). |
 | `simulatePaid` | `POST /v1/pay/charges/{id}/simulate-paid` | `[DEV-ONLY]` Simula o pagamento de uma cobrança - fecha o loop do checkout PIX sem um PSP/banco real, reusando a MESMA liquidação do webhook de produção. |
 | `simulateReceivablesRelease` | `POST /v1/pay/charges/{id}/simulate-receivables-release` | `[DEV-ONLY]` Libera TODOS os recebíveis pendentes da cobrança sem esperar o D+30 - fecha o loop de teste do cronograma (mesma rotina do job real). |
+| `submitHolderAccount` | `POST /v1/pay/acquiring/holder-account` | Cadastra a empresa do tenant no adquirente e abre a conta. |
+| `uploadHolderDocument` | `POST /v1/pay/acquiring/holder-account/documents` | Envia um documento do KYC (PDF até 2 MB) e relê o estado. |
 
 ## fz.pay.approvalFlows
 
@@ -2260,6 +2288,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `applyCharges` | `POST /v1/pay/payables/{id}/apply-charges` | Aplica encargos (multa/juros/desconto) a um título a pagar. |
 | `attach` | `POST /v1/pay/payables/{id}/attachments` | Linka (idempotente) um arquivo do cofre a um título a pagar. |
 | `cancel` | `POST /v1/pay/payables/{id}/cancel` | Cancela um título a pagar (transição para status `canceled`). |
+| `cancelSeries` | `POST /v1/pay/payables/{id}/series/cancel` | Cancela em lote as parcelas `open`/`overdue` do grupo de parcelas ou da série do título a pagar âncora. |
 | `create` | `POST /v1/pay/payables` | Cria um novo título a pagar com status inicial `open`. |
 | `createSeries` | `POST /v1/pay/payables/series` | Cria uma série de pagamentos recorrente: N títulos a pagar de valor fixo. |
 | `detach` | `DELETE /v1/pay/attachments/{id}` | Desvincula (hard-delete do link) um anexo - não toca o blob no cofre. |
@@ -2339,6 +2368,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `applyInterestFine` | `POST /v1/pay/receivables/{id}/interest-fine` | Aplica encargos (juros, multa, desconto) a um título a receber. |
 | `attach` | `POST /v1/pay/receivables/{id}/attachments` | Linka (idempotente) um arquivo do cofre a um título a receber. |
 | `cancel` | `POST /v1/pay/receivables/{id}/cancel` | Cancela um título a receber (transição para status `canceled`). |
+| `cancelSeries` | `POST /v1/pay/receivables/{id}/series/cancel` | Cancela em lote as parcelas `open`/`overdue` do grupo de parcelas ou da série do título a receber âncora. |
 | `create` | `POST /v1/pay/receivables` | Cria um novo título a receber com status inicial `open`. |
 | `createSeries` | `POST /v1/pay/receivables/series` | Cria uma série de cobranças recorrente: N títulos a receber de valor fixo. |
 | `getAllocations`, `getAllocationsAll` | `GET /v1/pay/receivables/{id}/allocations` | Lê o plano de rateio de um título a receber (keyset-paginado). |
@@ -2372,8 +2402,11 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | Método | Rota | O que faz |
 |---|---|---|
 | `changeSubscriptionPlan` | `PATCH /v1/pay/recurrence/subscriptions/{id}/plan` | Move a assinatura para outro plano. |
+| `chargeSubscriptionCycle` | `POST /v1/pay/recurrence/subscriptions/{id}/periods/{period}/charge` | Cobra de novo o ciclo em aberto de uma assinatura inadimplente. |
 | `createPlan` | `POST /v1/pay/recurrence/plans` | Cria um plano de recorrência. |
+| `getSubscription` | `GET /v1/pay/recurrence/subscriptions/{id}` | Detalhe de uma assinatura. |
 | `listPlans`, `listPlansAll` | `GET /v1/pay/recurrence/plans` | Lista planos de recorrência. |
+| `listSubscriptionCycles`, `listSubscriptionCyclesAll` | `GET /v1/pay/recurrence/subscriptions/{id}/periods` | Ciclos de uma assinatura. |
 | `listSubscriptions`, `listSubscriptionsAll` | `GET /v1/pay/recurrence/subscriptions` | Lista assinaturas. |
 | `requestSubscriptionCancellation` | `POST /v1/pay/recurrence/subscriptions/{id}/cancellation` | Registra o pedido de cancelamento do assinante. |
 | `revokeSubscriptionCancellation` | `DELETE /v1/pay/recurrence/subscriptions/{id}/cancellation` | Desfaz o pedido de cancelamento - o cliente reativou a tempo. |
@@ -2461,13 +2494,21 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | Método | Rota | O que faz |
 |---|---|---|
 | `addCashMovement` | `POST /v1/sales/cash-sessions/{id}/movements` | Sangria ou suprimento. |
+| `cashReconciliation`, `cashReconciliationAll` | `GET /v1/sales/pos-reports/reconciliation` | Conferência de caixa (supervisor). |
+| `cashSessionPrint` | `GET /v1/sales/cash-sessions/{id}/print` | Leitura X ou redução Z (supervisor). |
 | `closeCashSession` | `POST /v1/sales/cash-sessions/{id}/close` | Fechamento cego do turno. |
 | `createCashTerminal` | `POST /v1/sales/cash-terminals` | Cadastra o caixa físico. A partir do primeiro terminal ativo, a venda de balcão da loja exige turno aberto. |
 | `getCashSession` | `GET /v1/sales/cash-sessions/{id}` | O turno com movimentos e o relatório. |
 | `getCashTerminal` | `GET /v1/sales/cash-terminals/{id}` | Um terminal. |
+| `listCashFinanceIssues` | `GET /v1/sales/cash-finance-issues` | O que nao chegou ao financeiro. |
 | `listCashSessions`, `listCashSessionsAll` | `GET /v1/sales/cash-sessions` | O histórico de turnos. |
 | `listCashTerminals` | `GET /v1/sales/cash-terminals` | Os caixas da loja, com o turno aberto. |
 | `openCashSession` | `POST /v1/sales/cash-sessions` | Abre o turno do operador no terminal. |
+| `posMethods` | `GET /v1/sales/pos-reports/methods` | Totais por forma de pagamento. |
+| `posProducts`, `posProductsAll` | `GET /v1/sales/pos-reports/products` | Vendas do caixa por produto ou categoria. |
+| `posSummary`, `posSummaryAll` | `GET /v1/sales/pos-reports/summary` | Resumo agregado do caixa. |
+| `retryCashFinanceIssue` | `POST /v1/sales/cash-finance-issues/{id}/retry` | Reprocessa a pendencia. |
+| `storeDiscrepancies`, `storeDiscrepanciesAll` | `GET /v1/sales/pos-reports/store-discrepancies` | Pendencias da loja. |
 | `updateCashTerminal` | `PATCH /v1/sales/cash-terminals/{id}` | Altera, liga ou desliga o terminal. |
 
 ## fz.sales.commission
@@ -2523,6 +2564,19 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 |---|---|---|
 | `orderMargin` | `GET /v1/sales/orders/{id}/margin` | A margem de uma venda. |
 | `salesIndicators` | `GET /v1/sales/indicators` | Ticket médio e venda por período, vendedor e canal. |
+
+## fz.sales.localServer
+
+| Método | Rota | O que faz |
+|---|---|---|
+| `createPairingCode` | `POST /v1/sales/local-servers/pairing-codes` | Gera o código de pareamento. |
+| `listLocalServers` | `GET /v1/sales/local-servers` | Os servidores da loja da organização. |
+| `listNfceConflicts`, `listNfceConflictsAll` | `GET /v1/sales/local-servers/nfce-conflicts` | Notas de contingência da loja em conflito com o hub. |
+| `localServerFeed` | `GET /v1/sales/local-servers/feed` (pública) | Uma página de catálogo, preço, cliente ou operadores para o servidor da loja, assinada. |
+| `localServerSeq` | `GET /v1/sales/local-servers/seq` (pública) | A marca da última mudança de cada coleção do catálogo, assinada. |
+| `pairLocalServer` | `POST /v1/sales/local-servers/pair` (pública) | O servidor da loja troca o código de uso único pelo registro da sua chave pública. |
+| `revokeLocalServer` | `POST /v1/sales/local-servers/{id}/revoke` | Revoga o servidor. |
+| `submitLocalServerBatch` | `POST /v1/sales/local-servers/batches` (pública) | Lote da fila de saída do servidor da loja, assinado. |
 
 ## fz.sales.money
 

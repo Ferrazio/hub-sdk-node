@@ -21,6 +21,7 @@ export class FiscalAliquotasPorUfResource extends Resource {
    * Se havia uma vigência anterior, ela volta a valer a partir desta data.
    *
    * `DELETE /v1/fiscal/icms-uf-rates/{uf}/{valid_from}`
+   * Locality: `remote_only`, offline write `reject`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param uf Sigla da UF
    * @param validFrom Início da vigência, YYYY-MM-DD
@@ -37,6 +38,7 @@ export class FiscalAliquotasPorUfResource extends Resource {
    * usa, para cada UF, a linha de maior `valid_from` até a data da nota.
    *
    * `GET /v1/fiscal/icms-uf-rates`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -61,6 +63,7 @@ export class FiscalAliquotasPorUfResource extends Resource {
    * nova, e as notas antigas continuam explicáveis pela linha que valia nelas.
    *
    * `PUT /v1/fiscal/icms-uf-rates`
+   * Locality: `remote_only`, offline write `reject`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -98,6 +101,7 @@ export class FiscalAutorizadorResource extends Resource {
    * previsto para aquela UF.
    *
    * `GET /v1/fiscal/authorizer-status`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -115,6 +119,7 @@ export class FiscalAutorizadorResource extends Resource {
    * (consumo indevido), cujo bloqueio é por CNPJ e dura uma hora.
    *
    * `GET /v1/fiscal/sefaz-status`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -150,6 +155,7 @@ export class FiscalCertificadosResource extends Resource {
    * novo sozinho.
    *
    * `POST /v1/fiscal/certificate-links/{id}/check`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da ligação
    * @param options Per-call overrides.
@@ -168,6 +174,7 @@ export class FiscalCertificadosResource extends Resource {
    * anterior do emitente.
    *
    * `POST /v1/fiscal/certificate-links`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -186,6 +193,7 @@ export class FiscalCertificadosResource extends Resource {
    * ou a senha entregaria a capacidade de assinar em nome do cliente.
    *
    * `GET /v1/fiscal/certificates`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -212,6 +220,7 @@ export class FiscalCertificadosResource extends Resource {
    * cursor.
    *
    * `GET /v1/fiscal/certificate-links`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -236,6 +245,7 @@ export class FiscalCertificadosResource extends Resource {
    * não muda.
    *
    * `DELETE /v1/fiscal/certificate-links/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da ligação
    * @param options Per-call overrides.
@@ -251,6 +261,7 @@ export class FiscalCertificadosResource extends Resource {
    * descarta a senha. Retorna só metadados (validade, titular, fingerprint).
    *
    * `POST /v1/fiscal/certificates`
+   * Locality: `remote_only`, offline write `reject`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -277,6 +288,7 @@ export class FiscalCscResource extends Resource {
    * para distinguir "não cadastrado" de "cadastrado".
    *
    * `GET /v1/fiscal/csc`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -296,6 +308,7 @@ export class FiscalCscResource extends Resource {
    * ambiente correspondente.
    *
    * `PUT /v1/fiscal/csc`
+   * Locality: `remote_only`, offline write `reject`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -339,6 +352,7 @@ export class FiscalDistribuicaoDfEResource extends Resource {
    * Repetir a chamada é barato e não duplica nada.
    *
    * `POST /v1/fiscal/dfe/documents/{id}/download`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Resumo recebido a completar
    * @param options Per-call overrides.
@@ -356,6 +370,7 @@ export class FiscalDistribuicaoDfEResource extends Resource {
    * fornecedor declarou ter enviado, que é contra o que a doca confere.
    *
    * `GET /v1/fiscal/dfe/documents/{id}/items`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Documento recebido
    * @param options Per-call overrides.
@@ -373,6 +388,7 @@ export class FiscalDistribuicaoDfEResource extends Resource {
    * exatamente os bytes recebidos é o que permite revalidar a assinatura depois.
    *
    * `GET /v1/fiscal/dfe/documents/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Documento recebido
    * @param options Per-call overrides.
@@ -392,6 +408,7 @@ export class FiscalDistribuicaoDfEResource extends Resource {
    * nulo: não é erro.
    *
    * `GET /v1/fiscal/dfe/sync`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -410,6 +427,7 @@ export class FiscalDistribuicaoDfEResource extends Resource {
    * serviço tomado, devolução.
    *
    * `GET /v1/fiscal/dfe/documents`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -437,6 +455,7 @@ export class FiscalDistribuicaoDfEResource extends Resource {
    * declara à SEFAZ o que o destinatário reconhece daquela operação.
    *
    * `POST /v1/fiscal/dfe/documents/{id}/manifest`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Documento recebido
    * @param body Request body.
@@ -456,6 +475,7 @@ export class FiscalDistribuicaoDfEResource extends Resource {
    * é isso que impede tanto o buraco quanto a releitura infinita do histórico.
    *
    * `PUT /v1/fiscal/dfe/sync`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -477,6 +497,7 @@ export class FiscalDistribuicaoDfEResource extends Resource {
    * depois; acompanhe pelo `GET /v1/fiscal/documents/{id}`.
    *
    * `POST /v1/fiscal/dfe/documents/{id}/return`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Nota de compra recebida
    * @param body Request body.
@@ -524,6 +545,7 @@ export class FiscalDocumentosResource extends Resource {
    * pela própria SEFAZ, não por nós.
    *
    * `POST /v1/fiscal/documents/{id}/cancel`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Documento autorizado
    * @param body Request body.
@@ -543,6 +565,7 @@ export class FiscalDocumentosResource extends Resource {
    * é cancelamento ou nota de devolução.
    *
    * `POST /v1/fiscal/documents/{id}/correction`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Documento autorizado
    * @param body Request body.
@@ -561,6 +584,7 @@ export class FiscalDocumentosResource extends Resource {
    * mesmo mês enquanto monta devolve o mesmo pedido.
    *
    * `POST /v1/fiscal/xml-packages`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -576,6 +600,7 @@ export class FiscalDocumentosResource extends Resource {
    * rascunho, autorizado, rejeitado, cancelado ou em contingência.
    *
    * `GET /v1/fiscal/documents/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Documento
    * @param options Per-call overrides.
@@ -592,6 +617,7 @@ export class FiscalDocumentosResource extends Resource {
    * vai no XML.
    *
    * `GET /v1/fiscal/documents/{id}/payload`
+   * Locality: `remote_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Documento
    * @param options Per-call overrides.
@@ -608,6 +634,7 @@ export class FiscalDocumentosResource extends Resource {
    * responde 404 igual a documento inexistente: a existência não vaza.
    *
    * `GET /v1/fiscal/documents/{id}/xml`
+   * Locality: `remote_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Documento
    * @param options Per-call overrides.
@@ -622,6 +649,7 @@ export class FiscalDocumentosResource extends Resource {
    * Com `ready`, traz o link do zip e até quando ele vale.
    *
    * `GET /v1/fiscal/xml-packages/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Pedido
    * @param options Per-call overrides.
@@ -642,6 +670,7 @@ export class FiscalDocumentosResource extends Resource {
    * tarefa registrada. Acompanhe o desfecho pelo `GET` do documento.
    *
    * `POST /v1/fiscal/documents`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -657,6 +686,7 @@ export class FiscalDocumentosResource extends Resource {
    * opcionais.
    *
    * `GET /v1/fiscal/documents`
+   * Locality: `remote_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -684,6 +714,7 @@ export class FiscalDocumentosResource extends Resource {
    * diz o que aconteceu com ele depois de autorizado.
    *
    * `GET /v1/fiscal/documents/{id}/events`
+   * Locality: `remote_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Documento
    * @param options Per-call overrides.
@@ -698,6 +729,7 @@ export class FiscalDocumentosResource extends Resource {
    * Mais recentes primeiro, com paginação por cursor opaco.
    *
    * `GET /v1/fiscal/xml-packages`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -732,6 +764,7 @@ export class FiscalDocumentosResource extends Resource {
    * emissão inteira, não só a consulta.
    *
    * `POST /v1/fiscal/documents/{id}/reconcile`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Documento com desfecho perdido
    * @param options Per-call overrides.
@@ -750,6 +783,7 @@ export class FiscalDocumentosResource extends Resource {
    * rejeitada. Sem `payload`, repete o pedido gravado.
    *
    * `POST /v1/fiscal/documents/{id}/reissue`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Documento rejeitado
    * @param body Request body.
@@ -776,6 +810,7 @@ export class FiscalEmitentesResource extends Resource {
    * Lista os emitentes do tenant com paginação por cursor opaco.
    *
    * `GET /v1/fiscal/emitters`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -804,6 +839,7 @@ export class FiscalEmitentesResource extends Resource {
    * Cria na primeira chamada e atualiza nas seguintes.
    *
    * `POST /v1/fiscal/emitters/sync`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -822,6 +858,7 @@ export class FiscalEmitentesResource extends Resource {
    * tributário. Sem ele, e sem certificado, não há emissão.
    *
    * `POST /v1/fiscal/emitters`
+   * Locality: `remote_only`, offline write `reject`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -851,6 +888,7 @@ export class FiscalInutilizacaoResource extends Resource {
    * a ser usável.
    *
    * `POST /v1/fiscal/inutilizations`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -866,6 +904,7 @@ export class FiscalInutilizacaoResource extends Resource {
    * que documenta cada descontinuidade da numeração.
    *
    * `GET /v1/fiscal/inutilizations`
+   * Locality: `remote_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -916,6 +955,7 @@ export class FiscalNfsEResource extends Resource {
    * resposta é conferido no Sefin antes de assinar outro.
    *
    * `POST /v1/fiscal/service-invoices/{id}/cancel`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id NFS-e
    * @param body Request body.
@@ -932,6 +972,7 @@ export class FiscalNfsEResource extends Resource {
    * autorizada responde 404 igual a nota inexistente.
    *
    * `GET /v1/fiscal/service-invoices/{id}/danfse`
+   * Locality: `remote_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id NFS-e
    * @param options Per-call overrides.
@@ -948,6 +989,7 @@ export class FiscalNfsEResource extends Resource {
    * desta consulta. Usa o certificado do prestador (mTLS com o ADN).
    *
    * `GET /v1/fiscal/service-invoices/municipal-parameters`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -963,6 +1005,7 @@ export class FiscalNfsEResource extends Resource {
    * recusada, com as mensagens do Sefin.
    *
    * `GET /v1/fiscal/service-invoices/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id NFS-e
    * @param options Per-call overrides.
@@ -977,6 +1020,7 @@ export class FiscalNfsEResource extends Resource {
    * É o que a tela usa para abrir a substituição já preenchida.
    *
    * `GET /v1/fiscal/service-invoices/{id}/payload`
+   * Locality: `remote_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id NFS-e
    * @param options Per-call overrides.
@@ -992,6 +1036,7 @@ export class FiscalNfsEResource extends Resource {
    * responde 404 igual a nota inexistente: a existência não vaza.
    *
    * `GET /v1/fiscal/service-invoices/{id}/xml`
+   * Locality: `remote_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id NFS-e
    * @param options Per-call overrides.
@@ -1010,6 +1055,7 @@ export class FiscalNfsEResource extends Resource {
    * cegas: a plataforma pergunta pela DPS antes.
    *
    * `POST /v1/fiscal/service-invoices`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1024,6 +1070,7 @@ export class FiscalNfsEResource extends Resource {
    * Mais recentes primeiro, com paginação por cursor opaco.
    *
    * `GET /v1/fiscal/service-invoices`
+   * Locality: `remote_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1062,6 +1109,7 @@ export class FiscalPerfisDeProdutoResource extends Resource {
    * revisão.
    *
    * `GET /v1/fiscal/product-profiles/{profile_id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param profileId Identidade estável do perfil
    * @param options Per-call overrides.
@@ -1077,6 +1125,7 @@ export class FiscalPerfisDeProdutoResource extends Resource {
    * paginação keyset.
    *
    * `GET /v1/fiscal/product-profiles`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1105,6 +1154,7 @@ export class FiscalPerfisDeProdutoResource extends Resource {
    * explicável com a regra de ontem, mesmo depois de a regra mudar.
    *
    * `POST /v1/fiscal/product-profiles`
+   * Locality: `remote_only`, offline write `reject`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1169,6 +1219,7 @@ export class FiscalReformaTributariaResource extends Resource {
    * que só se tem o resumo.
    *
    * `GET /v1/fiscal/tax/ledger`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1184,6 +1235,7 @@ export class FiscalReformaTributariaResource extends Resource {
    * os mesmos filtros do livro: somar todas as páginas dá o número do livro.
    *
    * `GET /v1/fiscal/tax/ledger/documents`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1209,6 +1261,7 @@ export class FiscalReformaTributariaResource extends Resource {
    * desta tabela.
    *
    * `GET /v1/fiscal/tax/classifications`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1247,6 +1300,7 @@ export class FiscalTabelaDoIbptResource extends Resource {
    * a anterior fica guardada como `superseded`.
    *
    * `POST /v1/fiscal/tax/ibpt/imports`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1262,6 +1316,7 @@ export class FiscalTabelaDoIbptResource extends Resource {
    * da nota; sem ela, a nota sai sem o valor aproximado e com aviso.
    *
    * `GET /v1/fiscal/tax/ibpt/tables`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1293,6 +1348,7 @@ export class FiscalTaxResource extends Resource {
    * base, uma divergência é indistinguível de erro de digitação.
    *
    * `GET /v1/fiscal/documents/{id}/tax-snapshot`
+   * Locality: `remote_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do documento fiscal
    * @param options Per-call overrides.
@@ -1311,6 +1367,7 @@ export class FiscalTaxResource extends Resource {
    * porque o resultado ainda não tem valor fiscal.
    *
    * `GET /v1/fiscal/tax/settings`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1324,6 +1381,7 @@ export class FiscalTaxResource extends Resource {
    * Não emite documento nem altera o fiscal - grava só o snapshot do cálculo.
    *
    * `POST /v1/fiscal/tax/preview`
+   * Locality: `remote_first`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1341,6 +1399,7 @@ export class FiscalTaxResource extends Resource {
    * versão que não seja a corrente.
    *
    * `PUT /v1/fiscal/tax/settings`
+   * Locality: `remote_only`, offline write `reject`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.

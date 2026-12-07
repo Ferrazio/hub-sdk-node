@@ -489,6 +489,12 @@ export interface AccountsReceivableDto {
   /** `original + juros + multa − desconto`. */
   amount: DecimalText;
   /**
+   * Régua do título: cobrança automática no fechamento
+   * (vencimento menos 5 dias). Criação, detalhe, listagem e edição trazem
+   * o valor; `null` = esta resposta não leu a marcação (nunca "desligada").
+   */
+  auto_collect: boolean | null;
+  /**
    * Categoria de lançamento do título (vazio = sem classificação). A conta
    * contábil de receita é derivada dela (C13).
    */
@@ -590,6 +596,16 @@ export interface AccountsReceivableDto {
    * pago; é o único lugar em que a devolução parcial aparece.
    */
   refunded_amount: DecimalText;
+  /**
+   * Avisos da régua por e-mail. Mesma semântica de `null` de
+   * `auto_collect`.
+   */
+  remind_email: boolean | null;
+  /**
+   * Avisos da régua por WhatsApp. Mesma semântica de `null` de
+   * `auto_collect`.
+   */
+  remind_whatsapp: boolean | null;
   /** Estado. */
   status: PayReceivableStatus;
   /** Última atualização (RFC 3339; `null` = nunca atualizado). */
@@ -659,6 +675,13 @@ export interface AcquiringOptionDto {
    * ficam presas ao prazo do adquirente que as criou.
    */
   anticipation: PayAnticipationCapability;
+  /**
+   * `true` quando o adquirente tem **painel embarcado** (cadastro,
+   * pendências, pagamentos, disputas e conta dentro da tela), declarado
+   * pelo adapter. Em `false` a sessão de componentes
+   * (`account-session`) devolve `422`: a tela não monta o painel.
+   */
+  embedded_panel: boolean;
   /**
    * Parte fixa da tarifa que o **lojista paga** (decimal string). Mesma
    * origem e mesmo aviso do `Self::fee_percent`.
@@ -799,6 +822,13 @@ export interface AddCashMovementBody {
    * `sales.cash_register.supervise`.
    */
   supervisor_approved?: boolean | null;
+  /**
+   * Aval por PIN: código de operador do supervisor, junto com
+   * `supervisor_pin`.
+   */
+  supervisor_code?: string | null;
+  /** PIN do supervisor. Nunca é gravado nem registrado em log. */
+  supervisor_pin?: string | null;
 }
 
 /** Corpo de `POST /v1/catalog/collections/{id}/products`. */
@@ -3035,8 +3065,35 @@ export type BillingChargeKind = "module" | "package" | "lead_packs" | "instagram
 /** Meio guardado na conta ou usado na compra do mês: só documenta os valores, o fio é texto. */
 export type BillingChargeMethod = "pix" | "boleto" | "card" | "pix_automatic" | "";
 
+/** Body de `PUT /v1/persons/{id}/billing-contact`. */
+export interface BillingContactBody {
+  /** E-mail de cobrança. Vazio ou omitido limpa (volta ao padrão). */
+  billing_email?: string;
+  /**
+   * WhatsApp de cobrança com DDD; sem `+`, um número de 10 ou 11 dígitos
+   * ganha o país 55. Vazio ou omitido limpa.
+   */
+  billing_whatsapp?: string;
+}
+
+/** De onde veio o contato resolvido. */
+export type BillingContactSource = "billing" | "main" | "first";
+
 /** Estado do teste enterprise: só documenta os valores, o fio é texto. */
 export type BillingEnterpriseTrialStatus = "awaiting_signature" | "running" | "ended" | "converted" | "agreement_refused" | "canceled";
+
+/**
+ * Meio de um instrumento ou de uma baixa da cobrança adicional: só
+ * documenta os valores, o fio é texto. `customer_credit` é o saldo
+ * pré-pago; `manual`, baixa registrada à mão ou fora do adquirente.
+ */
+export type BillingExtraChargeMethod = "pix" | "boleto" | "card" | "crypto" | "customer_credit" | "manual";
+
+/**
+ * Situação de uma parcela da cobrança adicional: só documenta os valores, o
+ * fio é texto. `overdue` é derivado do calendário.
+ */
+export type BillingExtraChargeStatus = "open" | "partial" | "overdue" | "paid" | "canceled" | "refunded";
 
 /**
  * Meio da recarga do saldo: só documenta os valores, o fio
@@ -3048,7 +3105,7 @@ export type BillingInstantMethod = "pix" | "boleto" | "card";
 export type BillingInvoiceCollection = "subscription" | "on_demand" | "pending";
 
 /** Tipo de linha da fatura: só documenta os valores, o fio é texto. */
-export type BillingInvoiceLineKind = "module" | "usage" | "carryover";
+export type BillingInvoiceLineKind = "module" | "usage" | "carryover" | "overage" | "split_retention" | "wallet_payment" | "wallet_invoiced";
 
 /**
  * Meio do pagamento avulso de uma fatura. Só documenta os
@@ -3139,10 +3196,48 @@ export type BillingPurchaseStatus = "pending" | "paid" | "expired" | "failed";
  */
 export type BillingSubscriptionMethod = "pix" | "boleto" | "card";
 
+/**
+ * Estado do pedido de suporte, espelhado do chamado: só documenta os
+ * valores, o fio é texto.
+ */
+export type BillingSupportStatus = "open" | "pending" | "resolved" | "closed";
+
+/** Sobre o que é o pedido de suporte: só documenta os valores, o fio é texto. */
+export type BillingSupportTargetKind = "invoice" | "extra_charge";
+
+/** Um bônus com resto no saldo. */
+export interface BillingWalletBonusDto {
+  /** O valor dado, decimal em texto. */
+  amount: DecimalText;
+  /**
+   * Até quando vale (RFC 3339); `null` quando não vence. Vencido, o resto
+   * sai do saldo numa linha `bonus_expiry` do extrato.
+   */
+  expires_at: string | null;
+  /** Id do bônus (Snowflake em texto); o mesmo `bonus_id` do extrato. */
+  id: string;
+  /** O motivo do bônus ("bônus parceiro"). */
+  reason: string;
+  /** O que ainda resta dele no saldo, decimal em texto. */
+  remaining: DecimalText;
+}
+
 /** O saldo pré-pago da conta. */
 export interface BillingWalletDto {
+  /**
+   * Quanto a conta pode gastar agora, decimal em texto. Igual a `balance`
+   * na conta comum; é o que a compra confere antes de pedir recarga.
+   */
+  available: DecimalText;
   /** Saldo de agora, decimal em texto. `0` para quem nunca recarregou. */
   balance: DecimalText;
+  /**
+   * A parte do saldo que é bônus, já contida em `balance`:
+   * cada bônus com resto e ainda válido, do que sai primeiro (vence antes)
+   * para o que sai por último. Toda compra gasta o bônus antes da recarga
+   * paga. Vazia quando não há bônus.
+   */
+  bonuses: BillingWalletBonusDto[];
   /** Moeda ISO 4217. */
   currency: string;
   /**
@@ -3157,7 +3252,7 @@ export interface BillingWalletDto {
 }
 
 /** Tipo de movimento do saldo pré-pago: só documenta os valores, o fio é texto. */
-export type BillingWalletMovementKind = "top_up" | "spend" | "hold" | "release" | "refund" | "bonus";
+export type BillingWalletMovementKind = "top_up" | "spend" | "hold" | "release" | "refund" | "bonus" | "bonus_expiry" | "invoice_payment" | "bonus_revoke" | "invoiced" | "double_payment";
 
 /** O rótulo de um nível: `1 → "Rua"`, `2 → "Prateleira"`. */
 export interface BinLevelBody {
@@ -4406,10 +4501,20 @@ export interface CancelOrderBody {
   reason?: string | null;
 }
 
+/** Corpo do cancelamento em lote das parcelas em aberto de uma série. */
+export interface CancelPayableSeriesBody {
+  scope?: PaySeriesUpdateScope | null;
+}
+
 /** Corpo de `POST /v1/stock/purchase-orders/{id}/cancel`. */
 export interface CancelPurchaseOrderBody {
   /** Obrigatório (até 500 caracteres). */
   reason: string;
+}
+
+/** Corpo do cancelamento em lote das parcelas em aberto de uma série. */
+export interface CancelReceivableSeriesBody {
+  scope?: PaySeriesUpdateScope | null;
 }
 
 /**
@@ -4706,6 +4811,35 @@ export interface CashFlowRealizedDto {
   entries_by_day: RealizedDayDto[];
   /** Timestamp de geração (RFC 3339 UTC). */
   generated_at: string;
+}
+
+/** O operador de caixa, sem o hash do PIN. */
+export interface CashOperatorDto {
+  /** Código de operador; `null` = sem código. */
+  code: string | null;
+  /** Já tem PIN. */
+  has_pin: boolean;
+  /** Cinco PINs errados travam até o gestor destravar. */
+  locked: boolean;
+  /** Membro da organização do contexto; `null` em `/v1/me` sem organização. */
+  member_id: string | null;
+  /** Pessoa (Snowflake). */
+  person_id: string;
+  /** Quando o PIN foi definido. */
+  pin_set_at: string | null;
+}
+
+/** Leitura X ou redução Z para impressão. */
+export interface CashSessionPrintDto {
+  /** `X` (turno aberto) ou `Z` (fechado). */
+  kind: string;
+  /** Por forma de pagamento. */
+  methods: PosMethodRowDto[];
+  /** Quando a impressão foi gerada (RFC 3339). */
+  printed_at: string;
+  session: SalesCashSessionDto | null;
+  /** Totais do grupo. */
+  totals: PosTotalsDto;
 }
 
 /** Critério de rateio do custo da ficha técnica: só documenta os valores, o fio é texto. */
@@ -5198,6 +5332,12 @@ export interface CatalogResolveDto {
 export type CatalogResolveMatch = "base_gtin" | "internal_barcode" | "packaging_gtin" | "supplier_code" | "sku" | "none";
 
 /**
+ * Unidade de venda da variante: `UN` vende por peça (quantidade
+ * inteira no caixa), `KG` por peso (quantidade fracionária).
+ */
+export type CatalogSaleUnit = "UN" | "KG";
+
+/**
  * Zero no fio = não medido, e no JSON isso vira `null`: `0` pareceria "pesa
  * zero grama", que é uma afirmação, e não a ausência de uma.
  * Medidas de frete de uma variante; cada uma é `null` quando não medida.
@@ -5310,6 +5450,11 @@ export interface CatalogVariantDto {
   packagings: CatalogVariantUomDto[];
   /** Produto (família) do catálogo. */
   product_id: string;
+  /**
+   * Unidade de venda: `UN` por peça, `KG` por peso. O caixa só
+   * aceita quantidade fracionária em `KG`.
+   */
+  sale_unit: CatalogSaleUnit;
   shipping: CatalogShippingDto | null;
   /** Código SKU. */
   sku: string;
@@ -5673,6 +5818,7 @@ export interface ChargeDto {
   /** Endereço do boleto para impressão. Só em `boleto`. */
   boleto_url: string;
   card?: ChargeCardDetailsDto | null;
+  closure_reason: PayChargeClosureReason | null;
   /** Quando a cobrança foi emitida (RFC3339). */
   created_at: string;
   crypto?: ChargeCryptoDetailsDto | null;
@@ -5725,6 +5871,7 @@ export interface ChargeDto {
   provider_id: string;
   /** Código Pix copia e cola. Só em `pix`. */
   qr_code: string;
+  refund_capability: PayRefundCapability | null;
   /** Perfil de split fixado na emissão. */
   split_profile_id: string;
   /**
@@ -5738,6 +5885,16 @@ export interface ChargeDto {
    * `paid`, `failed`, `expired`, `canceled`, `refunded` ou `chargedback`.
    */
   status: PayChargeStatus;
+  /**
+   * Perfil de split que dividiu o TÍTULO desta cobrança. Quando
+   * a divisão vem das partes do título, a cobrança nasce sem
+   * `split_profile_id`; este campo diz que houve split e qual perfil. Só na
+   * consulta por id e só quando `split_profile_id` está vazio; `null` sem
+   * título, com título sem parte de perfil ou nas outras respostas.
+   */
+  title_split_profile_id: string | null;
+  /** Versão do perfil que dividiu o título (par de `title_split_profile_id`). */
+  title_split_profile_version: number | null;
   /** Última alteração da cobrança (RFC3339; `null` = nunca alterada). */
   updated_at: string | null;
 }
@@ -5899,6 +6056,18 @@ export interface ChargeReceivablesPageDto {
   items: ChargeReceivableDto[];
   /** Cursor da próxima página (vazio = fim). */
   next_page_token: string;
+}
+
+/** Corpo de `POST.../periods/{period}/charge`. */
+export interface ChargeSubscriptionCycleBody {
+  /** Organização dona (vazio = escopo tenant). */
+  organization_id?: string | null;
+}
+
+/** Resultado de `POST.../periods/{period}/charge`. */
+export interface ChargeSubscriptionCycleDto {
+  /** `charged`, `declined_again` ou `skipped`. */
+  outcome: PayCycleChargeOutcome;
 }
 
 /** Condições de cobrança nomeadas (DTO de resposta). */
@@ -9297,10 +9466,35 @@ export interface CountLineBody {
   uom_id?: string | null;
 }
 
+/** Um item cancelado no caixa. */
+export interface CounterCancelledItemBody {
+  /** Quantidade cancelada, positiva. */
+  quantity: DecimalText;
+  /** Motivo, até 200 caracteres. */
+  reason?: string | null;
+  unit_price?: DecimalText | null;
+  /** Variante (Snowflake). */
+  variant_id: string;
+}
+
+/** O comprovante do cartão, com a mesma regra do lote do servidor da loja. */
+export interface CounterCardBody {
+  /** CNPJ da credenciadora (14 posições, com ou sem pontuação). */
+  acquirer_tax_id?: string | null;
+  /** Código de autorização: letras e dígitos, até 20. */
+  authorization: string;
+  /** Bandeira. */
+  brand: SalesCounterCardBrand;
+  entry?: SalesCounterCardEntry | null;
+  /** NSU do comprovante: letras e dígitos, até 20. */
+  nsu: string;
+}
+
 /** Um pagamento. */
 export interface CounterPaymentBody {
   /** Valor que esta forma paga da venda. */
   amount: DecimalText;
+  card?: CounterCardBody | null;
   /** Só `credit_card`: 1 a 24. */
   installments?: number | null;
   /** `cash`, `pix`, `debit_card`, `credit_card` ou `other`. */
@@ -10574,6 +10768,14 @@ export interface CreateOrganizationUnitBody {
   parent_unit_id?: string;
 }
 
+/** Pedido de código de pareamento. */
+export interface CreatePairingCodeBody {
+  /** Nome do servidor (ex.: "Loja Centro"). */
+  name: string;
+  /** Depósito da loja (Snowflake). */
+  warehouse_id: string;
+}
+
 /**
  * Corpo de criação de Conta a Pagar.
  *
@@ -10721,6 +10923,15 @@ export interface CreatePaymentLinkResponseDto {
   created: boolean;
   /** O link vivo do título. */
   link: PaymentLinkDto;
+  /**
+   * Métodos pedidos que o link devolvido NÃO oferece, na ordem
+   * do pedido. Vazio = o link cobre tudo o que foi pedido.
+   *
+   * Pelo lojista o pedido com métodos diferentes do link vivo é recusado
+   * com 409 `payment_link_methods_differ`, então aqui só aparece
+   * o que a automação do Pay tirou por falta de cadastro do pagador.
+   */
+  missing_methods: PayAcquiringMethod[];
 }
 
 /** Pedido de autorização para uma assinatura. */
@@ -10957,6 +11168,15 @@ export interface CreateReceiptBody {
  * `RequestContext`. O título é criado com status `open`.
  */
 export interface CreateReceivableBody {
+  /**
+   * "Cobrança automática" (régua do título). Ligada, o título
+   * fecha às 08h de Brasília de 5 dias antes do vencimento (boleto com o
+   * vencimento do título e link de pagamento para Pix ou cartão), lembra às
+   * 08h do dia do vencimento e avisa às 14h do dia seguinte se não pago.
+   * Só em `BRL`. Parcelamento e série aplicam a todas as parcelas. Ausente =
+   * `false`.
+   */
+  auto_collect?: boolean;
   /** Categoria de lançamento (Snowflake decimal). Deriva a conta contábil 1:1. */
   category_id?: string | null;
   /**
@@ -11055,6 +11275,13 @@ export interface CreateReceivableBody {
    * travada pelo período do lançamento no ledger.
    */
   posting_date?: string | null;
+  /**
+   * Avisos da régua por e-mail, com o boleto anexo. Exige `auto_collect`.
+   * Ausente = `false`.
+   */
+  remind_email?: boolean;
+  /** Avisos da régua por WhatsApp. Exige `auto_collect`. Ausente = `false`. */
+  remind_whatsapp?: boolean;
 }
 
 /** Corpo da criação de um título a receber parcelado. */
@@ -11126,6 +11353,11 @@ export interface CreateRecurrencePlanBody {
    * ciclo debita o cartão na emissão.
    */
   methods: PayAcquiringMethod[];
+  /**
+   * Fidelidade em ciclos, de 0 a 120. Um pedido de
+   * cancelamento antes dela vale no fim dela. Ausente = sem fidelidade.
+   */
+  min_cycles?: number | null;
   /** Nome de exibição do plano. */
   name: string;
   /** E-mail 1 dia antes do vencimento (ausente ⇒ ligado). */
@@ -11138,6 +11370,13 @@ export interface CreateRecurrencePlanBody {
   notify_overdue?: boolean | null;
   /** Organização dona (vazio = escopo tenant). */
   organization_id?: string | null;
+  /**
+   * Fase de preço: a partir do ciclo `from_cycle`, cada
+   * ciclo custa `amount`. Em ordem crescente, no máximo 12. Ausente =
+   * preço único. Ex.: R$ 100 no primeiro ano e R$ 150 depois é
+   * `amount = "100.00"` e `[{"from_cycle": 13, "amount": "150.00"}]`.
+   */
+  price_steps?: PriceStepBody[];
   /**
    * A quantos dias DEPOIS do vencimento sai o aviso de atraso, se o ciclo
    * segue em aberto: de 1 a 5 dias, cada um entre 1 e 30.
@@ -11364,6 +11603,7 @@ export interface CreateVariantBody {
   name: string;
   /** Modelo ao qual esta variante pertence. */
   product_id: string;
+  sale_unit?: CatalogSaleUnit | null;
   shipping?: ShippingBody | null;
   /**
    * Código único da variante dentro do tenant. É o que a etiqueta, o pedido e o
@@ -12281,6 +12521,16 @@ export interface DfeSyncStateDto {
 export interface DisconnectCarrierDto {
   /** `false` quando não havia conexão ligada. */
   disconnected: boolean;
+}
+
+/** Contagem, soma e notas de um dia. */
+export interface DiscrepancyTotalsDto {
+  /** Vendas com NFC-e. */
+  notes_count: number;
+  /** Vendas de balcao. */
+  sales_count: number;
+  /** Soma das vendas. */
+  sales_total: DecimalText;
 }
 
 /** Evento de um documento (cancelamento/CC-e). */
@@ -13321,6 +13571,128 @@ export interface ExchangedSessionDto {
   expires_at: string;
   /** Token opaco da sessão identificada. */
   session_token: string;
+}
+
+/** Uma parcela de cobrança adicional paga com o saldo pré-pago. */
+export interface ExtraChargeBalancePaymentDto {
+  /** Quanto saiu do saldo, decimal em texto: o que faltava da parcela. */
+  amount: DecimalText;
+  /** Saldo da conta logo depois, decimal em texto. */
+  balance: DecimalText;
+  /** Moeda ISO 4217. */
+  currency: string;
+  /** Id da parcela paga (Snowflake em texto). */
+  installment_id: string;
+}
+
+/** Uma cobrança adicional com todas as parcelas. */
+export interface ExtraChargeDetailDto {
+  /** O resumo, como na listagem. */
+  charge: ExtraChargeDto;
+  /** Parcelas em ordem de número. */
+  installments: ExtraChargeInstallmentDto[];
+}
+
+/**
+ * Uma cobrança adicional da Ferrazio, resumida na parcela corrente (a mais
+ * antiga ainda em aberto; se todas fecharam, a última).
+ */
+export interface ExtraChargeDto {
+  /** Moeda ISO 4217. */
+  currency: string;
+  /** Valor da parcela corrente, decimal em texto. */
+  current_amount: DecimalText;
+  /** Vencimento da parcela corrente (`YYYY-MM-DD`). */
+  current_due_date: string;
+  /** Número da parcela corrente (1 no avulso). */
+  current_installment: number;
+  /** Quanto falta da parcela corrente, decimal em texto. */
+  current_open_amount: DecimalText;
+  /** Situação efetiva da parcela corrente. */
+  current_status: BillingExtraChargeStatus;
+  /** Descrição. `null` = sem. */
+  description: string | null;
+  /**
+   * Id da cobrança (Snowflake em texto): o de
+   * `GET /v1/billing/extra-charges/{id}`.
+   */
+  id: string;
+  /** Total de parcelas (1 no avulso). */
+  installment_total: number;
+  /** `true` = parcelamento ou série; `false` = título avulso. */
+  is_group: boolean;
+  /** Total em aberto da cobrança, decimal em texto. */
+  open_amount: DecimalText;
+}
+
+/** Uma parcela da cobrança adicional. */
+export interface ExtraChargeInstallmentDto {
+  /** Valor, decimal em texto. */
+  amount: DecimalText;
+  /** Vencimento (`YYYY-MM-DD`). */
+  due_date: string;
+  /** Id do título (Snowflake em texto). */
+  id: string;
+  /**
+   * Instrumentos vivos, do mais novo para o mais antigo. Vazio = nada
+   * pagável agora.
+   */
+  instruments: ExtraChargeInstrumentDto[];
+  /** Número da parcela. */
+  number: number;
+  /** Em aberto, decimal em texto (`0` fechada). */
+  open_amount: DecimalText;
+  /** Já pago, decimal em texto. */
+  paid_amount: DecimalText;
+  /** Última baixa (RFC 3339). `null` = nunca pago. */
+  paid_at: string | null;
+  /**
+   * Token do link de pagamento vivo (a URL é montada por quem publica).
+   * `null` = sem link vivo.
+   */
+  payment_link_token: string | null;
+  /** Baixas, da mais antiga para a mais nova. */
+  payments: ExtraChargePaymentDto[];
+  /** Situação efetiva. */
+  status: BillingExtraChargeStatus;
+}
+
+/** Instrumento ainda pagável de uma parcela. */
+export interface ExtraChargeInstrumentDto {
+  /** Valor, decimal em texto. */
+  amount: DecimalText;
+  /** Linha digitável do boleto. `null` fora do boleto. */
+  boleto_line: string | null;
+  /** PDF ou página do boleto. `null` fora do boleto. */
+  boleto_url: string | null;
+  /** Vencimento (`YYYY-MM-DD`). `null` = o meio não tem. */
+  due_date: string | null;
+  /** Quando deixa de valer (RFC 3339). `null` = sem prazo declarado. */
+  expires_at: string | null;
+  /** Meio do instrumento (`pix`, `boleto`, `card` ou `crypto`). */
+  method: BillingExtraChargeMethod;
+  /** Copia e cola do Pix. `null` fora do Pix. */
+  pix_qr_code: string | null;
+}
+
+/** Página de cobranças adicionais + cursor (envelope keyset). */
+export interface ExtraChargePageDto {
+  /** Cobranças desta página, da mais nova para a mais antiga. */
+  items: ExtraChargeDto[];
+  /** Cursor **opaco** da próxima página (vazio = última). */
+  next_page_token: string;
+}
+
+/** Uma baixa de parcela. */
+export interface ExtraChargePaymentDto {
+  /** Quanto, decimal em texto. */
+  amount: DecimalText;
+  /** Por onde. */
+  method: BillingExtraChargeMethod;
+  /** Quando (RFC 3339). */
+  paid_at: string;
+  /** `true` = a baixa foi estornada depois. */
+  reversed: boolean;
 }
 
 /**
@@ -15090,6 +15462,11 @@ export type HelpdeskEntryKind = "note" | "reply" | "status" | "assignment" | "ca
 export interface HelpdeskTicketDto {
   /** Membro responsável; `null` quando ninguém assumiu. */
   assigned_member_id: string | null;
+  /**
+   * Arquivos do Files anexados na abertura, na ordem em que vieram. Vazio
+   * = sem anexo. Baixar pelo Files (`GET /v1/archive/files/{id}`).
+   */
+  attachment_file_ids: string[];
   /** Categoria; `null` quando não classificado. */
   category_id: string | null;
   /** Quando foi fechado (RFC 3339); `null` enquanto não fechado. */
@@ -15185,6 +15562,49 @@ export interface HelpdeskTicketPageDto {
 
 /** Estado do chamado: só documenta os valores, o fio é texto. */
 export type HelpdeskTicketStatus = "open" | "pending" | "resolved" | "closed";
+
+/** Estado da conta do tenant no adquirente. */
+export interface HolderAccountDto {
+  /** Id da conta de pagamento, quando aberta. */
+  account_id: string | null;
+  /** `pending`, `active` ou `blocked`, quando há conta. */
+  account_status: string | null;
+  /**
+   * `true` quando cobrança, saque, saldo e extrato já podem usar esta conta
+   * (falta ainda a chave da empresa cadastrada nas credenciais).
+   */
+  active: boolean;
+  /** Id da empresa no adquirente. */
+  customer_id: string;
+  /** `pending`, `in_review`, `approved` ou `rejected`. */
+  kyc_status: string;
+  /** Estado da abertura informado pelo adquirente. */
+  opening_status: string | null;
+  /** Código do adquirente (`ingot`). */
+  provider_code: string;
+  /** Motivo de recusa, bloqueio ou ação pedida. */
+  status_reason: string | null;
+  /** Última atualização (RFC 3339). */
+  updated_at: string;
+}
+
+/** Representante legal no cadastro. */
+export interface HolderRepresentativeBody {
+  /** `YYYY-MM-DD`. */
+  birth_date?: string | null;
+  /** CPF, só dígitos. */
+  document: string;
+  /** E-mail do representante (até 160 caracteres). */
+  email: string;
+  /** Nome completo (3 a 160 caracteres). */
+  name: string;
+  /** Pessoa exposta politicamente. */
+  pep: boolean;
+  /** Telefone com DDD: 10 a 13 dígitos, aceita `+`, parênteses, hífen e espaço. */
+  phone: string;
+  /** `partner` ou `representative`. */
+  role: string;
+}
 
 /**
  * Body do re-disparo. `idempotency_key` (Snowflake do cliente) torna o pedido
@@ -22683,6 +23103,12 @@ export interface InvoiceDto {
   overdue: boolean;
   /** RFC 3339. `null` = não paga. */
   paid_at: string | null;
+  /**
+   * Valor do código vivo (`qr_code`, `boleto_line`), decimal em texto: o da
+   * recarga quando há `top_up_id` (total menos o saldo, no mínimo R$ 5,00),
+   * senão o `total`. É o que a tela mostra ao lado do código.
+   */
+  payment_amount: DecimalText;
   /** Primeiro dia do mês cobrado (`YYYY-MM-DD`). */
   period: string;
   /**
@@ -22698,6 +23124,12 @@ export interface InvoiceDto {
    * cobrada.
    */
   status: BillingInvoiceStatus;
+  /**
+   * A recarga aberta pelo Pagar: o valor entra no saldo e o
+   * saldo quita a fatura. O `qr_code` e o `boleto_line` são dela. Vazio =
+   * sem recarga.
+   */
+  top_up_id: string;
   /** Soma das linhas, decimal em texto. */
   total: DecimalText;
 }
@@ -22721,8 +23153,11 @@ export interface InvoiceLineDto {
    */
   key: string;
   /**
-   * `module` (mensalidade de um módulo), `usage` (faixa de uso) ou
-   * `carryover` (saldo de uma fatura acumulada).
+   * `module` (mensalidade de um módulo), `usage` (faixa de uso),
+   * `carryover` (saldo de uma fatura acumulada), `overage`
+   * (excedente do plano), `split_retention` (o retido nas vendas, negativa),
+   * `wallet_payment` ("Pago com saldo", negativa) ou
+   * `wallet_invoiced` ("Consumo lançado na fatura").
    */
   kind: BillingInvoiceLineKind;
   /** Pacote de onde a contratação veio. Vazio = avulso. */
@@ -22751,6 +23186,55 @@ export interface InvoicePageDto {
   items: InvoiceDto[];
   /** Cursor **opaco** da próxima página (vazio = última). */
   next_page_token: string;
+}
+
+/** Resultado da abertura. */
+export interface InvoiceSupportOpenedDto {
+  /**
+   * `false` = a mesma `Idempotency-Key`, ou já havia um pedido aberto sobre
+   * o mesmo alvo (é ele que volta).
+   */
+  created: boolean;
+  /** O pedido. */
+  request: InvoiceSupportRequestDto;
+}
+
+/** Página de pedidos + cursor (envelope keyset). */
+export interface InvoiceSupportPageDto {
+  /** Pedidos desta página, do mais novo para o mais antigo. */
+  items: InvoiceSupportRequestDto[];
+  /** Cursor **opaco** da próxima página (vazio = última). */
+  next_page_token: string;
+}
+
+/** Um pedido de suporte sobre fatura. */
+export interface InvoiceSupportRequestDto {
+  /** Valor do alvo quando o pedido foi aberto, decimal em texto. */
+  amount: DecimalText;
+  /** Cobrança da parcela. `null` na fatura. */
+  charge_id: string | null;
+  /** Abertura (RFC 3339). */
+  created_at: string;
+  /** Moeda ISO 4217. */
+  currency: string;
+  /** O que o cliente escreveu. */
+  details: string;
+  /** Vencimento do alvo (`YYYY-MM-DD`). */
+  due_date: string;
+  /** O comprovante enviado. `null` = sem anexo. */
+  file_id: string | null;
+  /** Id do pedido (Snowflake em texto). */
+  id: string;
+  /** Protocolo do atendimento. `null` = ainda chegando ao atendimento. */
+  protocol: string | null;
+  /** Estado do atendimento. */
+  status: BillingSupportStatus;
+  /** Id da fatura ou da parcela. */
+  target_id: string;
+  /** Fatura ou parcela. */
+  target_kind: BillingSupportTargetKind;
+  /** Última mudança (RFC 3339). */
+  updated_at: string;
 }
 
 /** Corpo da troca de API key por token de sessão. */
@@ -23118,6 +23602,13 @@ export interface LeadPackPurchaseDto {
   method: BillingPurchaseMethod;
   /** Pares cobrados, sem repetição, na ordem do pedido. */
   pairs: LeadPackPairDto[];
+  /**
+   * Valor do código vivo: o da recarga do que falta quando
+   * a compra por Pix ou boleto vai pelo saldo (`method = wallet` com
+   * `top_up_id`), senão o `amount`. A tela mostra este valor ao lado do
+   * Pix ou do boleto.
+   */
+  payment_amount: DecimalText;
   /** `business_search` (pares nicho x município) | `instagram` (blocos de 200 perfis; `pairs` vazio e `unit_price` o preço do bloco). */
   product: string;
   /** Copia e cola do Pix. Vazio fora do Pix. */
@@ -23433,6 +23924,253 @@ export interface ListingBody {
  * carries the text the service drew, and this enum documents the closed set.
  */
 export type LivenessStep = "turn_left" | "turn_right" | "look_up" | "look_down" | "move_closer";
+
+/** O módulo pago da loja. */
+export interface LocalModuleDto {
+  /** `full`, `read_only` ou `none`. A loja só vende com `full`. */
+  level: string;
+  /**
+   * Fim do período pago (`full`) ou da janela de leitura (`read_only`),
+   * RFC 3339; `null` sem fim agendado ou com `none`.
+   */
+  valid_until: string | null;
+}
+
+/** Lote da fila de saída (até 50 itens). */
+export interface LocalServerBatchBody {
+  health?: LocalServerHealthDto | null;
+  /** Itens, na ordem da fila. */
+  items: LocalServerBatchItemDto[];
+}
+
+/** Item do lote. */
+export interface LocalServerBatchItemDto {
+  /** Id do item na fila de saída: a chave de idempotência. */
+  id: string;
+  /**
+   * `counter_sale`, `cash_session_open`, `cash_movement`,
+   * `cash_session_close`, `order_create`, `order_cancel`,
+   * `stock_movement`, `stock_transfer`, `person_create` ou `sales_hourly`.
+   */
+  kind: string;
+  /** Quando aconteceu na loja (RFC 3339). */
+  occurred_at?: string | null;
+  /** Conteúdo do item. */
+  payload: unknown;
+}
+
+/** Resposta do lote. */
+export interface LocalServerBatchResultDto {
+  /** Um resultado por item, na ordem do pedido. */
+  results: LocalServerItemResultDto[];
+  /** Hora do hub (RFC 3339). */
+  server_time: string;
+}
+
+/** Servidor da loja. */
+export interface LocalServerDto {
+  /** Validade do código de pareamento. */
+  code_expires_at: string;
+  /** Cadastro. */
+  created_at: string;
+  health: LocalServerHealthDto | null;
+  /** Hora do servidor remoto em que o sinal chegou. */
+  health_at: string | null;
+  /** Id (Snowflake). */
+  id: string;
+  /** Impressão digital da chave pública (16 hex). */
+  key_fingerprint: string | null;
+  /** Último contato assinado. */
+  last_seen_at: string | null;
+  /** Nome dado pelo admin. */
+  name: string;
+  nfce_series: LocalServerSeriesDto | null;
+  /** Organização. */
+  organization_id: string;
+  /** Pareamento. */
+  paired_at: string | null;
+  /** Revogação. */
+  revoked_at: string | null;
+  /** `pending`, `active` ou `revoked`. */
+  status: string;
+  /** Versão informada no pareamento. */
+  version: string | null;
+  /** Depósito da loja. */
+  warehouse_id: string;
+}
+
+/** Página de feed hub -> loja. */
+export interface LocalServerFeedDto {
+  /**
+   * `products`, `prices`, `barcodes`, `terminals`, `stock`, `customers`
+   * ou `operators`.
+   */
+  collection: string;
+  /** Ids que saíram. */
+  deletes: string[];
+  /** Há mais páginas: chamar de novo com `next_cursor`. */
+  has_more: boolean;
+  /** Cursor da próxima chamada. */
+  next_cursor: string;
+  /** A loja recomeça a coleção antes de aplicar. */
+  reset: boolean;
+  /** Hora do hub (RFC 3339). */
+  server_time: string;
+  /** Linhas novas ou mudadas. */
+  upserts: Record<string, unknown>[];
+}
+
+/**
+ * Resumo de saúde da loja: só números e códigos (LGPD). No lote é opcional
+ * e consultivo: fora do formato é descartado sem recusar o lote, e a loja só
+ * manda quando o `seq` anuncia `health_signal`.
+ */
+export interface LocalServerHealthDto {
+  /** Códigos dos alarmes ativos (slug, até 32). */
+  alarms: string[];
+  /** Relógio da loja menos o do servidor remoto, em segundos. */
+  clock_skew_seconds?: number | null;
+  /** Uso do disco mais cheio, em % (0-100). */
+  disk_used_percent?: number | null;
+  /** Última volta de envio sem falha (RFC 3339). */
+  last_sync_ok_at?: string | null;
+  /** `ok`, `warn` ou `critical`. */
+  level: string;
+  queue?: LocalServerHealthQueueDto | null;
+  /** Versão do binário da loja. */
+  version?: string | null;
+}
+
+/** Fila de saída da loja por estado. */
+export interface LocalServerHealthQueueDto {
+  /** Confirmados. */
+  confirmed: number;
+  /** Idade da pendência mais velha, em minutos. */
+  oldest_pending_minutes?: number | null;
+  /** Esperando envio. */
+  pending: number;
+  /** Recusados. */
+  refused: number;
+  /** Enviados sem resposta. */
+  sent: number;
+}
+
+/** Resultado de um item. */
+export interface LocalServerItemResultDto {
+  /** Motivo (slug). */
+  code: string | null;
+  /**
+   * Registro que o item criou no hub (pessoa do `person_create`, turno,
+   * pedido, movimento): a loja guarda para nao mandar o id dela de novo.
+   */
+  hub_id: string | null;
+  /** Id do item. */
+  id: string;
+  /** Detalhe. */
+  message: string | null;
+  /** Pedido criado no hub. */
+  order_id: string | null;
+  /** `accepted`, `duplicate`, `refused` ou `retry`. */
+  status: string;
+}
+
+/** Lista dos servidores da organização. */
+export interface LocalServerListDto {
+  /** Servidores, do mais novo ao mais antigo. */
+  items: LocalServerDto[];
+}
+
+/** Pedido de pareamento, como o servidor da loja envia. */
+export interface LocalServerPairBody {
+  /** Código de uso único. */
+  code: string;
+  /** Chave pública Ed25519 (32 bytes, base64url sem preenchimento). */
+  public_key: string;
+  /** Versão do servidor. */
+  version?: string | null;
+}
+
+/** Resposta do pareamento. */
+export interface LocalServerPairedDto {
+  /**
+   * Chaves públicas Ed25519 (base64url sem preenchimento) que assinam o
+   * pacote do App servido pela loja. A loja soma às do build.
+   * Só são confiáveis porque o pareamento anda em canal autenticado (TLS
+   * do hub com certificado conferido e código de uso único). Vazia quando
+   * o hub não tem chave configurada.
+   */
+  app_bundle_keys: string[];
+  /** Nome. */
+  name: string;
+  nfce_series: LocalServerReservedSeriesDto | null;
+  /** Organização. */
+  organization_id: string;
+  /** Id do servidor (vai no `x-fz-server`). */
+  server_id: string;
+  /** Hora do hub (RFC 3339). */
+  server_time: string;
+  /** Tenant. */
+  tenant_id: string;
+  /** Depósito. */
+  warehouse_id: string;
+}
+
+/** Código de pareamento: aparece uma vez só. */
+export interface LocalServerPairingCodeDto {
+  /** Código de uso único, digitado no `pdv-server pair`. */
+  code: string;
+  /** Validade do código. */
+  expires_at: string;
+  /** O servidor criado (`pending`). */
+  server: LocalServerDto;
+}
+
+/** Série de NFC-e reservada no pareamento. */
+export interface LocalServerReservedSeriesDto {
+  /** Último número já usado na série: a loja começa no seguinte. */
+  last_number: number;
+  /** Série (501-889). */
+  series: number;
+}
+
+/** Marcas das coleções do feed. */
+export interface LocalServerSeqDto {
+  /**
+   * O que este hub sabe receber além do lote básico.
+   * `store_note`: venda com NFC-e da loja e o item `nfce_contingency`. Sem
+   * ela a loja segura essas vendas na fila. `local_module`: a resposta
+   * traz `LocalServerSeqDto::local_module`; sem ela a loja
+   * não trava.
+   */
+  capabilities: string[];
+  /** Uma por coleção que o hub sabe marcar; as outras a loja consulta sempre. */
+  collections: LocalServerSeqItemDto[];
+  /**
+   * Commit que o hub roda (hex de 7 a 40). A loja só aceita
+   * atualização deste mesmo commit. Ausente quando o gateway não sabe: a
+   * loja recusa toda atualização.
+   */
+  hub_commit?: string | null;
+  local_module?: LocalModuleDto | null;
+  /** Hora do hub (RFC 3339). */
+  server_time: string;
+}
+
+/** Marca de uma coleção do feed. */
+export interface LocalServerSeqItemDto {
+  /** `products`, `prices`, `barcodes` ou `terminals`. */
+  collection: string;
+  /** Opaca. Igual à da leitura anterior: nada novo na coleção. */
+  seq: string;
+}
+
+/** Série reservada de um servidor na listagem. */
+export interface LocalServerSeriesDto {
+  /** Último número já usado na série. */
+  last_number: number;
+  /** Série (501-889). */
+  series: number;
+}
 
 /** Município do catálogo. */
 export interface LocationCityDto {
@@ -26674,6 +27412,14 @@ export interface MarketingLeadActivity {
  * valores, o fio é texto.
  */
 export type MarketingLeadActivityKind = "created" | "status_changed" | "note" | "owner_changed" | "blocked" | "delivered" | "contacted" | "replied" | "stage_changed" | "task_done" | "interaction" | "qualified" | "handed_off" | "quote_opened" | "merged" | "form_submitted";
+
+/** O lead entrando num funil. */
+export interface MarketingLeadCardInput {
+  /** O funil (Snowflake). */
+  funnel_id: string;
+  /** A etapa do funil onde o cartão nasce. Ausente = a etapa de entrada. */
+  stage_id?: string;
+}
 
 /**
  * `409` de lead duplicado: o envelope de erro de sempre, com
@@ -31548,6 +32294,41 @@ export interface NewTransactionBody {
   entries: NewEntryBody[];
 }
 
+/** NFC-e de contingência da loja em conflito com o hub. */
+export interface NfceConflictDto {
+  /** Chave de acesso (44 posições). */
+  access_key: string;
+  /** Quando o conflito foi visto (RFC 3339). */
+  conflict_at: string;
+  /** O XML assinado da nota já chegou ao hub. */
+  has_xml: boolean;
+  /** O que fazer, em texto para a tela. */
+  message: string;
+  /** Número da NFC-e. */
+  number: number;
+  /** Venda do hub; ausente quando o hub recusou a venda. */
+  order_id: string | null;
+  /**
+   * `hub_note_exists` (a venda já tinha nota do hub) ou `sale_refused`
+   * (o hub recusou a venda e a nota ficou sem venda).
+   */
+  reason: string;
+  /** Série da NFC-e. */
+  series: number;
+  /** Servidor da loja que emitiu a nota. */
+  server_id: string;
+  /** Nome do servidor. */
+  server_name: string;
+}
+
+/** Página de conflitos de NFC-e. */
+export interface NfceConflictPageDto {
+  /** Conflitos, do mais novo ao mais antigo. */
+  items: NfceConflictDto[];
+  /** Vazio = última página. */
+  next_page_token: string;
+}
+
 /** Endereço (`enderEmit`/`enderDest`). */
 export interface NfeAddress {
   /** CEP, 8 dígitos sem máscara. */
@@ -32550,10 +33331,39 @@ export interface OpenInventoryBody {
   warehouse_id?: string | null;
 }
 
+/** Pedido de suporte sobre uma fatura ou parcela. */
+export interface OpenInvoiceSupportBody {
+  /** Obrigatório em `extra_charge`: o id da cobrança da parcela. */
+  charge_id?: string | null;
+  /** O que aconteceu, de 3 a 4000 caracteres. */
+  details: string;
+  /**
+   * Comprovante já enviado ao Files (`POST /v1/archive/files` com
+   * `managed_kind=billing_support`): PDF, PNG ou JPEG, até 10 MiB, já
+   * liberado pelo antivírus.
+   */
+  file_id?: string | null;
+  /**
+   * Id da fatura, ou da parcela (`installments[].id` da cobrança
+   * adicional).
+   */
+  target_id: string;
+  /**
+   * `invoice` (fatura do sistema) ou `extra_charge` (parcela de cobrança
+   * adicional).
+   */
+  target_kind: BillingSupportTargetKind;
+}
+
 /** Abertura de chamado. */
 export interface OpenTicketBody {
   /** Atendente (membro). Ausente com conversa = o atendente da conversa. */
   assigned_member_id?: string | null;
+  /**
+   * Arquivos do Files deste tenant (ids), até 10, sem repetição. Entram
+   * na idempotência: a mesma chave com outros anexos é `409`.
+   */
+  attachment_file_ids?: string[] | null;
   /** Categoria (Snowflake). Dá o prazo. */
   category_id?: string | null;
   /** Conversa do Inbox de onde o chamado nasce. */
@@ -32804,7 +33614,7 @@ export interface PackageDto {
   /** `module_key` de cada módulo incluído. */
   included_modules: string[];
   /**
-   * Chave estável do pacote (ex.: `"checkout_completo"`). Não é `module_key`:
+   * Chave estável do pacote (ex.: `"mei"`). Não é `module_key`:
    * um pacote agrupa módulos, não é um módulo.
    */
   key: string;
@@ -33071,6 +33881,23 @@ export type PayCardOperationType = "auth_and_capture" | "auth_only";
 /** Alvo da categoria financeira: só documenta os valores, o fio é texto. */
 export type PayCategoryTarget = "payable" | "receivable" | "both";
 
+/**
+ * Por que a cobrança fechou sem pagamento: só documenta os
+ * valores, o fio é texto.
+ *
+ * - `acquirer_unavailable`: o adquirente estava fora do ar e nada foi
+ *  processado; a mesma `external_ref` pode ser reenviada.
+ * - `refused_at_issuance`: o adquirente recusou a emissão.
+ * - `declined`: o pagamento foi recusado ou falhou no adquirente.
+ * - `expired`: o prazo de pagamento acabou.
+ * - `boleto_written_off`: boleto baixado depois do prazo de baixa.
+ * - `superseded`: o título foi pago por outra cobrança.
+ * - `voided_by_merchant`: o lojista anulou a pré-autorização.
+ * - `canceled_by_acquirer`: o adquirente cancelou a cobrança.
+ * - `unknown_at_acquirer`: o adquirente não conhece a cobrança.
+ */
+export type PayChargeClosureReason = "acquirer_unavailable" | "refused_at_issuance" | "declined" | "expired" | "boleto_written_off" | "superseded" | "voided_by_merchant" | "canceled_by_acquirer" | "unknown_at_acquirer";
+
 /** Forma de cobrança da instrução de cobrança: só documenta os valores, o fio é texto. */
 export type PayChargeInstructionMethod = "pix" | "boleto" | "bank_transfer" | "card" | "other";
 
@@ -33115,6 +33942,9 @@ export type PayCouponScope = "first_cycle" | "n_cycles" | "until_date" | "foreve
 
 /** Progresso da cobrança em cripto visto na rede: só documenta os valores, o fio é texto. */
 export type PayCryptoProgress = "awaiting" | "detected" | "partial" | "paid" | "expired" | "closed";
+
+/** O que aconteceu na cobrança do ciclo: só documenta os valores, o fio é texto. */
+export type PayCycleChargeOutcome = "charged" | "declined_again" | "skipped";
 
 /** Tipo do contrato de dívida: só documenta os valores, o fio é texto. */
 export type PayDebtKind = "loan" | "financing";
@@ -33228,6 +34058,21 @@ export type PayPayablePriority = "normal" | "high" | "critical";
 
 /** Estado do título a pagar: só documenta os valores, o fio é texto. */
 export type PayPayableStatus = "open" | "partial" | "paid" | "overdue" | "canceled" | "pending_approval" | "rejected";
+
+/**
+ * Estado do link visto pelo **lojista**: só documenta os
+ * valores, o fio é texto.
+ *
+ * - `active`: no ar e o título em aberto.
+ * - `paid`: o título foi quitado.
+ * - `expired`: passou o prazo do link ou do título, com o título em aberto.
+ * - `revoked`: o lojista tirou o link do ar.
+ * - `closed`: o título foi cancelado ou estornado.
+ */
+export type PayPaymentLinkStatus = "active" | "paid" | "expired" | "revoked" | "closed";
+
+/** Por que uma carteira não saca: só documenta os valores, o fio é texto. */
+export type PayPayoutBlockedCode = "acquirer_unavailable" | "acquirer_no_platform_payout" | "sub_account_inactive" | "sub_account_missing";
 
 /** Estado de uma perna do saque: só documenta os valores, o fio é texto. */
 export type PayPayoutLegStatus = "reserved" | "submitted" | "awaiting_transfer" | "paid" | "failed" | "stuck" | "canceled";
@@ -33394,6 +34239,14 @@ export type PaySandboxScenario = "approve" | "insufficient_funds" | "card_blocke
 
 /** Estado do cartão salvo: só documenta os valores, o fio é texto. */
 export type PaySavedCardStatus = "active" | "pending_authentication" | "revoked";
+
+/** Resultado do cancelamento em lote de uma série de parcelas. */
+export interface PaySeriesCanceledDto {
+  /** Quantas parcelas `open`/`overdue` foram efetivamente canceladas. */
+  canceled_count: number;
+  /** Ids (snowflake decimal) das parcelas canceladas. */
+  canceled_ids: string[];
+}
 
 /** Frequência de uma série de títulos ou de um plano de recorrência: só documenta os valores, o fio é texto. */
 export type PaySeriesFrequency = "monthly" | "quarterly" | "semiannual" | "annual";
@@ -33650,10 +34503,48 @@ export interface PaymentLinkDto {
   /**
    * Token opaco publicado ao pagador.
    *
-   * Sai aqui porque quem cria o link precisa montar a URL para enviar. É a
-   * única resposta da API que o devolve: nenhuma leitura posterior o repete.
+   * Sai aqui porque quem cria o link precisa da URL para enviar. Além da
+   * criação, só a listagem do lojista o repete, e com a mesma permissão de
+   * criar (`pay.payment-link.create`): quem pode publicar o link pode
+   * reenviá-lo (emenda ).
    */
   token: string;
+  /**
+   * URL pública pronta para enviar ao pagador: host do tenant que serve o
+   * App ou, sem ele, o hub, no caminho `/link/<token>`. Vazio quando não há
+   * origem configurada. O cliente usa esta URL e não monta a sua.
+   */
+  url: string;
+}
+
+/** Um link na listagem do lojista. */
+export interface PaymentLinkListItemDto {
+  /** Tentativas de cartão na janela corrente do teto. */
+  card_attempts: number;
+  /** O link, com a URL pronta para reenviar. */
+  link: PaymentLinkDto;
+  /** Quitação do título (RFC3339; `null` = não quitado). */
+  paid_at: string | null;
+  /**
+   * Emissões de instrumento (Pix, boleto, cripto) na janela corrente do
+   * teto anti-abuso. Zera quando a janela vira.
+   */
+  pay_attempts: number;
+  /**
+   * Estado do título que o link cobra (`open`, `paid`, `canceled`,
+   * `refunded`...).
+   */
+  receivable_status: PayReceivableStatus;
+  /** Estado do link para o lojista. */
+  status: PayPaymentLinkStatus;
+}
+
+/** Página de links de pagamento. */
+export interface PaymentLinksListDto {
+  /** Links da página, do mais novo para o mais antigo. */
+  items: PaymentLinkListItemDto[];
+  /** Cursor da próxima página (vazio = fim). */
+  next_page_token: string;
 }
 
 /** O que o cliente manda para escolher como paga as faturas. */
@@ -33768,7 +34659,11 @@ export interface PayoutQuoteDto {
 export interface PayoutSourceDto {
   /** Saldo da carteira (decimal string). */
   balance: DecimalText;
-  /** Por que não saca, quando não saca. */
+  blocked_code: PayPayoutBlockedCode | null;
+  /**
+   * Por que não saca, quando não saca (texto em inglês, para log e
+   * suporte; a tela traduz pelo `blocked_code`).
+   */
   blocked_reason: string | null;
   /** Código do adquirente. */
   provider_code: string;
@@ -33918,6 +34813,19 @@ export interface PersonBankAccountList {
   items: PersonBankAccount[];
 }
 
+/** Contato de cobrança e etiquetas gravados na pessoa. */
+export interface PersonBillingProfileDto {
+  /** E-mail que recebe boleto, link e nota; `null` = usa o padrão da pessoa. */
+  billing_email: string | null;
+  /**
+   * WhatsApp que recebe boleto, link e nota, só dígitos com o país
+   * (`5511988887777`); `null` = usa o padrão da pessoa.
+   */
+  billing_whatsapp: string | null;
+  /** Etiquetas, minúsculas e sem repetição (`cliente de landing page`). */
+  tags: string[];
+}
+
 /**
  * Body de `POST /v1/persons`.
  *
@@ -33951,6 +34859,13 @@ export interface PersonCreateBody {
 export interface PersonDetailsDto {
   /** Endereços. */
   addresses: PersonAddressRecordDto[];
+  /**
+   * Para onde vão boleto, link e nota: o contato de cobrança, senão o
+   * padrão da pessoa.
+   */
+  billing_contact: ResolvedBillingContactDto;
+  /** Contato de cobrança gravado e etiquetas. */
+  billing_profile: PersonBillingProfileDto;
   /** E-mails. */
   emails: PersonEmailRecordDto[];
   individual_details: PersonIndividualDetailsDto | null;
@@ -34380,6 +35295,11 @@ export interface PersonSummaryDto {
    * Valores: `individual`, `legal`, `unspecified`.
    */
   person_type: IamPersonTypeOrUnspecified;
+  /**
+   * Etiquetas da pessoa, minúsculas. Só a listagem preenche;
+   * a ficha completa as traz em `billing_profile.tags`.
+   */
+  tags: string[];
   /** Snowflake do tenant (decimal string). */
   tenant_id: string;
   /**
@@ -34390,6 +35310,15 @@ export interface PersonSummaryDto {
   trade_name: string;
   /** Última atualização, instante RFC 3339 UTC. */
   updated_at: string;
+}
+
+/** Body de `PUT /v1/persons/{id}/tags`. */
+export interface PersonTagsBody {
+  /**
+   * A lista inteira (substitui a anterior); `[]` limpa. Até 20 etiquetas de
+   * até 40 caracteres; caixa e espaços repetidos são normalizados.
+   */
+  tags: string[];
 }
 
 /**
@@ -34993,6 +35922,58 @@ export interface PortalTicketDto {
   ticket: string;
 }
 
+/** Lista por forma de pagamento. */
+export interface PosMethodListDto {
+  /** Linhas da página. */
+  items: PosMethodRowDto[];
+}
+
+/** Totais por forma de pagamento. */
+export interface PosMethodRowDto {
+  /** Valor recebido. */
+  amount: DecimalText;
+  /** Valor cancelado. */
+  cancelled_amount: DecimalText;
+  /** Troco entregue. */
+  change_amount: DecimalText;
+  /** Forma de pagamento. */
+  method: string;
+  /** Pagamentos. */
+  payments_count: number;
+}
+
+/** Página por produto. */
+export interface PosProductPageDto {
+  /** Linhas da página. */
+  items: PosProductRowDto[];
+  /** Cursor da próxima página; vazio = fim. */
+  next_page_token: string;
+}
+
+/** Linha por produto (variante) ou categoria. */
+export interface PosProductRowDto {
+  /** Valor cancelado. */
+  cancelled_amount: DecimalText;
+  /** Quantidade cancelada. */
+  cancelled_qty: DecimalText;
+  /** Desconto. */
+  discount: DecimalText;
+  /** Bruto, soma dos itens. */
+  gross: DecimalText;
+  /** Variante ou categoria (vazio = sem categoria). */
+  id: string;
+  /** Líquido: bruto menos desconto, cancelado e devolvido. */
+  net: DecimalText;
+  /** Quantidade vendida. */
+  quantity: DecimalText;
+  /** Valor devolvido. */
+  returned_amount: DecimalText;
+  /** Quantidade devolvida. */
+  returned_qty: DecimalText;
+  /** Quantidade de vendas. */
+  sales_count: number;
+}
+
 /** Uma linha da devolução: cita a SAÍDA original, que é de onde sai o custo. */
 export interface PosReturnLineBody {
   /** Quanto volta. Pode ser menos do que saiu. */
@@ -35014,6 +35995,48 @@ export interface PosSaleLineBody {
   reservation_id?: string | null;
   /** SKU vendido. */
   variant_id: string;
+}
+
+/** Página do resumo. */
+export interface PosSummaryPageDto {
+  /** Linhas da página. */
+  items: PosSummaryRowDto[];
+  /** Cursor da próxima página; vazio = fim. */
+  next_page_token: string;
+}
+
+/** Linha do resumo. */
+export interface PosSummaryRowDto {
+  /** Só no grupo por dia: quando o dia fechou. Ausente = aberto. */
+  day_closed_at: string | null;
+  /** Hora RFC 3339, dia `AAAA-MM-DD` ou o id do grupo (vazio = sem). */
+  key: string;
+  /** Totais do grupo. */
+  totals: PosTotalsDto;
+}
+
+/** Totais de um grupo. */
+export interface PosTotalsDto {
+  /** Valor cancelado. */
+  cancelled_amount: DecimalText;
+  /** Vendas canceladas. */
+  cancelled_count: number;
+  /** Troco entregue. */
+  change_amount: DecimalText;
+  /** Desconto. */
+  discount: DecimalText;
+  /** Bruto, soma dos itens. */
+  gross: DecimalText;
+  /** Itens vendidos (decimal em texto). */
+  items_qty: DecimalText;
+  /** Líquido: bruto menos desconto, cancelado e devolvido. */
+  net: DecimalText;
+  /** Valor devolvido. */
+  returned_amount: DecimalText;
+  /** Devoluções. */
+  returns_count: number;
+  /** Quantidade de vendas. */
+  sales_count: number;
 }
 
 /**
@@ -35374,6 +36397,17 @@ export interface PreviewTemplateBody {
   text_template?: string;
   /** Objeto JSON de variáveis de exemplo (vazio = `{}`). */
   variables_json?: string;
+}
+
+/** Um degrau da fase de preço. */
+export interface PriceStepBody {
+  /** Valor de cada ciclo a partir de `from_cycle` (decimal > 0). */
+  amount: DecimalText;
+  /**
+   * Ciclo a partir do qual o valor vale (2 a 120; o ciclo 1 custa o
+   * `amount` do plano).
+   */
+  from_cycle: number;
 }
 
 /**
@@ -36265,6 +37299,23 @@ export interface ProvidersListDto {
   next_page_token: string;
 }
 
+/**
+ * Marca do tenant dono do título, para a página pública se vestir com ela.
+ *
+ * É o mesmo que a tela de entrada do App mostra a qualquer visitante: nome,
+ * logos e tokens do tema. Nada de id.
+ */
+export interface PublicBrandDto {
+  /** Logo para fundo escuro (`null` = usar o claro). */
+  logo_dark: string | null;
+  /** Logo para fundo claro (URL ou caminho no host do App; `null` = sem logo). */
+  logo_light: string | null;
+  /** Nome de exibição do tenant. */
+  name: string;
+  /** Tokens do tema do tenant (objeto; vazio = tema neutro). */
+  tokens: Record<string, unknown>;
+}
+
 /** Desafio do portador como a página anônima o recebe. */
 export interface PublicCardAuthenticationDto {
   /** Segredo de uso único do intent, consumido pelo SDK do adquirente. */
@@ -36565,6 +37616,12 @@ export interface PublicInstrumentDto {
   crypto: PublicCryptoInstrumentDto | null;
   /** Vencimento do instrumento (`YYYY-MM-DD`; `null` = método sem vencimento). */
   due_date: string | null;
+  /**
+   * Fim da validade que o adquirente deu ao instrumento, como o QR do PIX
+   * (RFC3339; `null` quando ele não informa). Passado o prazo, a página
+   * diz "expirou, gere outro" e oferece emitir de novo.
+   */
+  expires_at: string | null;
   /** Método emitido: `pix`, `boleto` ou `crypto`. */
   method: PayAcquiringMethod;
   /** Copia e cola do PIX (vazio fora do PIX). */
@@ -36640,6 +37697,7 @@ export interface PublicPaymentLinkDto {
   allowed_methods: PayAcquiringMethod[];
   /** Quanto falta pagar (decimal em texto). */
   amount: DecimalText;
+  brand: PublicBrandDto | null;
   card_authentication: PublicCardAuthenticationDto | null;
   /**
    * O cartão desta tentativa foi recusado. Só na resposta do pagamento; o
@@ -37357,18 +38415,18 @@ export interface ReceiveTransferOrderBody {
 }
 
 /**
- * Endereço do cadastro de KYC (pessoa, empresa ou sócio). O adquirente que
- * pede o cadastro (Pagar.me) exige os oito campos.
+ * Endereço do cadastro de KYC (pessoa, empresa ou sócio). Complemento e
+ * ponto de referência são opcionais; os outros seis, obrigatórios.
  */
 export interface RecipientAddressBody {
   /** Cidade. */
   city: string;
-  /** Complemento (`N/A` quando não houver). */
-  complementary: string;
+  /** Complemento. Opcional: ausente ou vazio quando não houver, sem `N/A`. */
+  complementary?: string | null;
   /** Bairro. */
   neighborhood: string;
-  /** Ponto de referência (`N/A` quando não houver). */
-  reference_point: string;
+  /** Ponto de referência. Opcional: ausente ou vazio quando não houver, sem `N/A`. */
+  reference_point?: string | null;
   /** UF (duas letras, maiúsculas). */
   state: PayRecipientAddressState;
   /** Logradouro. */
@@ -37602,6 +38660,46 @@ export interface ReconciliationDashboardDto {
   unreconciled: number;
 }
 
+/** Contado x sistema numa forma. */
+export interface ReconciliationMethodDto {
+  /** Contado no fechamento. */
+  counted: DecimalText;
+  /** Contado menos esperado. */
+  difference: DecimalText;
+  /** Esperado pelo sistema. */
+  expected: DecimalText;
+  /** Forma de pagamento. */
+  method: string;
+}
+
+/** Página da conferência. */
+export interface ReconciliationPageDto {
+  /** Linhas da página. */
+  items: ReconciliationRowDto[];
+  /** Cursor da próxima página; vazio = fim. */
+  next_page_token: string;
+}
+
+/** Conferência de um turno fechado, com os responsáveis. */
+export interface ReconciliationRowDto {
+  /** Fechamento (RFC 3339). */
+  closed_at: string | null;
+  /** Quem fechou o turno. */
+  closed_by_member_id: string | null;
+  /** Soma das diferenças. */
+  difference_total: DecimalText;
+  /** Por forma de pagamento. */
+  methods: ReconciliationMethodDto[];
+  /** Abertura (RFC 3339). */
+  opened_at: string;
+  /** Só este operador (no filtro) ou o operador do turno. */
+  operator_member_id: string;
+  /** Turno. */
+  session_id: string;
+  /** Só este terminal (no filtro) ou o terminal do turno. */
+  terminal_id: string;
+}
+
 /** Lançamento do razão sugerido como par da linha. */
 export interface ReconciliationSuggestionDto {
   /** Conta financeira dona da carteira. */
@@ -37733,6 +38831,8 @@ export interface RecurrencePlanDto {
   id: string;
   /** Métodos oferecidos, na ordem `pix`, `boleto`, `card`. */
   methods: PayAcquiringMethod[];
+  /** Fidelidade em ciclos. `0` = sem fidelidade. */
+  min_cycles: number;
   /** Nome de exibição. */
   name: string;
   /** E-mail 1 dia antes do vencimento. */
@@ -37745,6 +38845,8 @@ export interface RecurrencePlanDto {
   notify_overdue: boolean;
   /** Organização dona (vazio = escopo tenant). */
   organization_id: string;
+  /** Fase de preço, em ordem crescente. Vazia = preço único. */
+  price_steps: PriceStepBody[];
   /** Dias depois do vencimento em que sai o aviso de atraso. */
   remind_days_after: number[];
   /** Dias antes do vencimento em que sai o aviso "vence em breve", do mais distante para o mais próximo. */
@@ -37955,6 +39057,12 @@ export interface RegisterAppDeviceDto {
 /** O "Finalizar" do caixa. */
 export interface RegisterCounterSaleBody {
   /**
+   * Itens tirados do carrinho antes do "Finalizar": ficam
+   * gravados com quem cancelou. Sem `sales.cash_register.cancel_item`,
+   * exigem o aval do supervisor.
+   */
+  cancelled_items?: CounterCancelledItemBody[];
+  /**
    * O turno do caixa. Obrigatório na loja que tem terminal
    * ativo; o depósito ausente passa a ser o do terminal.
    */
@@ -37976,6 +39084,14 @@ export interface RegisterCounterSaleBody {
    * passa com `sales.cash_register.supervise`; sem ela, 403.
    */
   supervisor_approved?: boolean | null;
+  /**
+   * Aval do supervisor por PIN: código de operador de quem
+   * autoriza. Vai junto com `supervisor_pin`; vale para desconto acima
+   * do teto e item cancelado sem `sales.cash_register.cancel_item`.
+   */
+  supervisor_code?: string | null;
+  /** PIN do supervisor. Nunca é gravado nem registrado em log. */
+  supervisor_pin?: string | null;
   /** Depósito de onde sai. Ausente = o Principal da organização. */
   warehouse_id?: string | null;
 }
@@ -38001,6 +39117,16 @@ export interface RegisterIamDomainBody {
    * `iam` (`DomainName::parse`); aqui só o teto de tamanho de um nome DNS.
    */
   domain: string;
+}
+
+/** Corpo de `POST /v1/pay/recipients/pix-key`. */
+export interface RegisterPixKeyRecipientBody {
+  /** Conta financeira do recebedor (Snowflake decimal). */
+  financial_account_id: string;
+  /** Chave Pix: CPF, CNPJ, e-mail, telefone ou aleatória. */
+  pix_key: string;
+  /** Adquirente que paga o split por chave Pix (Snowflake decimal). */
+  provider_id: string;
 }
 
 /** Body de `PUT /v1/notify/push-devices`. */
@@ -38802,6 +39928,16 @@ export interface ResolveMarketplaceOrderLineBody {
   catalog_variant_id: string;
 }
 
+/** Para onde vai a cobrança desta pessoa. */
+export interface ResolvedBillingContactDto {
+  /** E-mail que recebe a cobrança; `null` quando a pessoa não tem nenhum. */
+  email: string | null;
+  email_source: BillingContactSource | null;
+  /** WhatsApp que recebe a cobrança (só dígitos, com o país); `null` sem número. */
+  whatsapp: string | null;
+  whatsapp_source: BillingContactSource | null;
+}
+
 /**
  * Aprovadores resolvidos de uma etapa de um fluxo (cargo expandido em pessoas,
  * ou a pessoa direta - ).
@@ -38823,6 +39959,12 @@ export interface ResolvedStepApproversDto {
   role_unresolved: boolean;
   /** Ordem da etapa (`1..=n`). */
   step_order: number;
+}
+
+/** Corpo do reprocessamento. */
+export interface RetryCashFinanceIssueBody {
+  /** O motivo da pendencia, como veio na lista. */
+  reason: SalesCashFinanceIssueReason;
 }
 
 /** Corpo de `POST /v1/checkout/projections/{id}/retry`. */
@@ -39075,6 +40217,42 @@ export interface SalesAutoIssueRuleDto {
   method: SalesAutoIssueMethod;
 }
 
+/** Uma pendencia. */
+export interface SalesCashFinanceIssueDto {
+  amount: DecimalText | null;
+  /** Criacao da linha ou fechamento do turno (RFC 3339). */
+  at: string;
+  /** Quantas vezes o lancamento no `pay` foi tentado. */
+  attempts: number;
+  /** Moeda do valor (ISO 4217); `null` no `no_config`. */
+  currency: string | null;
+  /** Id da linha (`dead`) ou do turno (`no_config`). */
+  id: string;
+  /** Tipo da linha; `null` no `no_config`. */
+  kind: string | null;
+  /** Ultimo erro do `pay`. */
+  last_error: string | null;
+  /** Forma de pagamento, quando se aplica. */
+  method: string | null;
+  /** `dead` ou `no_config`. */
+  reason: SalesCashFinanceIssueReason;
+  /** Turno de caixa da pendencia. */
+  session_id: string;
+  /** Terminal (caixa) em que o turno foi aberto. */
+  terminal_id: string;
+}
+
+/** Uma pagina de pendencias. */
+export interface SalesCashFinanceIssuePageDto {
+  /** As pendencias desta pagina, mais recente primeiro. */
+  items: SalesCashFinanceIssueDto[];
+  /** `null` = ultima pagina. */
+  next_cursor: string | null;
+}
+
+/** Por que o lancamento parou. */
+export type SalesCashFinanceIssueReason = "dead" | "no_config";
+
 /** Uma forma de pagamento no relatório do turno. */
 export interface SalesCashMethodDto {
   counted: DecimalText | null;
@@ -39103,6 +40281,8 @@ export interface SalesCashMovementDto {
   reason: string | null;
   /** Passou do limite com autorização do supervisor. */
   supervised: boolean;
+  /** Quem autorizou; `null` = sem aval. */
+  supervisor_member_id: string | null;
 }
 
 /** Tipo do movimento de gaveta. */
@@ -39349,6 +40529,46 @@ export interface SalesCommissionStatementLineDto {
   sale_count: number;
 }
 
+/** Um item cancelado no caixa, com quem cancelou. */
+export interface SalesCounterCancelledItemDto {
+  /** Membro que cancelou. */
+  cancelled_by_member_id: string;
+  /** Id do cancelamento (Snowflake). */
+  id: string;
+  /** Quantidade cancelada. */
+  quantity: DecimalText;
+  /** Motivo informado no caixa. */
+  reason: string | null;
+  /** Supervisor que autorizou; `null` = quem cancelou tinha a permissão. */
+  supervisor_member_id: string | null;
+  unit_price: DecimalText | null;
+  /** Variante cancelada. */
+  variant_id: string;
+}
+
+/** Bandeira do cartão: só documenta os valores, o fio é texto. */
+export type SalesCounterCardBrand = "visa" | "mastercard" | "amex" | "sorocred" | "diners" | "elo" | "hipercard" | "aura" | "cabal" | "alelo" | "other";
+
+/** O comprovante do cartão gravado no pagamento. */
+export interface SalesCounterCardDto {
+  /**
+   * CNPJ da credenciadora, só dígitos e letras; `null` quando o caixa não
+   * mandou.
+   */
+  acquirer_tax_id: string | null;
+  /** Autorização, maiúscula. */
+  authorization: string;
+  /** Bandeira, minúscula. */
+  brand: SalesCounterCardBrand;
+  /** `pos` ou `tef`. */
+  entry: SalesCounterCardEntry;
+  /** NSU, maiúsculo. */
+  nsu: string;
+}
+
+/** Como o cartão foi cobrado: só documenta os valores, o fio é texto. */
+export type SalesCounterCardEntry = "pos" | "tef";
+
 /** O cliente, lido agora no `iam` (vazio quando ele não respondeu). */
 export interface SalesCounterCustomerDto {
   /** CPF ou CNPJ da pessoa. */
@@ -39409,6 +40629,7 @@ export interface SalesCounterMethodTotalDto {
 export interface SalesCounterPaymentDto {
   /** Quanto esta forma abate do total. */
   amount: DecimalText;
+  card: SalesCounterCardDto | null;
   /** Troco devolvido; só no dinheiro, zero nas outras formas. */
   change_amount: DecimalText;
   /** Parcelas; só no crédito, 1 nas outras formas. */
@@ -39424,6 +40645,8 @@ export type SalesCounterPaymentMethod = "cash" | "pix" | "debit_card" | "credit_
 
 /** A venda de balcão, com tudo o que o cupom não fiscal imprime. */
 export interface SalesCounterSaleDto {
+  /** Itens cancelados no caixa. */
+  cancelled_items: SalesCounterCancelledItemDto[];
   /** O turno do caixa; `null` = venda sem turno. */
   cash_session_id: string | null;
   /** Soma do troco. */
@@ -39466,6 +40689,8 @@ export interface SalesCounterSaleDto {
   stock_status: SalesCounterStockStatus;
   /** Soma das linhas antes do desconto. */
   subtotal: DecimalText;
+  /** Quem deu o aval por PIN ou por permissão; `null` = sem aval. */
+  supervisor_member_id: string | null;
   /** O terminal do turno. */
   terminal_id: string | null;
   /** Total da venda. */
@@ -41890,6 +43115,14 @@ export interface SetMethodDiscountBody {
   organization_id?: string | null;
   /** A regra. */
   policy: MethodDiscountDto;
+}
+
+/** Definir ou trocar o próprio PIN. */
+export interface SetMyCashPinBody {
+  /** Senha atual da conta. */
+  current_password: string;
+  /** Exatamente 8 dígitos, sem todos iguais nem sequência. */
+  pin: string;
 }
 
 /** Os participantes de um papel. */
@@ -44641,6 +45874,11 @@ export interface SimulateOutcomeRequest {
   outcome: PaySimulatedOutcome;
 }
 
+/** `[DEV-ONLY]` Corpo opcional de `POST /v1/pay/charges/{id}/simulate-paid`. */
+export interface SimulatePaidBody {
+  amount?: DecimalText | null;
+}
+
 /**
  * Corpo de `POST /v1/pay/recurrence/plans/simulate`: a agenda de cobrança de
  * uma adesão, para um plano existente ou para um rascunho.
@@ -44649,7 +45887,10 @@ export interface SimulateOutcomeRequest {
  * dois planos e responder sobre um só, calado.
  */
 export interface SimulatePlanScheduleBody {
-  /** Quantos ciclos devolver (1..=24; ausente = 6). */
+  /**
+   * Quantos ciclos devolver (1..=121; ausente = 6). O teto cobre a
+   * fidelidade máxima (120 ciclos) e o primeiro ciclo livre depois dela.
+   */
   cycles?: number | null;
   /**
    * Pagador contra quem o teto por documento do cupom é conferido. Ausente:
@@ -47799,6 +49040,40 @@ export interface StoragePolicyWriteDto {
   to_trash: number;
 }
 
+/** Pendencia da conciliacao da loja. */
+export interface StoreDiscrepancyDto {
+  /** `daily_divergent` | `operator_not_permitted` | `operator_version_unknown`. */
+  code: string;
+  /** Abertura (RFC 3339). */
+  created_at: string;
+  /** Versao do feed que a loja tinha (so na permissao). */
+  feed_version: string | null;
+  hub: DiscrepancyTotalsDto | null;
+  /** Id (cursor). */
+  id: string;
+  /** `daily_totals` | `operator_permission`. */
+  kind: string;
+  /** Operador (so na permissao). */
+  operator_member_id: string | null;
+  /** Dia (`AAAA-MM-DD`) ou id do item do lote. */
+  reference: string;
+  /** Servidor da loja. */
+  server_id: string;
+  /** `open` | `resolved`. */
+  status: string;
+  store: DiscrepancyTotalsDto | null;
+  /** Ultima mudanca (RFC 3339). */
+  updated_at: string;
+}
+
+/** Pagina das pendencias. */
+export interface StoreDiscrepancyPageDto {
+  /** Linhas da pagina. */
+  items: StoreDiscrepancyDto[];
+  /** Cursor da proxima pagina; vazio = fim. */
+  next_page_token: string;
+}
+
 /**
  * Uma cesta **paga** cuja projeção em venda esgotou o orçamento.
  *
@@ -47900,6 +49175,24 @@ export interface SubmitCountBody {
   lines: CountLineBody[];
 }
 
+/** Corpo de `POST /v1/pay/acquiring/holder-account`. */
+export interface SubmitHolderAccountBody {
+  /** Ticket médio em reais, decimal em texto. */
+  average_ticket: string;
+  /** CNPJ, só dígitos. */
+  document: string;
+  /** `YYYY-MM-DD`. */
+  founded_on?: string | null;
+  /** Razão social (3 a 160 caracteres). */
+  legal_name: string;
+  /** Faturamento mensal em reais, decimal em texto. */
+  monthly_revenue: string;
+  /** Representante legal da empresa. */
+  representative: HolderRepresentativeBody;
+  /** Nome fantasia (até 160 caracteres). */
+  trade_name?: string | null;
+}
+
 /**
  * Corpo de `POST /v1/pay/recurrence/subscriptions` - adere um pagador a um
  * plano.
@@ -47965,6 +49258,41 @@ export interface SubscribeBody {
   trial_coupon_code?: string | null;
 }
 
+/** Um ciclo emitido da assinatura. */
+export interface SubscriptionCycleDto {
+  /** Título do ciclo (vazio enquanto não emitido). */
+  accounts_receivable_id: string;
+  /**
+   * Quando a cobrança do ciclo foi adiada pela última vez (o adquirente não
+   * recebeu o pedido); `null` quando não está adiada. A varredura refaz a
+   * cobrança a cada hora por sete dias.
+   */
+  charge_deferred_at: string | null;
+  /** Última cobrança do ciclo (vazio = ainda sem cobrança no adquirente). */
+  charge_id: string;
+  /** Cupom aplicado (vazio = sem desconto). */
+  coupon_code: string;
+  /** O que o cupom abateu neste ciclo (`"0"` sem desconto). */
+  discount_amount: DecimalText;
+  /** Vencimento efetivo (`YYYY-MM-DD`). */
+  due_on: string;
+  /** Instante da emissão (RFC 3339). */
+  emitted_at: string;
+  original_amount: DecimalText | null;
+  /** Período nominal do ciclo (`YYYY-MM-DD`). */
+  period: string;
+  /** Snowflake da assinatura. */
+  subscription_id: string;
+}
+
+/** Página de ciclos, do mais recente ao mais antigo. */
+export interface SubscriptionCyclesListDto {
+  /** Ciclos da página. */
+  items: SubscriptionCycleDto[];
+  /** Cursor da próxima página (vazio = fim). */
+  next_page_token: string;
+}
+
 /** Assinatura (resposta). Campos vazios = ausente; versão `0` = sem split. */
 export interface SubscriptionDto {
   /**
@@ -47979,6 +49307,12 @@ export interface SubscriptionDto {
    * quando não pediu.
    */
   cancellation_requested_at: string | null;
+  /**
+   * Fim da fidelidade congelado na adesão (`YYYY-MM-DD`): o
+   * primeiro ciclo que o cliente pode deixar de pagar. Um pedido de
+   * cancelamento antes dele vale nesta data. `null` = sem fidelidade.
+   */
+  commitment_ends_on: string | null;
   /** Campanha de desconto da assinatura (vazio = sem cupom). */
   coupon_code: string;
   /** Quantidade de ciclos do alcance `n_cycles` (`0` nos demais). */
@@ -48065,6 +49399,20 @@ export interface SuggestCostAdjustmentPayableBody {
    * fluxo de caixa nenhum, e um "hoje" silencioso estouraria o caixa.
    */
   due_date: string;
+}
+
+/** Código e PIN do supervisor. */
+export interface SupervisorCheckBody {
+  /** Código de operador do supervisor. */
+  code: string;
+  /** PIN do supervisor. */
+  pin: string;
+}
+
+/** Supervisor conferido. */
+export interface SupervisorCheckDto {
+  /** Membro do supervisor (Snowflake). */
+  supervisor_member_id: string;
 }
 
 /**
@@ -49504,6 +50852,17 @@ export interface UpdateMarketplaceListingBody {
   title?: string | null;
 }
 
+/** O gestor muda o código ou destrava o PIN. */
+export interface UpdateMemberCashOperatorBody {
+  /**
+   * Ausente: não muda. Vazio: tira o código. Senão 1 a 20 letras ou
+   * dígitos, único no tenant.
+   */
+  code?: string | null;
+  /** Verdadeiro zera a trava do PIN. */
+  unlock?: boolean;
+}
+
 /** Corpo de `PUT /v1/catalog/option-groups/{id}`. */
 export interface UpdateOptionGroupBody {
   /**
@@ -49803,6 +51162,11 @@ export interface UpdateReceiptItemBody {
  */
 export interface UpdateReceivableBody {
   /**
+   * Liga ou desliga a régua do título. Ausente = mantém. Só em
+   * título BRL; desligar exige desligar os lembretes junto (`400` senão).
+   */
+  auto_collect?: boolean | null;
+  /**
    * Nova categoria de lançamento (Snowflake decimal). Reclassifica o título:
    * a conta contábil de receita é derivada dela e sobrepõe
    * `chart_of_account_id`.
@@ -49824,6 +51188,16 @@ export interface UpdateReceivableBody {
   interest_type?: PayInterestType | null;
   /** Novas instruções de cobrança livres. */
   payment_instructions?: string | null;
+  /**
+   * Avisos da régua por e-mail. Ausente = mantém. Exige `auto_collect`
+   * ligado no resultado.
+   */
+  remind_email?: boolean | null;
+  /**
+   * Avisos da régua por WhatsApp. Ausente = mantém. Exige `auto_collect`
+   * ligado no resultado.
+   */
+  remind_whatsapp?: boolean | null;
 }
 
 /** Corpo da atualização em lote das parcelas de uma série de recebíveis. */
@@ -49942,6 +51316,7 @@ export interface UpdateVariantBody {
   item?: ItemBody | null;
   /** Nome exibível. Ausente mantém. */
   name?: string | null;
+  sale_unit?: CatalogSaleUnit | null;
   shipping?: ShippingBody | null;
   /** Código único da variante no tenant. Ausente mantém; em branco é recusado. */
   sku?: string | null;
@@ -49985,6 +51360,22 @@ export interface UploadCertificateBody {
   password: string;
   /** Arquivo PKCS#12 (`.pfx`/`.p12`) codificado em **base64 padrão**. */
   pkcs12_base64: string;
+}
+
+/** Corpo de `POST /v1/pay/acquiring/holder-account/documents`. */
+export interface UploadHolderDocumentBody {
+  /** PDF em base64, até 2 MB decodificado. */
+  content_base64: string;
+  /** Nome do arquivo enviado. */
+  filename: string;
+  /**
+   * Tipo do documento: `articles_of_incorporation`, `income_statement`,
+   * `power_of_attorney`, `proof_of_address` ou `other` (empresa);
+   * `identity_front`, `identity_back` ou `selfie` (representante).
+   */
+  kind: string;
+  /** `company` ou `representative`. */
+  owner: string;
 }
 
 /** Corpo de `PUT /v1/fiscal/csc` - cadastra/troca o CSC do emitente por ambiente. */
@@ -51755,24 +53146,32 @@ export interface WalletEntryDto {
   amount: DecimalText;
   /** Saldo logo depois desta linha, decimal em texto. */
   balance_after: DecimalText;
-  /** O bônus, quando `kind = bonus`. */
+  /** O bônus, quando `kind = bonus`, `bonus_expiry` ou `bonus_revoke`. */
   bonus_id: string;
   /** RFC 3339. */
   created_at: string;
   /** Moeda ISO 4217. */
   currency: string;
   /**
-   * O que a reserva descreveu (`hold`, `release`) ou o motivo do bônus
-   * (`bonus`). Vazio nas demais.
+   * O que a reserva descreveu (`hold`, `release`), o motivo do bônus
+   * (`bonus`, `bonus_expiry`) ou o motivo do estorno (`bonus_revoke`).
+   * Vazio nas demais.
    */
   description: string;
   /** Id da linha (Snowflake em texto). */
   id: string;
+  /** A fatura que o saldo pagou, quando `kind = invoice_payment`. */
+  invoice_id: string;
   /**
    * `top_up` (entrou) | `spend` (saiu) | `hold` (reservou) | `release`
    * (voltou da reserva) | `refund` (o que a compra de blocos do Instagram
    * não entregou no prazo voltou ao saldo) | `bonus` (crédito
-   * dado pela Ferrazio, sem cobrança).
+   * dado pela Ferrazio, sem cobrança) | `bonus_expiry` (o
+   * resto de um bônus com validade saiu do saldo ao vencer) |
+   * `invoice_payment` (o saldo pagou uma fatura inteira) |
+   * `bonus_revoke` (o resto de um bônus estornado pela Ferrazio saiu do
+   * saldo; o que já foi gasto fica gasto) | `invoiced` (o
+   * consumo foi lançado na fatura e o saldo voltou a zero).
    */
   kind: BillingWalletMovementKind;
   /** A compra de pacotes de leads, quando `kind = spend`. */

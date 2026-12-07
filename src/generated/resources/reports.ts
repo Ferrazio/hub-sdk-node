@@ -36,6 +36,7 @@ export class ReportsResource extends Resource {
    * com sucesso ou falha devolve `412`.
    *
    * `POST /v1/reports/jobs/{id}/cancel`
+   * Locality: `local_first`, offline write `queue`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param id Id do job
    * @param options Per-call overrides.
@@ -51,6 +52,7 @@ export class ReportsResource extends Resource {
    * coluna de data filtrável. O tenant tem teto de regras.
    *
    * `POST /v1/reports/alerts`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -66,6 +68,7 @@ export class ReportsResource extends Resource {
    * teto de salvos.
    *
    * `POST /v1/reports/saved`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -81,6 +84,7 @@ export class ReportsResource extends Resource {
    * relativo fica guardado como período, não como as datas de hoje.
    *
    * `POST /v1/reports/saved-templates`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -96,6 +100,7 @@ export class ReportsResource extends Resource {
    * fluxo.
    *
    * `DELETE /v1/reports/alerts/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da regra
    * @param options Per-call overrides.
@@ -110,6 +115,7 @@ export class ReportsResource extends Resource {
    * Devolve quantas regras de alerta foram apagadas junto.
    *
    * `DELETE /v1/reports/saved/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do relatório salvo
    * @param options Per-call overrides.
@@ -125,6 +131,7 @@ export class ReportsResource extends Resource {
    * `report_saved_missing`.
    *
    * `DELETE /v1/reports/saved-templates/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do modelo salvo
    * @param options Per-call overrides.
@@ -143,6 +150,7 @@ export class ReportsResource extends Resource {
    * vira erro: o job já está na fila e o worker o pega.
    *
    * `POST /v1/reports/jobs`
+   * Locality: `local_first`, offline write `queue`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -158,6 +166,7 @@ export class ReportsResource extends Resource {
    * pronto.
    *
    * `GET /v1/reports/jobs/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param id Id do job
    * @param options Per-call overrides.
@@ -174,6 +183,7 @@ export class ReportsResource extends Resource {
    * repassado em pedaços sem montar o documento inteiro na memória do gateway.
    *
    * `GET /v1/reports/jobs/{id}/result`
+   * Locality: `local_first`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param id Id do job
    * @param query Query string parameters.
@@ -189,6 +199,7 @@ export class ReportsResource extends Resource {
    * Inclui o último erro de medição e o job que mediu.
    *
    * `GET /v1/reports/alerts/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da regra
    * @param options Per-call overrides.
@@ -204,6 +215,7 @@ export class ReportsResource extends Resource {
    * rodar o salvo.
    *
    * `GET /v1/reports/saved/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do relatório salvo
    * @param options Per-call overrides.
@@ -219,6 +231,7 @@ export class ReportsResource extends Resource {
    * rodar o modelo salvo.
    *
    * `GET /v1/reports/saved-templates/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do modelo salvo
    * @param options Per-call overrides.
@@ -234,6 +247,7 @@ export class ReportsResource extends Resource {
    * seleção, ordenação, agrupamento e agregações.
    *
    * `GET /v1/reports/datasets`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -247,6 +261,7 @@ export class ReportsResource extends Resource {
    * Paginado por cursor; filtra por situação.
    *
    * `GET /v1/reports/jobs`
+   * Locality: `local_first`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -271,6 +286,7 @@ export class ReportsResource extends Resource {
    * e a próxima medição.
    *
    * `GET /v1/reports/alerts`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -286,6 +302,7 @@ export class ReportsResource extends Resource {
    * dos modelos, para pedir como um relatório comum.
    *
    * `GET /v1/reports/saved`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -299,6 +316,7 @@ export class ReportsResource extends Resource {
    * Só os de modelos cujo dado a pessoa lê, por nome.
    *
    * `GET /v1/reports/saved-templates`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -314,6 +332,7 @@ export class ReportsResource extends Resource {
    * formulário do pedido.
    *
    * `GET /v1/reports/templates`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -332,6 +351,7 @@ export class ReportsResource extends Resource {
    * : com 20 relatórios esperando, `429` `reports_queue_full`.
    *
    * `POST /v1/reports/preview`
+   * Locality: `local_first`, offline write `queue`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -347,6 +367,7 @@ export class ReportsResource extends Resource {
    * `enabled` é obrigatório e `saved_report_id` não pode vir.
    *
    * `PUT /v1/reports/alerts/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da regra
    * @param body Request body.
@@ -363,6 +384,7 @@ export class ReportsResource extends Resource {
    * deixou de existir passam a falhar na próxima medição.
    *
    * `PUT /v1/reports/saved/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do relatório salvo
    * @param body Request body.
@@ -379,6 +401,7 @@ export class ReportsResource extends Resource {
    * conferido de novo.
    *
    * `PUT /v1/reports/saved-templates/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do modelo salvo
    * @param body Request body.
