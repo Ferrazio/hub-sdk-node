@@ -65,6 +65,7 @@ export class CheckoutResource extends Resource {
    * permite à pessoa voltar e trocar o e-mail digitado errado.
    *
    * `POST /v1/checkout/public/checkouts/{token}/lead` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param body Request body.
@@ -88,6 +89,7 @@ export class CheckoutResource extends Resource {
    * interessa a quem escolheu cartão.
    *
    * `GET /v1/checkout/public/checkouts/{token}/card-key` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param options Per-call overrides.
@@ -109,6 +111,7 @@ export class CheckoutResource extends Resource {
    * recebido da página.
    *
    * `POST /v1/checkout/public/checkouts/{token}/card-key` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param body Request body.
@@ -131,6 +134,7 @@ export class CheckoutResource extends Resource {
    * passou a ser.
    *
    * `POST /v1/checkout/public/checkouts/{token}/shipping/choice` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param body Request body.
@@ -147,6 +151,7 @@ export class CheckoutResource extends Resource {
    * do domínio. A resposta traz a aparência que passa a valer.
    *
    * `DELETE /v1/checkout/appearance`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -162,6 +167,7 @@ export class CheckoutResource extends Resource {
    * resposta traz a leitura nova do escopo.
    *
    * `DELETE /v1/checkout/appearance/logo`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -176,6 +182,7 @@ export class CheckoutResource extends Resource {
    * pagamento volta a usar a medição do tenant, ou fica sem nenhuma.
    *
    * `DELETE /v1/checkout/appearance/tracking`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -195,6 +202,7 @@ export class CheckoutResource extends Resource {
    * na régua de cobrança antes de existir venda.
    *
    * `POST /v1/checkout/checkouts`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -210,6 +218,7 @@ export class CheckoutResource extends Resource {
    * caminho do problema dentro do formulário.
    *
    * `POST /v1/checkout/forms`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -225,6 +234,7 @@ export class CheckoutResource extends Resource {
    * herdado do tenant não se apaga de uma sessão de organização (404).
    *
    * `DELETE /v1/checkout/forms/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do formulário
    * @param options Per-call overrides.
@@ -246,6 +256,7 @@ export class CheckoutResource extends Resource {
    * não retentativa.
    *
    * `POST /v1/checkout/handoff/{ticket}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param ticket Ticket opaco de uso único
    * @param options Per-call overrides.
@@ -262,6 +273,7 @@ export class CheckoutResource extends Resource {
    * e a página segue o domínio.
    *
    * `GET /v1/checkout/appearance`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -278,6 +290,7 @@ export class CheckoutResource extends Resource {
    * falta o template" de "nunca escolhi nada".
    *
    * `GET /v1/checkout/code-channel`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -294,6 +307,7 @@ export class CheckoutResource extends Resource {
    * procurando o `external_ref` da cesta.
    *
    * `GET /v1/checkout/checkouts/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da cesta
    * @param query Query string parameters.
@@ -309,6 +323,7 @@ export class CheckoutResource extends Resource {
    * Formulário de outro escopo responde 404, como se não existisse.
    *
    * `GET /v1/checkout/forms/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do formulário
    * @param options Per-call overrides.
@@ -326,6 +341,7 @@ export class CheckoutResource extends Resource {
    * combate fica inexprimível por construção, não por cuidado de redação.
    *
    * `POST /v1/checkout/public/checkouts/{token}/identify` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param body Request body.
@@ -347,6 +363,7 @@ export class CheckoutResource extends Resource {
    * comprou como B.
    *
    * `POST /v1/checkout/checkouts/{id}/handoff-ticket`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da cesta
    * @param options Per-call overrides.
@@ -372,6 +389,7 @@ export class CheckoutResource extends Resource {
    * escrita seguinte recusa igual a não ter resolvido nenhum.
    *
    * `POST /v1/checkout/public/challenge` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -391,6 +409,7 @@ export class CheckoutResource extends Resource {
    * antes do pagamento.
    *
    * `GET /v1/checkout/checkouts`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -416,6 +435,7 @@ export class CheckoutResource extends Resource {
    * copia o conteúdo na criação.
    *
    * `GET /v1/checkout/forms`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -436,6 +456,7 @@ export class CheckoutResource extends Resource {
    * fila de trabalho que não precisa de gente.
    *
    * `GET /v1/checkout/projections/stuck`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -461,6 +482,7 @@ export class CheckoutResource extends Resource {
    * lojista ver o que falta publicar no DNS.
    *
    * `GET /v1/checkout/domains`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -483,6 +505,7 @@ export class CheckoutResource extends Resource {
    * e só esta última vale repetir.
    *
    * `POST /v1/checkout/public/checkouts/{token}/pay` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param body Request body.
@@ -507,6 +530,7 @@ export class CheckoutResource extends Resource {
    * caro.
    *
    * `POST /v1/checkout/public/checkouts/{token}/coupon` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param body Request body.
@@ -525,6 +549,7 @@ export class CheckoutResource extends Resource {
    * repasse da taxa) é do módulo financeiro.
    *
    * `POST /v1/checkout/public/checkouts/{token}/installments` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param body Request body.
@@ -542,6 +567,7 @@ export class CheckoutResource extends Resource {
    * a cada R$ 100 R$ 10 off) é regra do lojista no módulo financeiro.
    *
    * `POST /v1/checkout/public/checkouts/{token}/payment-offer` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param body Request body.
@@ -567,6 +593,7 @@ export class CheckoutResource extends Resource {
    * erro só apareceria na etiqueta.
    *
    * `POST /v1/checkout/public/checkouts/{token}/shipping/quotes` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param body Request body.
@@ -584,6 +611,7 @@ export class CheckoutResource extends Resource {
    * falhar por causa da nossa rotação em vez do DNS dele.
    *
    * `POST /v1/checkout/domains`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -600,6 +628,7 @@ export class CheckoutResource extends Resource {
    * circulou.
    *
    * `DELETE /v1/checkout/domains/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do domínio
    * @param options Per-call overrides.
@@ -618,6 +647,7 @@ export class CheckoutResource extends Resource {
    * resto, então texto livre ou valor digitado nunca chegam ao log.
    *
    * `POST /v1/checkout/public/checkouts/{token}/client-errors` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param body Request body.
@@ -635,6 +665,7 @@ export class CheckoutResource extends Resource {
    * adquirente, nunca a tela.
    *
    * `GET /v1/checkout/public/checkouts/{token}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param options Per-call overrides.
@@ -653,6 +684,7 @@ export class CheckoutResource extends Resource {
    * concessão, lote e prazo.
    *
    * `POST /v1/checkout/projections/{id}/retry`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da cesta
    * @param body Request body.
@@ -673,6 +705,7 @@ export class CheckoutResource extends Resource {
    * documento fiscal.
    *
    * `POST /v1/checkout/checkouts/{id}/revoke`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da cesta
    * @param body Request body.
@@ -697,6 +730,7 @@ export class CheckoutResource extends Resource {
    * branca, uma rota anônima com campo de cartão viraria coleta de cartão real.
    *
    * `POST /v1/checkout/public/checkouts/{token}/sandbox-card-token` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param body Request body.
@@ -715,6 +749,7 @@ export class CheckoutResource extends Resource {
    * gravação é a escolha inteira, e não um remendo da anterior.
    *
    * `PUT /v1/checkout/appearance`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -731,6 +766,7 @@ export class CheckoutResource extends Resource {
    * com script, e não imagem.
    *
    * `PUT /v1/checkout/appearance/logo`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -746,6 +782,7 @@ export class CheckoutResource extends Resource {
    * inteira; um id vazio aqui não herda o do tenant.
    *
    * `PUT /v1/checkout/appearance/tracking`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -762,6 +799,7 @@ export class CheckoutResource extends Resource {
    * entrar, e o sintoma dele seria um código que nunca chega.
    *
    * `PUT /v1/checkout/code-channel`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -776,6 +814,7 @@ export class CheckoutResource extends Resource {
    * ⚠️ Cesta já publicada guardou a cópia dela e não muda.
    *
    * `PUT /v1/checkout/forms/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do formulário
    * @param body Request body.
@@ -797,6 +836,7 @@ export class CheckoutResource extends Resource {
    * busca e não altera cadastro, e não vira sessão de operador em lugar nenhum.
    *
    * `POST /v1/checkout/public/checkouts/{token}/identify/verify` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco da cesta
    * @param body Request body.
@@ -818,6 +858,7 @@ export class CheckoutResource extends Resource {
    * rajada.
    *
    * `POST /v1/checkout/domains/{id}/verify`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do domínio
    * @param options Per-call overrides.

@@ -210,6 +210,22 @@ interface Operation {
   response: { type: string; kind: 'json' | 'text' | 'raw' | 'void' | 'auto'; schema?: Json; redirect?: boolean };
   /** Items field of a paginated route; `null` when the document does not say and the client finds it at run time. */
   pageField?: string | null;
+  /** The `x-fz-locality` label, when the document carries a complete one. */
+  locality?: Locality;
+}
+
+const LOCALITY_FIELDS = ['locality', 'offline_write', 'sync', 'conflict', 'owner'] as const;
+type Locality = Record<(typeof LOCALITY_FIELDS)[number], string>;
+
+function localityOf(operation: Json): Locality | undefined {
+  const label: Json | undefined = operation['x-fz-locality'];
+  if (!label || LOCALITY_FIELDS.some((field) => typeof label[field] !== 'string')) return undefined;
+  return Object.fromEntries(LOCALITY_FIELDS.map((field) => [field, label[field]])) as Locality;
+}
+
+function localityLine(locality: Locality | undefined): string | undefined {
+  if (!locality) return undefined;
+  return `Locality: \`${locality.locality}\`, offline write \`${locality.offline_write}\`, sync \`${locality.sync}\`, conflict \`${locality.conflict}\`, owner \`${locality.owner}\` (\`localityOf\`).`;
 }
 
 function resolveSchema(schema: Json | undefined): Json | undefined {
@@ -314,6 +330,7 @@ function collect(): Operation[] {
         body: bodyOf(operation),
         response,
         pageField: pageFieldOf(queryParams, response),
+        locality: localityOf(operation),
       });
     }
   }
@@ -475,7 +492,7 @@ function emitOperation(operation: Operation, node: Node): { types: string; metho
   const summary = operation.summary ? headline(operation.summary) : undefined;
   const description = operation.description ? clean(operation.description) : undefined;
   const route = `\`${operation.method} ${operation.path}\`${operation.secured ? '' : ' (public route, sent without credentials)'}`;
-  const header = [summary, summary && description ? '' : undefined, description, '', route, ''];
+  const header = [summary, summary && description ? '' : undefined, description, '', route, localityLine(operation.locality), ''];
   let methods = doc([...header, ...argDocs, operation.deprecated ? '@deprecated' : undefined], '  ');
   methods += `  ${operation.name}(${args.join(', ')}): Promise<${operation.response.type}> {\n`;
   methods += `    return this._http.request({ ${fields.join(', ')} });\n  }\n\n`;
@@ -634,6 +651,21 @@ for (const [name, node] of top) index += `    this.${name} = new ${node.classNam
 index += `  }\n}\n`;
 writeFileSync(join(OUT, 'index.ts'), index);
 
+// The `x-fz-locality` labels, as a table of distinct labels and the index of each route's one.
+const localityTags: string[] = [];
+const routeLocality: string[] = [];
+for (const operation of [...operations].sort((a, b) => a.path.localeCompare(b.path) || a.method.localeCompare(b.method))) {
+  if (!operation.locality) continue;
+  const tag = JSON.stringify(Object.fromEntries(LOCALITY_FIELDS.map((field) => [field, operation.locality![field]])));
+  let at = localityTags.indexOf(tag);
+  if (at < 0) at = localityTags.push(tag) - 1;
+  routeLocality.push(`  ${JSON.stringify(`${operation.method} ${operation.path}`)}: ${at},`);
+}
+writeFileSync(
+  join(OUT, 'locality.ts'),
+  `${HEADER}/* eslint-disable */\nimport type { OperationLocality } from '../core/locality.js';\n\n/** @internal Distinct \`x-fz-locality\` labels. */\nexport const LOCALITY_TAGS: readonly OperationLocality[] = [\n${localityTags.map((tag) => `  ${tag},`).join('\n')}\n] as OperationLocality[];\n\n/** @internal \`METHOD /path\` of each labelled operation to its label in \`LOCALITY_TAGS\`. */\nexport const ROUTE_LOCALITY: Readonly<Record<string, number>> = {\n${routeLocality.join('\n')}\n};\n`,
+);
+
 let reference = `# Referência da API\n\nGerado por \`scripts/generate.ts\` a partir do OpenAPI do gateway (versão \`${spec.info?.version ?? '?'}\`).\n`;
 reference += `${operations.length} operações. \`fz\` é uma instância de \`Ferrazio\`. Métodos com \`*All\` percorrem todas as páginas.\n`;
 const sorted = [...operations].sort((a, b) => a.namespace.join('.').localeCompare(b.namespace.join('.')) || a.name.localeCompare(b.name));
@@ -663,10 +695,11 @@ writeFileSync(
       namespace: operation.namespace,
       name: operation.name,
       paginated: operation.pageField !== undefined,
+      ...(operation.locality ? { locality: operation.locality } : {}),
     })),
     null,
     1,
   )}\n`,
 );
 
-console.log(`${operations.length} operations, ${Object.keys(schemas).length} schemas, ${top.length} top-level resources, ${operations.filter((operation) => operation.pageField !== undefined).length} paginated`);
+console.log(`${operations.length} operations, ${Object.keys(schemas).length} schemas, ${top.length} top-level resources, ${operations.filter((operation) => operation.pageField !== undefined).length} paginated, ${routeLocality.length} with locality`);

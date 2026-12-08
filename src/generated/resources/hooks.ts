@@ -50,6 +50,7 @@ export class HooksResource extends Resource {
    * `RequestContext`, nunca do corpo. **Quando** entregar é decisão do fluxo, não deste cadastro.
    *
    * `POST /v1/hooks/subscriptions`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -68,6 +69,7 @@ export class HooksResource extends Resource {
    * visíveis** na auditoria, e não descartes silenciosos.
    *
    * `DELETE /v1/hooks/subscriptions/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da subscription
    * @param options Per-call overrides.
@@ -83,6 +85,7 @@ export class HooksResource extends Resource {
    * (anti-enumeração), nunca confirma existência cruzada.
    *
    * `GET /v1/hooks/subscriptions/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da subscription
    * @param options Per-call overrides.
@@ -99,6 +102,7 @@ export class HooksResource extends Resource {
    * tentativas mais recentes: o reenvio soma tentativas sem fim.
    *
    * `GET /v1/hooks/deliveries/{id}/attempts`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da entrega
    * @param options Per-call overrides.
@@ -115,6 +119,7 @@ export class HooksResource extends Resource {
    * tipo de evento, fato e fluxo são combináveis.
    *
    * `GET /v1/hooks/deliveries`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -140,6 +145,7 @@ export class HooksResource extends Resource {
    * exibição, os campos do `data` com exemplo e um corpo de exemplo (`sample`).
    *
    * `GET /v1/hooks/event-types`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -158,6 +164,7 @@ export class HooksResource extends Resource {
    * ROTAÇÃO: pode ocorrer a qualquer momento, sem aviso prévio. Ao receber um `kid` desconhecido ou uma assinatura que falha, busque este endpoint de novo (com cache e rate-limit) antes de descartar a entrega. Nunca fixe uma chave: fixe esta URL.
    *
    * `GET /v1/hooks/signing-keys`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -172,6 +179,7 @@ export class HooksResource extends Resource {
    * reenvia `next_page_token` em `page_token` para a próxima página (nunca o decodifica).
    *
    * `GET /v1/hooks/subscriptions`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -199,6 +207,7 @@ export class HooksResource extends Resource {
    * neste tenant para **outra** entrega responde `409`, e não 200 sem reenviar.
    *
    * `POST /v1/hooks/deliveries/{id}/replay`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da entrega
    * @param body Request body.
@@ -217,6 +226,7 @@ export class HooksResource extends Resource {
    * remove todos), e ausente deixa os gravados como estão.
    *
    * `PATCH /v1/hooks/subscriptions/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Snowflake da subscription
    * @param body Request body.

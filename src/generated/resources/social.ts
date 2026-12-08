@@ -36,6 +36,7 @@ export class SocialAiAgentsResource extends Resource {
    * menos uma conexão (`412`) e grava quem ligou e quando.
    *
    * `POST /v1/social/ai/agents/{id}/activate`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param options Per-call overrides.
@@ -51,6 +52,7 @@ export class SocialAiAgentsResource extends Resource {
    * conferidas no Social pelo serviço (existem e são da organização).
    *
    * `POST /v1/social/ai/agents`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -66,6 +68,7 @@ export class SocialAiAgentsResource extends Resource {
    * foi dito ao cliente.
    *
    * `DELETE /v1/social/ai/agents/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param options Per-call overrides.
@@ -80,6 +83,7 @@ export class SocialAiAgentsResource extends Resource {
    * Configuração, situação, conexões e quantos documentos há na base.
    *
    * `GET /v1/social/ai/agents/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param options Per-call overrides.
@@ -95,6 +99,7 @@ export class SocialAiAgentsResource extends Resource {
    * Marketing), por agente no atendimento e o total da janela.
    *
    * `GET /v1/social/ai/usage`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -110,6 +115,7 @@ export class SocialAiAgentsResource extends Resource {
    * vazio (e não `404`).
    *
    * `GET /v1/social/ai/profile`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -123,6 +129,7 @@ export class SocialAiAgentsResource extends Resource {
    * Nunca gravados voltam os padrões, com `customized` falso (e não `404`).
    *
    * `GET /v1/social/ai/settings`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -137,6 +144,7 @@ export class SocialAiAgentsResource extends Resource {
    * Os arquivados ficam numa lista à parte (`?archived=true`).
    *
    * `GET /v1/social/ai/agents`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -161,6 +169,7 @@ export class SocialAiAgentsResource extends Resource {
    * (aparado, sem repetição, dias em ordem).
    *
    * `PUT /v1/social/ai/profile`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -176,6 +185,7 @@ export class SocialAiAgentsResource extends Resource {
    * de retenção (de hora em hora), sem volta.
    *
    * `PUT /v1/social/ai/settings`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -195,6 +205,7 @@ export class SocialAiAgentsResource extends Resource {
    * `.../activate`.
    *
    * `POST /v1/social/ai/agents/{id}/status`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param body Request body.
@@ -211,6 +222,7 @@ export class SocialAiAgentsResource extends Resource {
    * agente: conexão de outro agente é `412`.
    *
    * `PUT /v1/social/ai/agents/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param body Request body.
@@ -238,6 +250,7 @@ export class SocialAiConversationsResource extends Resource {
    * quê, com base em quais documentos e por qual modelo. Mais novos primeiro.
    *
    * `GET /v1/social/ai/agents/{id}/turns`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param query Query string parameters.
@@ -264,6 +277,7 @@ export class SocialAiConversationsResource extends Resource {
    * tela guarda a conversa e a manda inteira a cada rodada em `history`.
    *
    * `POST /v1/social/ai/agents/{id}/simulate`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param body Request body.
@@ -298,6 +312,7 @@ export class SocialAiKnowledgeResource extends Resource {
    * `DOCUMENT_BODY_LIMIT_BYTES`.
    *
    * `POST /v1/social/ai/agents/{id}/documents`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param body Request body.
@@ -314,6 +329,7 @@ export class SocialAiKnowledgeResource extends Resource {
    * turnos que já os citaram guardam só o nome do documento.
    *
    * `DELETE /v1/social/ai/documents/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do documento (Snowflake)
    * @param options Per-call overrides.
@@ -330,6 +346,7 @@ export class SocialAiKnowledgeResource extends Resource {
    * dele. Enquanto o documento está `processing` o Markdown vem vazio.
    *
    * `GET /v1/social/ai/agents/{id}/documents/{doc_id}/markdown`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param docId ID do documento (Snowflake)
@@ -348,6 +365,7 @@ export class SocialAiKnowledgeResource extends Resource {
    * `Content-Disposition` e o `Content-Length` do download do Files.
    *
    * `GET /v1/social/ai/agents/{id}/documents/{doc_id}/original`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param docId ID do documento (Snowflake)
@@ -364,6 +382,7 @@ export class SocialAiKnowledgeResource extends Resource {
    * extraídos e em quantos trechos ele foi cortado.
    *
    * `GET /v1/social/ai/agents/{id}/documents`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param query Query string parameters.
@@ -392,6 +411,7 @@ export class SocialAiKnowledgeResource extends Resource {
    * passar). A resposta traz o Markdown como ficou guardado.
    *
    * `PUT /v1/social/ai/agents/{id}/documents/{doc_id}/markdown`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param docId ID do documento (Snowflake)
@@ -412,6 +432,7 @@ export class SocialAiKnowledgeResource extends Resource {
    * texto como da empresa; o serviço grava quem foi e quando.
    *
    * `POST /v1/social/ai/agents/{id}/documents/{doc_id}/release`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param docId ID do documento (Snowflake)
@@ -429,6 +450,7 @@ export class SocialAiKnowledgeResource extends Resource {
    * chama o modelo de linguagem e não muda nada.
    *
    * `POST /v1/social/ai/agents/{id}/search`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do agente (Snowflake)
    * @param body Request body.
@@ -471,6 +493,7 @@ export class SocialBotRulesResource extends Resource {
    * obrigatória; a pública só sai depois dela.
    *
    * `POST /v1/social/bot/rules`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -485,6 +508,7 @@ export class SocialBotRulesResource extends Resource {
    * Os disparos já registrados ficam: são a trilha do que foi enviado.
    *
    * `DELETE /v1/social/bot/rules/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da regra (Snowflake)
    * @param options Per-call overrides.
@@ -499,6 +523,7 @@ export class SocialBotRulesResource extends Resource {
    * A regra de outra organização responde `404`, igual à que não existe.
    *
    * `GET /v1/social/bot/rules/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da regra (Snowflake)
    * @param options Per-call overrides.
@@ -517,6 +542,7 @@ export class SocialBotRulesResource extends Resource {
    * ficam, e o id de uma regra de outra organização devolve página vazia.
    *
    * `GET /v1/social/bot/rules/{id}/firings`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da regra (Snowflake)
    * @param query Query string parameters.
@@ -542,6 +568,7 @@ export class SocialBotRulesResource extends Resource {
    * empate, a mais antiga. Só a primeira regra ligada que casa dispara.
    *
    * `GET /v1/social/bot/rules`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -569,6 +596,7 @@ export class SocialBotRulesResource extends Resource {
    * "uma pessoa já respondeu" dependem de uma interação real e ficam de fora.
    *
    * `POST /v1/social/bot/test`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -584,6 +612,7 @@ export class SocialBotRulesResource extends Resource {
    * e pausa. Campo ausente vale o padrão do contrato.
    *
    * `PUT /v1/social/bot/rules/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da regra (Snowflake)
    * @param body Request body.
@@ -657,6 +686,7 @@ export class SocialHelpdeskResource extends Resource {
    * primeira resposta do prazo.
    *
    * `POST /v1/social/helpdesk/tickets/{id}/entries`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do chamado (Snowflake)
    * @param body Request body.
@@ -672,6 +702,7 @@ export class SocialHelpdeskResource extends Resource {
    * Nasce em rascunho, a não ser que o corpo peça publicado.
    *
    * `POST /v1/social/helpdesk/articles`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -687,6 +718,7 @@ export class SocialHelpdeskResource extends Resource {
    * sem prazo.
    *
    * `POST /v1/social/helpdesk/categories`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -701,6 +733,7 @@ export class SocialHelpdeskResource extends Resource {
    * Apaga de vez.
    *
    * `DELETE /v1/social/helpdesk/articles/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do artigo (Snowflake)
    * @param options Per-call overrides.
@@ -715,6 +748,7 @@ export class SocialHelpdeskResource extends Resource {
    * Inclui rascunho; a tela decide o que mostrar a quem.
    *
    * `GET /v1/social/helpdesk/articles/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do artigo (Snowflake)
    * @param options Per-call overrides.
@@ -730,6 +764,7 @@ export class SocialHelpdeskResource extends Resource {
    * estourou.
    *
    * `GET /v1/social/helpdesk/tickets/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do chamado (Snowflake)
    * @param options Per-call overrides.
@@ -746,6 +781,7 @@ export class SocialHelpdeskResource extends Resource {
    * quem chama.
    *
    * `GET /v1/social/helpdesk/tickets/by-protocol/{protocol}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param protocol Protocolo (ano seguido de seis dígitos)
    * @param options Per-call overrides.
@@ -761,6 +797,7 @@ export class SocialHelpdeskResource extends Resource {
    * em português, que acha pela raiz da palavra.
    *
    * `GET /v1/social/helpdesk/articles`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -785,6 +822,7 @@ export class SocialHelpdeskResource extends Resource {
    * categoria traz os prazos de primeira resposta e de solução, em minutos.
    *
    * `GET /v1/social/helpdesk/categories`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -800,6 +838,7 @@ export class SocialHelpdeskResource extends Resource {
    * categoria e atendente, com quem fez.
    *
    * `GET /v1/social/helpdesk/tickets/{id}/entries`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do chamado (Snowflake)
    * @param query Query string parameters.
@@ -826,6 +865,7 @@ export class SocialHelpdeskResource extends Resource {
    * chamado diz se estourou o prazo.
    *
    * `GET /v1/social/helpdesk/tickets`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -850,6 +890,7 @@ export class SocialHelpdeskResource extends Resource {
    * nome de quem pediu e o atendente da conversa.
    *
    * `POST /v1/social/helpdesk/tickets`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -865,6 +906,7 @@ export class SocialHelpdeskResource extends Resource {
    * Nota de 1 a 5 e comentário opcional.
    *
    * `POST /v1/social/helpdesk/tickets/{id}/rating`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do chamado (Snowflake)
    * @param body Request body.
@@ -881,6 +923,7 @@ export class SocialHelpdeskResource extends Resource {
    * Substitui título, corpo, estado e categoria de uma vez.
    *
    * `PUT /v1/social/helpdesk/articles/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do artigo (Snowflake)
    * @param body Request body.
@@ -899,6 +942,7 @@ export class SocialHelpdeskResource extends Resource {
    * antigos.
    *
    * `PUT /v1/social/helpdesk/categories/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da categoria (Snowflake)
    * @param body Request body.
@@ -916,6 +960,7 @@ export class SocialHelpdeskResource extends Resource {
    * 412. Trocar a categoria recalcula o prazo a partir da abertura.
    *
    * `PATCH /v1/social/helpdesk/tickets/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do chamado (Snowflake)
    * @param body Request body.
@@ -936,6 +981,7 @@ export class SocialPublicResource extends Resource {
    * pergunta a cada poucos segundos.
    *
    * `GET /v1/social/public/connection-link` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `x-social-link` (required).
    */
@@ -950,6 +996,7 @@ export class SocialPublicResource extends Resource {
    * com o número do aparelho, código de pareamento.
    *
    * `POST /v1/social/public/connection-link/start` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-social-link` (required).
@@ -1179,6 +1226,7 @@ export class SocialResource extends Resource {
    * ⚠️ **Nunca sai para o contato.**
    *
    * `POST /v1/social/conversations/{id}/notes`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -1195,6 +1243,7 @@ export class SocialResource extends Resource {
    * não tira do arquivo; só `DELETE` devolve.
    *
    * `PUT /v1/social/conversations/{id}/archive`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param options Per-call overrides.
@@ -1218,6 +1267,7 @@ export class SocialResource extends Resource {
    * cliente do que duas respostas.
    *
    * `POST /v1/social/conversations/{id}/assign`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -1234,6 +1284,7 @@ export class SocialResource extends Resource {
    * rota pública de volta, que a leva de novo para a tela de Conexões.
    *
    * `POST /v1/social/connections/{id}/meta-login`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao (Instagram ou Pagina do Facebook)
    * @param options Per-call overrides.
@@ -1248,6 +1299,7 @@ export class SocialResource extends Resource {
    * Pode ser repetido sem efeito novo.
    *
    * `DELETE /v1/social/connections/{id}/instagram-login/{login_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao instagram_session
    * @param loginId Id do login
@@ -1264,6 +1316,7 @@ export class SocialResource extends Resource {
    * guardada.
    *
    * `DELETE /v1/social/instagram-session/login/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do login
    * @param options Per-call overrides.
@@ -1280,6 +1333,7 @@ export class SocialResource extends Resource {
    * apagar do perfil é na rede.
    *
    * `POST /v1/social/posts/{id}/cancel`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do post
    * @param query Query string parameters.
@@ -1298,6 +1352,7 @@ export class SocialResource extends Resource {
    * resposta.
    *
    * `POST /v1/social/connections/{id}/whatsapp-signup`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao whatsapp_cloud
    * @param body Request body.
@@ -1316,6 +1371,7 @@ export class SocialResource extends Resource {
    * um teto alto para um chip novo.
    *
    * `POST /v1/social/connections`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1333,6 +1389,7 @@ export class SocialResource extends Resource {
    * `#rrggbb`.
    *
    * `POST /v1/social/labels`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1358,6 +1415,7 @@ export class SocialResource extends Resource {
    * criar outro.
    *
    * `POST /v1/social/posts`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -1374,6 +1432,7 @@ export class SocialResource extends Resource {
    * **uma vez**; depois só o hash existe.
    *
    * `POST /v1/social/connections/{id}/public-links`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param body Request body.
@@ -1390,6 +1449,7 @@ export class SocialResource extends Resource {
    * e `POST /v1/social/templates/{id}/refresh` consulta quando ele não trouxe.
    *
    * `POST /v1/social/connections/{id}/templates`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param body Request body.
@@ -1408,6 +1468,7 @@ export class SocialResource extends Resource {
    * cairiam junto. Tirar de operação é `POST /v1/social/connections/{id}/unlink`.
    *
    * `DELETE /v1/social/connections/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param options Per-call overrides.
@@ -1423,6 +1484,7 @@ export class SocialResource extends Resource {
    * Idempotente.
    *
    * `DELETE /v1/social/instagram-session/{account_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param accountId A conta do pool
    * @param options Per-call overrides.
@@ -1438,6 +1500,7 @@ export class SocialResource extends Resource {
    * etiqueta é do presente da operação, não do que foi dito.
    *
    * `DELETE /v1/social/labels/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da etiqueta
    * @param options Per-call overrides.
@@ -1453,6 +1516,7 @@ export class SocialResource extends Resource {
    * sem o texto e sem as menções.
    *
    * `DELETE /v1/social/notes/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da nota
    * @param options Per-call overrides.
@@ -1469,6 +1533,7 @@ export class SocialResource extends Resource {
    * pode mudar depois.
    *
    * `DELETE /v1/social/quick-replies/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da resposta pronta
    * @param options Per-call overrides.
@@ -1485,6 +1550,7 @@ export class SocialResource extends Resource {
    * tinha sido avisado por esta nota não é de novo.
    *
    * `PATCH /v1/social/notes/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da nota
    * @param body Request body.
@@ -1506,6 +1572,7 @@ export class SocialResource extends Resource {
    * botão da tela.
    *
    * `POST /v1/social/connections/{id}/warmup`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param options Per-call overrides.
@@ -1526,6 +1593,7 @@ export class SocialResource extends Resource {
    * pessoa é recusada com o mesmo 404 do bilhete vencido.
    *
    * `POST /v1/social/meta-logins/{id}/finish`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do login, como veio em ?meta_login=
    * @param body Request body.
@@ -1543,6 +1611,7 @@ export class SocialResource extends Resource {
    * recebido é trazido do provider para o cofre antes de sair.
    *
    * `POST /v1/social/messages/{id}/forward`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem a encaminhar
    * @param body Request body.
@@ -1559,6 +1628,7 @@ export class SocialResource extends Resource {
    * confirmaria a existência de um número alheio.
    *
    * `GET /v1/social/connections/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param query Query string parameters.
@@ -1574,6 +1644,7 @@ export class SocialResource extends Resource {
    * Igual ao do pool, mas só alcança o login aberto por esta conexão.
    *
    * `GET /v1/social/connections/{id}/instagram-login/{login_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao instagram_session
    * @param loginId Id do login
@@ -1592,6 +1663,7 @@ export class SocialResource extends Resource {
    * milhares delas e ninguém abre a tela para ler todas.
    *
    * `GET /v1/social/conversations/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param options Per-call overrides.
@@ -1607,6 +1679,7 @@ export class SocialResource extends Resource {
    * mudou. Sem pergunta por um minuto, o login é dado por abandonado.
    *
    * `GET /v1/social/instagram-session/login/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do login
    * @param query Query string parameters.
@@ -1625,6 +1698,7 @@ export class SocialResource extends Resource {
    * espera pareceria erro.
    *
    * `GET /v1/social/connections/{id}/link`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param options Per-call overrides.
@@ -1639,6 +1713,7 @@ export class SocialResource extends Resource {
    * Os bytes saem por `get_message_media_content`.
    *
    * `GET /v1/social/messages/{id}/media`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem
    * @param options Per-call overrides.
@@ -1656,6 +1731,7 @@ export class SocialResource extends Resource {
    * enviado, e o recebido antes desta regra) sai de lá pelo mesmo caminho.
    *
    * `GET /v1/social/messages/{id}/media/content`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem
    * @param options Per-call overrides.
@@ -1671,6 +1747,7 @@ export class SocialResource extends Resource {
    * conexão, as permissões que faltaram e o motivo da falha, se houve.
    *
    * `GET /v1/social/meta-logins/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do login
    * @param options Per-call overrides.
@@ -1687,6 +1764,7 @@ export class SocialResource extends Resource {
    * sem despedida.
    *
    * `GET /v1/social/opt-out`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1701,6 +1779,7 @@ export class SocialResource extends Resource {
    * tentativas e, quando a fila desistiu, o motivo. O id do contêiner na Meta não sai daqui.
    *
    * `GET /v1/social/posts/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do post
    * @param options Per-call overrides.
@@ -1716,6 +1795,7 @@ export class SocialResource extends Resource {
    * pelo que o provider diz: pelo webhook ou pela releitura.
    *
    * `GET /v1/social/templates/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do template
    * @param options Per-call overrides.
@@ -1732,6 +1812,7 @@ export class SocialResource extends Resource {
    * estará pronto.
    *
    * `GET /v1/social/connections/{id}/warmup`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param options Per-call overrides.
@@ -1747,6 +1828,7 @@ export class SocialResource extends Resource {
    * o SDK da Meta precisa no navegador. O segredo do App nunca sai daqui.
    *
    * `GET /v1/social/whatsapp-signup`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1761,6 +1843,7 @@ export class SocialResource extends Resource {
    * nova não desfaz; só `DELETE` devolve.
    *
    * `PUT /v1/social/conversations/{id}/ignore`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param options Per-call overrides.
@@ -1782,6 +1865,7 @@ export class SocialResource extends Resource {
    * o número melhorar quanto pior fosse o atendimento.
    *
    * `GET /v1/social/inbox/sla`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1798,6 +1882,7 @@ export class SocialResource extends Resource {
    * justamente o que se perde.
    *
    * `DELETE /v1/social/connections/{id}/warmup`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param options Per-call overrides.
@@ -1814,6 +1899,7 @@ export class SocialResource extends Resource {
    * reconhece pela referência do contato.
    *
    * `POST /v1/social/conversations/{id}/person`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -1830,6 +1916,7 @@ export class SocialResource extends Resource {
    * expirou.
    *
    * `GET /v1/social/connections/{id}/events`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param query Query string parameters.
@@ -1855,6 +1942,7 @@ export class SocialResource extends Resource {
    * status (`/events`), é o painel da conexão.
    *
    * `GET /v1/social/connections/{id}/health`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param query Query string parameters.
@@ -1882,6 +1970,7 @@ export class SocialResource extends Resource {
    * que** um número parou sem ter que abrir a conexão.
    *
    * `GET /v1/social/connections`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1908,6 +1997,7 @@ export class SocialResource extends Resource {
    * ainda aconteceu hoje, e some do topo quem só recebeu resposta ontem.
    *
    * `GET /v1/social/conversations`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1932,6 +2022,7 @@ export class SocialResource extends Resource {
    * não conectou nenhuma.
    *
    * `GET /v1/social/instagram-session`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1946,6 +2037,7 @@ export class SocialResource extends Resource {
    * resolve sem resposta nenhuma. Por isso fila própria, e não uma aba do inbox.
    *
    * `GET /v1/social/interactions`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1970,6 +2062,7 @@ export class SocialResource extends Resource {
    * `URGENTE` e `Urgente ` na mesma fila, e o filtro para de significar algo.
    *
    * `GET /v1/social/labels`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1985,6 +2078,7 @@ export class SocialResource extends Resource {
    * no incidente em que o atendente mais precisa dela em ordem.
    *
    * `GET /v1/social/conversations/{id}/messages`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param query Query string parameters.
@@ -2011,6 +2105,7 @@ export class SocialResource extends Resource {
    * precisa saber o que a equipe combinou com o contato.
    *
    * `GET /v1/social/conversations/{id}/notes`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param query Query string parameters.
@@ -2036,6 +2131,7 @@ export class SocialResource extends Resource {
    * e se a legenda é proibida, opcional ou obrigatória. A regra é do serviço; a tela só lê.
    *
    * `GET /v1/social/connections/{id}/post-formats`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param options Per-call overrides.
@@ -2053,6 +2149,7 @@ export class SocialResource extends Resource {
    * conexão e está no estado pedido.
    *
    * `GET /v1/social/posts`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2077,6 +2174,7 @@ export class SocialResource extends Resource {
    * revogar o que estiver aberto.
    *
    * `GET /v1/social/connections/{id}/public-links`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param options Per-call overrides.
@@ -2093,6 +2191,7 @@ export class SocialResource extends Resource {
    * inteira para montar o seletor.
    *
    * `GET /v1/social/quick-replies`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -2107,6 +2206,7 @@ export class SocialResource extends Resource {
    * conexão. A recomendação é do serviço, não daqui.
    *
    * `GET /v1/social/send-routes`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2123,6 +2223,7 @@ export class SocialResource extends Resource {
    * não reabre a porta, que é justamente o ponto de existir esta lista.
    *
    * `GET /v1/social/suppressions`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2147,6 +2248,7 @@ export class SocialResource extends Resource {
    * Cada um traz o estado que o provider deu, e o motivo quando recusou.
    *
    * `GET /v1/social/connections/{id}/templates`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param query Query string parameters.
@@ -2174,6 +2276,7 @@ export class SocialResource extends Resource {
    * a falha do recibo não vira erro, porque a marcação já foi feita.
    *
    * `POST /v1/social/conversations/{id}/read`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -2191,6 +2294,7 @@ export class SocialResource extends Resource {
    * campos saem com os nomes que ela exige (`confirmation_code` e `url`).
    *
    * `POST /v1/social/meta/data-deletion` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2208,6 +2312,7 @@ export class SocialResource extends Resource {
    * morto só rende erro e contagem de abuso contra o app.
    *
    * `POST /v1/social/meta/deauthorize` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2226,6 +2331,7 @@ export class SocialResource extends Resource {
    * troca é `finish_meta_login`, com a sessão de quem abriu o login.
    *
    * `GET /v1/social/meta-login/callback` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2242,6 +2348,7 @@ export class SocialResource extends Resource {
    * primeiro sumiu. `delete` é irreversível no provider.
    *
    * `POST /v1/social/interactions/{id}/moderate`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da interacao
    * @param body Request body.
@@ -2259,6 +2366,7 @@ export class SocialResource extends Resource {
    * contador de quem pediu. Pedir de novo troca o prazo.
    *
    * `PUT /v1/social/conversations/{id}/mute`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -2276,6 +2384,7 @@ export class SocialResource extends Resource {
    * número devolve a mesma conversa.
    *
    * `POST /v1/social/conversations`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2293,6 +2402,7 @@ export class SocialResource extends Resource {
    * que o provider desconfiou dela.
    *
    * `POST /v1/social/connections/{id}/pause`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param body Request body.
@@ -2311,6 +2421,7 @@ export class SocialResource extends Resource {
    * pediu exclusão de dados.
    *
    * `GET /v1/social/meta/data-deletion/{code}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código de confirmação devolvido no pedido
    * @param options Per-call overrides.
@@ -2327,6 +2438,7 @@ export class SocialResource extends Resource {
    * reagir de novo troca. Recusada pelo provider, a reação volta à de antes.
    *
    * `PUT /v1/social/messages/{id}/reaction`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem (recebida)
    * @param body Request body.
@@ -2345,6 +2457,7 @@ export class SocialResource extends Resource {
    * "não é nosso" de "falhou", e reentregaria para sempre.
    *
    * `POST /v1/social/webhooks/{provider}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param provider `meta` | `telegram`
    * @param body Request body.
@@ -2361,6 +2474,7 @@ export class SocialResource extends Resource {
    * ficaria "em análise" na tela e o envio recusaria o que já foi liberado.
    *
    * `POST /v1/social/templates/{id}/refresh`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do template
    * @param options Per-call overrides.
@@ -2376,6 +2490,7 @@ export class SocialResource extends Resource {
    * `react_to_message`: o cliente deixa de ver a reação da conexão.
    *
    * `DELETE /v1/social/messages/{id}/reaction`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem (recebida)
    * @param options Per-call overrides.
@@ -2391,6 +2506,7 @@ export class SocialResource extends Resource {
    * na cota nem no aquecimento: é só o rótulo que a equipe vê nas telas.
    *
    * `PATCH /v1/social/connections/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param body Request body.
@@ -2409,6 +2525,7 @@ export class SocialResource extends Resource {
    * conversa.
    *
    * `POST /v1/social/messages/{id}/reply-private`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem recebida no grupo
    * @param body Request body.
@@ -2431,6 +2548,7 @@ export class SocialResource extends Resource {
    * vez de publicar de novo.
    *
    * `POST /v1/social/interactions/{id}/reply`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da interacao
    * @param body Request body.
@@ -2449,6 +2567,7 @@ export class SocialResource extends Resource {
    * cliente. O operador pode pausar mais, nunca menos.
    *
    * `POST /v1/social/connections/{id}/resume`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param options Per-call overrides.
@@ -2464,6 +2583,7 @@ export class SocialResource extends Resource {
    * fica no fio, marcada como apagada. Recusado pelo provider, a marca sai.
    *
    * `DELETE /v1/social/messages/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem (enviada por nos)
    * @param options Per-call overrides.
@@ -2479,6 +2599,7 @@ export class SocialResource extends Resource {
    * A revogação é definitiva: para abrir de novo, gere outro link.
    *
    * `DELETE /v1/social/public-links/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do link publico
    * @param options Per-call overrides.
@@ -2496,6 +2617,7 @@ export class SocialResource extends Resource {
    * até 10.
    *
    * `PUT /v1/social/instagram-session`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2513,6 +2635,7 @@ export class SocialResource extends Resource {
    * no WhatsApp. Com despedida, ela sai uma vez antes do bloqueio valer.
    *
    * `PUT /v1/social/opt-out`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2529,6 +2652,7 @@ export class SocialResource extends Resource {
    * deixaria dois textos disputando a mesma tecla.
    *
    * `POST /v1/social/quick-replies`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2546,6 +2670,7 @@ export class SocialResource extends Resource {
    * não muda de hora.
    *
    * `POST /v1/social/posts/{id}/schedule`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do post
    * @param body Request body.
@@ -2562,6 +2687,7 @@ export class SocialResource extends Resource {
    * que ele ofereceu; o token da Página nunca volta na resposta.
    *
    * `POST /v1/social/meta-logins/{id}/select`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do login
    * @param body Request body.
@@ -2577,6 +2703,7 @@ export class SocialResource extends Resource {
    * Vão no corpo, e não na query, porque o texto é a senha da conta.
    *
    * `POST /v1/social/connections/{id}/instagram-login/{login_id}/input`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao instagram_session
    * @param loginId Id do login
@@ -2594,6 +2721,7 @@ export class SocialResource extends Resource {
    * já terminou responde 409.
    *
    * `POST /v1/social/instagram-session/login/{id}/input`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do login
    * @param body Request body.
@@ -2614,6 +2742,7 @@ export class SocialResource extends Resource {
    * queimando exatamente o número que a cota protege.
    *
    * `POST /v1/social/conversations/{id}/messages`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -2631,6 +2760,7 @@ export class SocialResource extends Resource {
    * número de circulação não é necessariamente quem decide quanto ele aguenta.
    *
    * `PUT /v1/social/connections/{id}/caps`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param body Request body.
@@ -2646,6 +2776,7 @@ export class SocialResource extends Resource {
    * Junto vão o encerramento por inatividade e a meta de primeira resposta.
    *
    * `PUT /v1/social/connections/{id}/service`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param body Request body.
@@ -2662,6 +2793,7 @@ export class SocialResource extends Resource {
    * `usages_updated_at`).
    *
    * `PUT /v1/social/connections/{id}/usages`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param body Request body.
@@ -2680,6 +2812,7 @@ export class SocialResource extends Resource {
    * mudou o quê. Lista vazia tira todas.
    *
    * `PUT /v1/social/conversations/{id}/labels`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -2697,6 +2830,7 @@ export class SocialResource extends Resource {
    * para uma conversa fora da fila padrão, e ninguém veria.
    *
    * `POST /v1/social/conversations/{id}/status`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -2713,6 +2847,7 @@ export class SocialResource extends Resource {
    * o começo da contagem se ele voltar depois.
    *
    * `PUT /v1/social/connections/{id}/warmup/paused`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param body Request body.
@@ -2730,6 +2865,7 @@ export class SocialResource extends Resource {
    * tarde apagaria conversas que os pares já estão esperando.
    *
    * `PUT /v1/social/connections/{id}/warmup/target`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param body Request body.
@@ -2749,6 +2885,7 @@ export class SocialResource extends Resource {
    * marcado.
    *
    * `PUT /v1/social/connections/{id}/warmup/window`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param body Request body.
@@ -2768,6 +2905,7 @@ export class SocialResource extends Resource {
    * por organização de cada vez: abrir outro encerra o anterior.
    *
    * `POST /v1/social/connections/{id}/instagram-login`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao instagram_session
    * @param body Request body.
@@ -2786,6 +2924,7 @@ export class SocialResource extends Resource {
    * teclas pelo `input`.
    *
    * `POST /v1/social/instagram-session/login`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2803,6 +2942,7 @@ export class SocialResource extends Resource {
    * ⚠️ A `credential` entra por aqui e **nunca** volta em leitura nenhuma.
    *
    * `POST /v1/social/connections/{id}/link`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param body Request body.
@@ -2821,6 +2961,7 @@ export class SocialResource extends Resource {
    * relê pela rota de leitura. Reconecte com o `Last-Event-ID`.
    *
    * `GET /v1/social/inbox/stream`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `Last-Event-ID`.
    */
@@ -2836,6 +2977,7 @@ export class SocialResource extends Resource {
    * webhook ou pela releitura.
    *
    * `POST /v1/social/templates/{id}/submit`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do template
    * @param options Per-call overrides.
@@ -2856,6 +2998,7 @@ export class SocialResource extends Resource {
    * prova de quando a pessoa pediu.
    *
    * `POST /v1/social/suppressions`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2871,6 +3014,7 @@ export class SocialResource extends Resource {
    * conversa que não estava arquivada não é erro.
    *
    * `DELETE /v1/social/conversations/{id}/archive`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param options Per-call overrides.
@@ -2886,6 +3030,7 @@ export class SocialResource extends Resource {
    * volta à caixa. Pedir para uma conversa que não estava ignorada não é erro.
    *
    * `DELETE /v1/social/conversations/{id}/ignore`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param options Per-call overrides.
@@ -2903,6 +3048,7 @@ export class SocialResource extends Resource {
    * `reauth_required`, pronta para receber outro aparelho.
    *
    * `POST /v1/social/connections/{id}/unlink`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conexao
    * @param options Per-call overrides.
@@ -2918,6 +3064,7 @@ export class SocialResource extends Resource {
    * ela.
    *
    * `DELETE /v1/social/conversations/{id}/person`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param options Per-call overrides.
@@ -2933,6 +3080,7 @@ export class SocialResource extends Resource {
    * não muda. Pedir para uma conversa que não estava silenciada não é erro.
    *
    * `DELETE /v1/social/conversations/{id}/mute`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param options Per-call overrides.
@@ -2948,6 +3096,7 @@ export class SocialResource extends Resource {
    * devolve o que o serviço decidir.
    *
    * `GET /v1/social/webhooks/{provider}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param provider `meta`
    * @param query Query string parameters.

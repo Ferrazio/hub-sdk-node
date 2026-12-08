@@ -74,7 +74,10 @@ export interface ClientOptions {
    * clear text: use it only on a network you trust.
    */
   allowInsecureHttp?: boolean;
-  /** Per-attempt timeout in milliseconds. Default 30000. `0` disables it. */
+  /**
+   * Per-attempt timeout in milliseconds, up to the end of the response body.
+   * Default 30000. `0` disables it.
+   */
   timeout?: number;
   /** How many times a failed request is retried. Default 2. */
   maxRetries?: number;
@@ -241,48 +244,60 @@ export class HttpClient {
 
     for (let attempt = 0; ; attempt++) {
       const last = attempt >= maxRetries;
-      let response: Response;
+      let current: Attempt;
       try {
-        response = await this.attempt(url, { method, headers, body, redirect: spec.redirect }, timeout, options.signal);
+        current = await this.attempt(url, { method, headers, body, redirect: spec.redirect }, timeout, options.signal);
       } catch (error) {
         if (error instanceof FerrazioAbortError || last || !canRepeat) throw error;
         await sleep(backoff(attempt), options.signal);
         continue;
       }
+      const { response } = current;
+      // The timeout and the caller's signal stay armed until the body is read.
+      try {
+        if (response.ok) {
+          try {
+            return (await decode(response, spec.responseType ?? 'json')) as T;
+          } catch (error) {
+            throw error instanceof FerrazioError ? error : current.fail(error, 'read');
+          }
+        }
+        if (spec.redirect === 'manual' && response.status >= 300 && response.status < 400) return response as T;
 
-      if (response.ok) return (await decode(response, spec.responseType ?? 'json')) as T;
-      if (spec.redirect === 'manual' && response.status >= 300 && response.status < 400) return response as T;
-
-      const retryAfter = parseRetryAfter(response.headers.get('retry-after'));
-      const waitMs = retryAfter !== undefined ? retryAfter * 1000 : backoff(attempt);
-      // 429 is refused before any handler runs, so it is safe for every method.
-      const retryable =
-        replayable &&
-        waitMs <= this.maxRetryAfter &&
-        (response.status === 429 || (canRepeat && ([502, 503, 504].includes(response.status) || isEdgeStatus(response.status))));
-      if (provider?.refresh && bearer && !renewed && replayable && response.status === 401) {
-        const errorBody = await readErrorBody(response);
-        if (isRecord(errorBody) && errorBody.code === 'token_expired') {
-          renewed = true;
-          bearer = await this.renew(provider, bearer);
-          headers.set('authorization', `Bearer ${bearer}`);
-          attempt--;
+        const retryAfter = parseRetryAfter(response.headers.get('retry-after'));
+        const waitMs = retryAfter !== undefined ? retryAfter * 1000 : backoff(attempt);
+        // 429 is refused before any handler runs, so it is safe for every method.
+        const retryable =
+          replayable &&
+          waitMs <= this.maxRetryAfter &&
+          (response.status === 429 || (canRepeat && ([502, 503, 504].includes(response.status) || isEdgeStatus(response.status))));
+        if (provider?.refresh && bearer && !renewed && replayable && response.status === 401) {
+          const errorBody = await readErrorBody(response);
+          if (isRecord(errorBody) && errorBody.code === 'token_expired') {
+            renewed = true;
+            bearer = await this.renew(provider, bearer);
+            headers.set('authorization', `Bearer ${bearer}`);
+            attempt--;
+            continue;
+          }
+          throw apiErrorFrom({ status: 401, method, path: spec.path, headers: response.headers, body: errorBody });
+        }
+        if (!last && retryable) {
+          await response.body?.cancel().catch(() => undefined);
+          current.finish();
+          await sleep(waitMs, options.signal);
           continue;
         }
-        throw apiErrorFrom({ status: 401, method, path: spec.path, headers: response.headers, body: errorBody });
+        throw apiErrorFrom({
+          status: response.status,
+          method,
+          path: spec.path,
+          headers: response.headers,
+          body: await readErrorBody(response),
+        });
+      } finally {
+        current.finish();
       }
-      if (!last && retryable) {
-        await response.body?.cancel().catch(() => undefined);
-        await sleep(waitMs, options.signal);
-        continue;
-      }
-      throw apiErrorFrom({
-        status: response.status,
-        method,
-        path: spec.path,
-        headers: response.headers,
-        body: await readErrorBody(response),
-      });
     }
   }
 
@@ -318,7 +333,7 @@ export class HttpClient {
     init: { method: string; headers: Headers; body: BodyInit | undefined; redirect?: 'follow' | 'manual' },
     timeout: number,
     signal: AbortSignal | undefined,
-  ): Promise<Response> {
+  ): Promise<Attempt> {
     if (signal?.aborted) throw new FerrazioAbortError('Request aborted by the caller.');
     const controller = new AbortController();
     let timedOut = false;
@@ -331,19 +346,32 @@ export class HttpClient {
         : undefined;
     const onAbort = () => controller.abort();
     signal?.addEventListener('abort', onAbort, { once: true });
+    const finish = () => {
+      if (timer) clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    };
+    const fail = (error: unknown, phase: 'connect' | 'read'): FerrazioError => {
+      if (timedOut) return new FerrazioTimeoutError(`Request timed out after ${timeout} ms.`, { cause: error });
+      if (signal?.aborted) return new FerrazioAbortError('Request aborted by the caller.', { cause: error });
+      const what = phase === 'connect' ? 'Could not reach' : 'Lost the connection while reading the response from';
+      return new FerrazioConnectionError(`${what} ${originOf(url)}: ${describe(error)}`, { cause: error });
+    };
     try {
       const requestInit: RequestInit & { duplex?: string } = { ...init, signal: controller.signal };
       if (isStream(init.body)) requestInit.duplex = 'half';
-      return await this.fetchImpl(url, requestInit);
+      return { response: await this.fetchImpl(url, requestInit), finish, fail };
     } catch (error) {
-      if (timedOut) throw new FerrazioTimeoutError(`Request timed out after ${timeout} ms.`, { cause: error });
-      if (signal?.aborted) throw new FerrazioAbortError('Request aborted by the caller.', { cause: error });
-      throw new FerrazioConnectionError(`Could not reach ${originOf(url)}: ${describe(error)}`, { cause: error });
-    } finally {
-      if (timer) clearTimeout(timer);
-      signal?.removeEventListener('abort', onAbort);
+      finish();
+      throw fail(error, 'connect');
     }
   }
+}
+
+/** One sent request whose timeout and abort listener live until `finish`. */
+interface Attempt {
+  response: Response;
+  finish(): void;
+  fail(error: unknown, phase: 'connect' | 'read'): FerrazioError;
 }
 
 /** Serializes a query object. Arrays repeat the key; null and undefined are dropped. */
@@ -428,8 +456,8 @@ async function decode(response: Response, responseType: ResponseType): Promise<u
  * the others (Node.js 20, Hermes on React Native) get the integers quoted
  * before parsing, with the same result.
  */
-export function parseJson(text: string): unknown {
-  if (REVIVER_HAS_SOURCE) {
+export function parseJson(text: string, reviverHasSource: boolean = REVIVER_HAS_SOURCE): unknown {
+  if (reviverHasSource) {
     return JSON.parse(text, function (this: unknown, _key: string, value: unknown, context?: { source?: string }) {
       if (typeof value === 'number' && !Number.isSafeInteger(value) && context?.source && /^-?\d+$/.test(context.source)) {
         return context.source;
@@ -440,10 +468,11 @@ export function parseJson(text: string): unknown {
   return JSON.parse(quoteUnsafeIntegers(text));
 }
 
-const REVIVER_HAS_SOURCE = (() => {
+/** Whether `parse` hands the source text of each value to the reviver (JSON.parse source text access). */
+export function reviverHasSource(parse: typeof JSON.parse = JSON.parse): boolean {
   let source: string | undefined;
   try {
-    JSON.parse('1', ((_key: string, value: unknown, context?: { source?: string }) => {
+    parse('1', ((_key: string, value: unknown, context?: { source?: string }) => {
       source = context?.source;
       return value;
     }) as (key: string, value: unknown) => unknown);
@@ -451,7 +480,9 @@ const REVIVER_HAS_SOURCE = (() => {
     return false;
   }
   return source === '1';
-})();
+}
+
+const REVIVER_HAS_SOURCE = reviverHasSource();
 
 /**
  * Wraps in quotes every integer literal of a JSON text that a `number` cannot
