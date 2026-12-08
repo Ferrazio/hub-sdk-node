@@ -131,6 +131,7 @@ export class ArchiveResource extends Resource {
    * Apaga as partes ja recebidas e libera a cota reservada.
    *
    * `DELETE /v1/archive/uploads/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da sessao
    * @param options Per-call overrides.
@@ -150,6 +151,7 @@ export class ArchiveResource extends Resource {
    * irmã da qual não faz parte.
    *
    * `POST /v1/archive/files/{id}/grants`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo
    * @param body Request body.
@@ -168,6 +170,7 @@ export class ArchiveResource extends Resource {
    * arquivo, sem criar outro.
    *
    * `POST /v1/archive/uploads/{id}/complete`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID da sessao
    * @param options Per-call overrides.
@@ -185,6 +188,7 @@ export class ArchiveResource extends Resource {
    * Sem `parent_id` a pasta nasce na raiz do cofre do tenant.
    *
    * `POST /v1/archive/folders`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -205,6 +209,7 @@ export class ArchiveResource extends Resource {
    * depois de uma liberação: é preciso criar link novo.
    *
    * `POST /v1/archive/files/{id}/share-links`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo
    * @param body Request body.
@@ -226,6 +231,7 @@ export class ArchiveResource extends Resource {
    * aqui: exige a rota de force.
    *
    * `DELETE /v1/archive/files/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo
    * @param options Per-call overrides.
@@ -242,6 +248,7 @@ export class ArchiveResource extends Resource {
    * a pasta não existe mais). As pastas saem.
    *
    * `DELETE /v1/archive/folders/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da pasta
    * @param options Per-call overrides.
@@ -268,6 +275,7 @@ export class ArchiveResource extends Resource {
    * varredura de conteúdo).
    *
    * `GET /v1/archive/files/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo
    * @param options Per-call overrides.
@@ -286,6 +294,7 @@ export class ArchiveResource extends Resource {
    * sessão fantasma não chega aqui.
    *
    * `GET /v1/archive/files/{id}/blocked-content`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo em quarentena
    * @param options Per-call overrides.
@@ -306,6 +315,7 @@ export class ArchiveResource extends Resource {
    * quem chama assume a consequência no registro de origem.
    *
    * `DELETE /v1/archive/files/{id}/force`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo gerenciado
    * @param options Per-call overrides.
@@ -324,6 +334,7 @@ export class ArchiveResource extends Resource {
    * mudança de acesso sem baixar o arquivo.
    *
    * `GET /v1/archive/files/{id}/meta`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo
    * @param options Per-call overrides.
@@ -338,6 +349,7 @@ export class ArchiveResource extends Resource {
    * "congelar após" e a Lixeira, com padrão e faixa, e as últimas mudanças.
    *
    * `GET /v1/archive/policies`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -353,6 +365,7 @@ export class ArchiveResource extends Resource {
    * `completed` (com `file`) ou `failed` (com `error_code`).
    *
    * `GET /v1/archive/uploads/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da sessao
    * @param options Per-call overrides.
@@ -368,6 +381,7 @@ export class ArchiveResource extends Resource {
    * notas fiscais, os PDFs que ela subiu).
    *
    * `GET /v1/archive/usage`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -386,6 +400,7 @@ export class ArchiveResource extends Resource {
    * removido de propósito, pela mesma razão que proíbe URL assinada ao cliente.
    *
    * `GET /v1/archive/vault`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -402,6 +417,7 @@ export class ArchiveResource extends Resource {
    * `vault.read`.
    *
    * `GET /v1/archive/vault-files/usage`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -420,6 +436,7 @@ export class ArchiveResource extends Resource {
    * pedir uma organização à qual o membro não pertence não lista nada.
    *
    * `GET /v1/archive/files`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -445,6 +462,7 @@ export class ArchiveResource extends Resource {
    * (com o aviso de risco) e excluir.
    *
    * `GET /v1/archive/files/blocked`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -472,6 +490,7 @@ export class ArchiveResource extends Resource {
    * libera espaço é a purga.
    *
    * `GET /v1/archive/files/trash`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -497,6 +516,7 @@ export class ArchiveResource extends Resource {
    * cresça com o tamanho do cofre.
    *
    * `GET /v1/archive/folders`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -515,6 +535,7 @@ export class ArchiveResource extends Resource {
    * enxerga pelo escopo, quem mais recebeu acesso e por qual exceção.
    *
    * `GET /v1/archive/files/{id}/grants`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo
    * @param options Per-call overrides.
@@ -535,6 +556,7 @@ export class ArchiveResource extends Resource {
    * operador.
    *
    * `GET /v1/archive/files/managed`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -561,6 +583,7 @@ export class ArchiveResource extends Resource {
    * excluiu ou apagou.
    *
    * `GET /v1/archive/files/trash/purges`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -591,6 +614,7 @@ export class ArchiveResource extends Resource {
    * plataforma, não ao Owner do tenant.
    *
    * `GET /v1/archive/quarantine`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -620,6 +644,7 @@ export class ArchiveResource extends Resource {
    * bastam os bytes mudarem ou uma revarredura piorar o veredito.
    *
    * `GET /v1/archive/quarantine/{id}/reviews`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo
    * @param query Query string parameters.
@@ -645,6 +670,7 @@ export class ArchiveResource extends Resource {
    * É pessoal por construção: não revela atividade de outros membros.
    *
    * `GET /v1/archive/files/recent`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -671,6 +697,7 @@ export class ArchiveResource extends Resource {
    * É o complemento de `GET /v1/archive/files`, que mistura os dois casos.
    *
    * `GET /v1/archive/files/shared`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -697,6 +724,7 @@ export class ArchiveResource extends Resource {
    * quantas portas o arquivo tem abertas antes de revogar alguma.
    *
    * `GET /v1/archive/files/{id}/share-links`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo
    * @param options Per-call overrides.
@@ -714,6 +742,7 @@ export class ArchiveResource extends Resource {
    * não permissão.
    *
    * `POST /v1/archive/files/{id}/move`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo
    * @param body Request body.
@@ -734,6 +763,7 @@ export class ArchiveResource extends Resource {
    * remoção acidental sempre tenha um passo de arrependimento antes.
    *
    * `DELETE /v1/archive/files/{id}/purge`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo na lixeira
    * @param options Per-call overrides.
@@ -750,6 +780,7 @@ export class ArchiveResource extends Resource {
    * a anterior.
    *
    * `PUT /v1/archive/uploads/{id}/parts/{index}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID da sessao
    * @param index Indice da parte, a partir de 0
@@ -772,6 +803,7 @@ export class ArchiveResource extends Resource {
    * concessão de outro tenant, e as duas respondem 404.
    *
    * `DELETE /v1/archive/files/{id}/grants/{grant_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo
    * @param grantId ID da concessão
@@ -788,6 +820,7 @@ export class ArchiveResource extends Resource {
    * políticas, concessões e links.
    *
    * `PATCH /v1/archive/folders/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da pasta
    * @param body Request body.
@@ -810,6 +843,7 @@ export class ArchiveResource extends Resource {
    * está aberto, sem criar outro.
    *
    * `POST /v1/archive/files/{id}/thaw-request`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo congelado
    * @param options Per-call overrides.
@@ -832,6 +866,7 @@ export class ArchiveResource extends Resource {
    * arquivo em quarentena não é servido.
    *
    * `GET /v1/archive/public/{token}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco do link público
    * @param options Per-call overrides.
@@ -848,6 +883,7 @@ export class ArchiveResource extends Resource {
    * for mídia da lista responde `415`.
    *
    * `GET /v1/archive/public/{token}/raw` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token do link público
    * @param options Per-call overrides.
@@ -866,6 +902,7 @@ export class ArchiveResource extends Resource {
    * restaurar.
    *
    * `POST /v1/archive/files/{id}/restore`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo na lixeira
    * @param options Per-call overrides.
@@ -884,6 +921,7 @@ export class ArchiveResource extends Resource {
    * voltam - o dono cria um link novo.
    *
    * `POST /v1/archive/quarantine/{id}/review`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo em quarentena
    * @param body Request body.
@@ -903,6 +941,7 @@ export class ArchiveResource extends Resource {
    * enxergava por sessão continua enxergando.
    *
    * `DELETE /v1/archive/files/{id}/share-links/{link_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo
    * @param linkId ID do link de compartilhamento
@@ -926,6 +965,7 @@ export class ArchiveResource extends Resource {
    * valendo e são geridas pelas rotas de grants.
    *
    * `PUT /v1/archive/files/{id}/access`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo
    * @param body Request body.
@@ -945,6 +985,7 @@ export class ArchiveResource extends Resource {
    * a contagem, sem gravar.
    *
    * `PUT /v1/archive/policies`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -962,6 +1003,7 @@ export class ArchiveResource extends Resource {
    * partes.
    *
    * `POST /v1/archive/uploads`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -986,6 +1028,7 @@ export class ArchiveResource extends Resource {
    * `archive` é a última linha e não confia no gateway.
    *
    * `POST /v1/archive/files`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param query Query string parameters.

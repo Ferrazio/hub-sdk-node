@@ -20,6 +20,7 @@ export class VisionPublicResource extends Resource {
    * forma `https://host[:porta]` antes de entrar no cabeçalho.
    *
    * `GET /v1/vision/public/embed` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `x-vision-link` (required).
    */
@@ -35,6 +36,7 @@ export class VisionPublicResource extends Resource {
    * TV, e o escopo sem o módulo `vision` também.
    *
    * `GET /v1/vision/public/feed` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `x-vision-device` (required).
    */
@@ -51,6 +53,7 @@ export class VisionPublicResource extends Resource {
    * organização fecha o link, e o escopo sem o módulo `vision` também.
    *
    * `POST /v1/vision/public/link` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-vision-link` (required).
@@ -68,6 +71,7 @@ export class VisionPublicResource extends Resource {
    * novo.
    *
    * `POST /v1/vision/public/pair` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -121,6 +125,7 @@ export class VisionResource extends Resource {
    * Pede `vision.themes.manage`. Painel sem tema próprio volta à aparência do site; os temas continuam guardados.
    *
    * `DELETE /v1/vision/themes/{id}/default`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do tema que deixa de ser o padrão
    * @param options Per-call overrides.
@@ -136,6 +141,7 @@ export class VisionResource extends Resource {
    * eixo do tempo.
    *
    * `POST /v1/vision/panels/{id}/annotations`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param body Request body.
@@ -152,6 +158,7 @@ export class VisionResource extends Resource {
    * O código volta uma vez, nesta resposta, e vale dez minutos.
    *
    * `POST /v1/vision/devices`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -169,6 +176,7 @@ export class VisionResource extends Resource {
    * hash. Prazo de 1 a 365 dias, até 5 origens.
    *
    * `POST /v1/vision/panels/{id}/links`
+   * Locality: `remote_first`, offline write `reject`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param body Request body.
@@ -185,6 +193,7 @@ export class VisionResource extends Resource {
    * widgets logo em seguida pelo `PUT.../layout`.
    *
    * `POST /v1/vision/panels`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -200,6 +209,7 @@ export class VisionResource extends Resource {
    * que essa pessoa não lê fica de fora e volta em `skipped_widgets`.
    *
    * `POST /v1/vision/templates/{id}/panels`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do modelo
    * @param body Request body.
@@ -216,6 +226,7 @@ export class VisionResource extends Resource {
    * formatação de cada widget. Exige editar o painel.
    *
    * `POST /v1/vision/templates`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -230,6 +241,7 @@ export class VisionResource extends Resource {
    * O primeiro tema da organização vira o padrão.
    *
    * `POST /v1/vision/themes`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -244,6 +256,7 @@ export class VisionResource extends Resource {
    * Quem anotou, um editor ou o dono do painel.
    *
    * `DELETE /v1/vision/panels/{id}/annotations/{annotation_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param annotationId Id da anotação
@@ -259,6 +272,7 @@ export class VisionResource extends Resource {
    * Apaga as versões junto; os widgets que o usavam congelam (`orphaned`).
    *
    * `DELETE /v1/vision/datasets/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do conjunto
    * @param options Per-call overrides.
@@ -274,6 +288,7 @@ export class VisionResource extends Resource {
    * recebe `403`.
    *
    * `DELETE /v1/vision/panels/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param options Per-call overrides.
@@ -288,6 +303,7 @@ export class VisionResource extends Resource {
    * Só quem salvou apaga (403 para os outros). Os painéis já criados a partir dele continuam como estão.
    *
    * `DELETE /v1/vision/templates/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do modelo
    * @param options Per-call overrides.
@@ -302,6 +318,7 @@ export class VisionResource extends Resource {
    * Os painéis que o usavam passam ao padrão da organização.
    *
    * `DELETE /v1/vision/themes/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do tema
    * @param options Per-call overrides.
@@ -318,6 +335,7 @@ export class VisionResource extends Resource {
    * (até 200). Coluna fora da lista: `422`. `pending` enquanto gera.
    *
    * `POST /v1/vision/panels/{id}/widgets/{widget_id}/drill`
+   * Locality: `remote_first`, offline write `reject`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param widgetId Id do widget
@@ -336,6 +354,7 @@ export class VisionResource extends Resource {
    * e as TVs do original.
    *
    * `POST /v1/vision/panels/{id}/duplicate`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param body Request body.
@@ -351,6 +370,7 @@ export class VisionResource extends Resource {
    * Com as colunas, as cinco últimas versões e os painéis que o usam.
    *
    * `GET /v1/vision/datasets/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do conjunto
    * @param options Per-call overrides.
@@ -366,6 +386,7 @@ export class VisionResource extends Resource {
    * as opções e as colunas que ele entrega. Sem papel: `404`.
    *
    * `GET /v1/vision/panels/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param options Per-call overrides.
@@ -382,6 +403,7 @@ export class VisionResource extends Resource {
    * os filtros são um objeto.
    *
    * `POST /v1/vision/panels/{id}/data`
+   * Locality: `remote_first`, offline write `reject`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param body Request body.
@@ -397,6 +419,7 @@ export class VisionResource extends Resource {
    * Pede `vision.read`. Só aparece para quem o salvou ou, se publicado, para a organização; fora disso responde 404.
    *
    * `GET /v1/vision/templates/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do modelo
    * @param options Per-call overrides.
@@ -411,6 +434,7 @@ export class VisionResource extends Resource {
    * Pede `vision.read`. Traz os tokens, a marca, a marca d'água, o cabeçalho, o rodapé e a versão, que o PUT pede de volta.
    *
    * `GET /v1/vision/themes/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do tema
    * @param options Per-call overrides.
@@ -425,6 +449,7 @@ export class VisionResource extends Resource {
    * Da mais nova para a mais antiga, com o widget, o instante e quem anotou.
    *
    * `GET /v1/vision/panels/{id}/annotations`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param options Per-call overrides.
@@ -440,6 +465,7 @@ export class VisionResource extends Resource {
    * Só o nome, o dono e o papel: abrir o painel continua pedindo papel nele.
    *
    * `GET /v1/vision/audiences/{kind}/{audience_id}/panels`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param kind `unit`, `group`, `team` ou `role`
    * @param audienceId Id do público no IAM
@@ -456,6 +482,7 @@ export class VisionResource extends Resource {
    * Qualquer papel vê a lista.
    *
    * `GET /v1/vision/panels/{id}/audiences`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param options Per-call overrides.
@@ -470,6 +497,7 @@ export class VisionResource extends Resource {
    * Quem pode usar o conjunto em widget, além do dono.
    *
    * `GET /v1/vision/datasets/{id}/members`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do conjunto
    * @param options Per-call overrides.
@@ -485,6 +513,7 @@ export class VisionResource extends Resource {
    * que os usam.
    *
    * `GET /v1/vision/datasets`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -499,6 +528,7 @@ export class VisionResource extends Resource {
    * pediu dados.
    *
    * `GET /v1/vision/devices`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -512,6 +542,7 @@ export class VisionResource extends Resource {
    * Cada mudança com quem fez e quando, por cursor.
    *
    * `GET /v1/vision/panels/{id}/history`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param query Query string parameters.
@@ -536,6 +567,7 @@ export class VisionResource extends Resource {
    * Só o dono. O token nunca volta aqui: só no momento da criação.
    *
    * `GET /v1/vision/panels/{id}/links`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param options Per-call overrides.
@@ -550,6 +582,7 @@ export class VisionResource extends Resource {
    * Com o papel de cada uma e quando entrou. Qualquer papel vê a lista.
    *
    * `GET /v1/vision/panels/{id}/members`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param options Per-call overrides.
@@ -565,6 +598,7 @@ export class VisionResource extends Resource {
    * por cursor. A grade não vem na lista: vem ao abrir o painel.
    *
    * `GET /v1/vision/panels`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -589,6 +623,7 @@ export class VisionResource extends Resource {
    * para ela, com as colunas e o que cada uma permite.
    *
    * `GET /v1/vision/sources`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -603,6 +638,7 @@ export class VisionResource extends Resource {
    * a definição do painel, nunca o dado.
    *
    * `GET /v1/vision/templates`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -617,6 +653,7 @@ export class VisionResource extends Resource {
    * cabeçalho e rodapé.
    *
    * `GET /v1/vision/themes`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -631,6 +668,7 @@ export class VisionResource extends Resource {
    * Qualquer papel vê.
    *
    * `GET /v1/vision/panels/{id}/versions`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param query Query string parameters.
@@ -656,6 +694,7 @@ export class VisionResource extends Resource {
    * pedido por 5 minutos: a tela repergunta enquanto vier `pending`.
    *
    * `POST /v1/vision/sources/preview`
+   * Locality: `remote_first`, offline write `reject`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -673,6 +712,7 @@ export class VisionResource extends Resource {
    * do plano: `402` com `x-fz-module: plan_limit`.
    *
    * `POST /v1/vision/panels/{id}/refresh`
+   * Locality: `remote_first`, offline write `reject`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param body Request body.
@@ -689,6 +729,7 @@ export class VisionResource extends Resource {
    * Só o dono.
    *
    * `DELETE /v1/vision/panels/{id}/audiences/{kind}/{audience_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param kind `unit`, `group`, `team` ou `role`
@@ -706,6 +747,7 @@ export class VisionResource extends Resource {
    * publicou com o conjunto congela.
    *
    * `DELETE /v1/vision/datasets/{id}/members/{user_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do conjunto
    * @param userId Usuário a tirar
@@ -723,6 +765,7 @@ export class VisionResource extends Resource {
    * por quem saiu deixam de abrir.
    *
    * `DELETE /v1/vision/panels/{id}/members/{user_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param userId Usuário a tirar
@@ -740,6 +783,7 @@ export class VisionResource extends Resource {
    * Nada é apagado: a volta vira uma versão nova.
    *
    * `POST /v1/vision/panels/{id}/versions/{version}/restore`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param version A versão a que voltar
@@ -756,6 +800,7 @@ export class VisionResource extends Resource {
    * A TV recebe `404` na volta seguinte.
    *
    * `DELETE /v1/vision/devices/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da TV
    * @param options Per-call overrides.
@@ -770,6 +815,7 @@ export class VisionResource extends Resource {
    * Só o dono. Quem abrir o link depois recebe `404`.
    *
    * `DELETE /v1/vision/panels/{id}/links/{link_id}`
+   * Locality: `remote_first`, offline write `reject`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param linkId Id do link
@@ -787,6 +833,7 @@ export class VisionResource extends Resource {
    * se outra pessoa gravou antes, `409`. Editor ou dono.
    *
    * `PUT /v1/vision/panels/{id}/layout`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param body Request body.
@@ -803,6 +850,7 @@ export class VisionResource extends Resource {
    * Com quantas pessoas ativas cada um alcança hoje.
    *
    * `GET /v1/vision/audiences`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -820,6 +868,7 @@ export class VisionResource extends Resource {
    * papel dado direto a uma pessoa vale sobre o do público. Só o dono.
    *
    * `PUT /v1/vision/panels/{id}/audiences`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param body Request body.
@@ -835,6 +884,7 @@ export class VisionResource extends Resource {
    * Só o dono. Usar o conjunto não dá acesso aos painéis de ninguém.
    *
    * `PUT /v1/vision/datasets/{id}/members`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do conjunto
    * @param body Request body.
@@ -850,6 +900,7 @@ export class VisionResource extends Resource {
    * Pede `vision.themes.manage`. Painel sem tema próprio passa a ser pintado por este; o padrão anterior deixa de ser.
    *
    * `PUT /v1/vision/themes/{id}/default`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do tema
    * @param options Per-call overrides.
@@ -865,6 +916,7 @@ export class VisionResource extends Resource {
    * dono; o dono troca de mãos pelo `transfer`.
    *
    * `PUT /v1/vision/panels/{id}/members`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param body Request body.
@@ -880,6 +932,7 @@ export class VisionResource extends Resource {
    * Vale só para quem pede; a página inicial mostra até três painéis marcados.
    *
    * `PUT /v1/vision/panels/{id}/preferences`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param body Request body.
@@ -895,6 +948,7 @@ export class VisionResource extends Resource {
    * Pede `vision.themes.manage`. Depois disso toda pessoa da organização com `vision.read` vê o modelo e pode criar painel a partir dele.
    *
    * `PUT /v1/vision/templates/{id}/shared`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do modelo
    * @param options Per-call overrides.
@@ -909,6 +963,7 @@ export class VisionResource extends Resource {
    * Só o dono. A pessoa nova vira dona e o antigo dono fica editor.
    *
    * `POST /v1/vision/panels/{id}/transfer`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param body Request body.
@@ -924,6 +979,7 @@ export class VisionResource extends Resource {
    * Pede `vision.themes.manage`. Os painéis já criados a partir dele não mudam.
    *
    * `DELETE /v1/vision/templates/{id}/shared`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do modelo
    * @param options Per-call overrides.
@@ -939,6 +995,7 @@ export class VisionResource extends Resource {
    * de 15 a 600 segundos.
    *
    * `PUT /v1/vision/devices/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da TV
    * @param body Request body.
@@ -956,6 +1013,7 @@ export class VisionResource extends Resource {
    * corpo; se outra pessoa gravou antes, `409`.
    *
    * `PUT /v1/vision/panels/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do painel
    * @param body Request body.
@@ -971,6 +1029,7 @@ export class VisionResource extends Resource {
    * Só quem salvou altera (403 para os outros). Mande a versão lida; nome repetido na organização responde 409 `template_name_taken`.
    *
    * `PUT /v1/vision/templates/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do modelo
    * @param body Request body.
@@ -986,6 +1045,7 @@ export class VisionResource extends Resource {
    * Troca o conteúdo inteiro; mande a versão lida.
    *
    * `PUT /v1/vision/themes/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do tema
    * @param body Request body.

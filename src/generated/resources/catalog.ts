@@ -23,6 +23,7 @@ export class CatalogAttributesResource extends Resource {
    * **remover** um valor que variantes já usam.
    *
    * `POST /v1/catalog/attributes/{id}/values`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do eixo de variação
    * @param body Request body.
@@ -43,6 +44,7 @@ export class CatalogAttributesResource extends Resource {
    * separados. Se não precisam, é campo personalizado.
    *
    * `POST /v1/catalog/attributes`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -58,6 +60,7 @@ export class CatalogAttributesResource extends Resource {
    * uma tela de cadastro precisa para montar o grid de combinações numa chamada só.
    *
    * `GET /v1/catalog/attributes`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -95,6 +98,7 @@ export class CatalogBrandsResource extends Resource {
    * seletor oferece a que já existe.
    *
    * `POST /v1/catalog/brands`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -109,6 +113,7 @@ export class CatalogBrandsResource extends Resource {
    * Marca em uso é `412`: troque a marca dos produtos antes, ou renomeie.
    *
    * `DELETE /v1/catalog/brands/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da marca
    * @param options Per-call overrides.
@@ -124,6 +129,7 @@ export class CatalogBrandsResource extends Resource {
    * quantos produtos vivos a usam.
    *
    * `GET /v1/catalog/brands`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -148,6 +154,7 @@ export class CatalogBrandsResource extends Resource {
    * transação, para a listagem e a loja não mostrarem o nome antigo.
    *
    * `PATCH /v1/catalog/brands/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da marca
    * @param body Request body.
@@ -179,6 +186,7 @@ export class CatalogCategoriesResource extends Resource {
    * (idempotente).
    *
    * `DELETE /v1/catalog/categories/{id}/image`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da categoria
    * @param options Per-call overrides.
@@ -194,6 +202,7 @@ export class CatalogCategoriesResource extends Resource {
    * navegação e relatório; não altera fiscal, saldo nem preço por si.
    *
    * `POST /v1/catalog/categories`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -209,6 +218,7 @@ export class CatalogCategoriesResource extends Resource {
    * para ela. Com uso, o serviço recusa e diz quantos dependentes existem.
    *
    * `DELETE /v1/catalog/categories/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Identificador da categoria
    * @param options Per-call overrides.
@@ -224,6 +234,7 @@ export class CatalogCategoriesResource extends Resource {
    * para montar seletor, árvore de navegação e o "compre por categoria" da loja.
    *
    * `GET /v1/catalog/categories`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -248,6 +259,7 @@ export class CatalogCategoriesResource extends Resource {
    * aqui: mover um nó da árvore é outra operação, com outro risco.
    *
    * `PATCH /v1/catalog/categories/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Identificador da categoria
    * @param body Request body.
@@ -264,6 +276,7 @@ export class CatalogCategoriesResource extends Resource {
    * inteira das irmãs, nunca um pedaço.
    *
    * `PUT /v1/catalog/categories/order`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -281,6 +294,7 @@ export class CatalogCategoriesResource extends Resource {
    * externa é recusado.
    *
    * `PUT /v1/catalog/categories/{id}/image`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da categoria
    * @param body Request body.
@@ -324,6 +338,7 @@ export class CatalogCollectionsResource extends Resource {
    * estava fica como estava.
    *
    * `POST /v1/catalog/collections/{id}/products`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da coleção
    * @param body Request body.
@@ -340,6 +355,7 @@ export class CatalogCollectionsResource extends Resource {
    * rota de produtos da coleção.
    *
    * `POST /v1/catalog/collections`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -355,6 +371,7 @@ export class CatalogCollectionsResource extends Resource {
    * preso a ela passa a não ver produto nenhum, nunca o catálogo inteiro.
    *
    * `DELETE /v1/catalog/collections/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da coleção
    * @param options Per-call overrides.
@@ -369,6 +386,7 @@ export class CatalogCollectionsResource extends Resource {
    * Nome, descrição e a contagem de produtos. De outro tenant ou apagada é `404`.
    *
    * `GET /v1/catalog/collections/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da coleção
    * @param options Per-call overrides.
@@ -385,6 +403,7 @@ export class CatalogCollectionsResource extends Resource {
    * precisa para mostrá-lo (fotos, vídeos, preço, se passa do limite).
    *
    * `GET /v1/catalog/collections/{id}/products`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da coleção
    * @param query Query string parameters.
@@ -409,6 +428,7 @@ export class CatalogCollectionsResource extends Resource {
    * Da mais nova para a mais antiga, com a contagem de produtos de cada uma.
    *
    * `GET /v1/catalog/collections`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -434,6 +454,7 @@ export class CatalogCollectionsResource extends Resource {
    * a lojista escolheu no painel. A vaga solta não aparece.
    *
    * `GET /v1/catalog/collections/managed/{managed_by}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param managedBy Integração (ex.: `jimpress`)
    * @param query Query string parameters.
@@ -459,6 +480,7 @@ export class CatalogCollectionsResource extends Resource {
    * A coleção some do painel; os produtos ficam no catálogo. Repetir é seguro.
    *
    * `DELETE /v1/catalog/collections/managed/{managed_by}/{managed_key}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param managedBy Integração (ex.: `jimpress`)
    * @param managedKey A vaga (ex.: `novidades`)
@@ -476,6 +498,7 @@ export class CatalogCollectionsResource extends Resource {
    * igual.
    *
    * `DELETE /v1/catalog/collections/{id}/products/{product_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da coleção
    * @param productId ID do produto
@@ -493,6 +516,7 @@ export class CatalogCollectionsResource extends Resource {
    * corrida com outra aba que pôs ou tirou produto. A coleção passa a `manual`.
    *
    * `PUT /v1/catalog/collections/{id}/products/order`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da coleção
    * @param body Request body.
@@ -509,6 +533,7 @@ export class CatalogCollectionsResource extends Resource {
    * gerenciada pela loja aceita limite e ordem, mas não nome novo (`412`).
    *
    * `PUT /v1/catalog/collections/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da coleção
    * @param body Request body.
@@ -527,6 +552,7 @@ export class CatalogCollectionsResource extends Resource {
    * porque depois são curadoria da lojista.
    *
    * `PUT /v1/catalog/collections/managed/{managed_by}/{managed_key}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param managedBy Integração (ex.: `jimpress`), `[a-z0-9][a-z0-9_-]{0,39}`
    * @param managedKey A vaga (ex.: `novidades`), `[a-z0-9][a-z0-9_-]{0,59}`
@@ -560,6 +586,7 @@ export class CatalogCustomFieldsResource extends Resource {
    * não valida, não filtra e não vira coluna de relatório depois.
    *
    * `POST /v1/catalog/custom-fields`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -575,6 +602,7 @@ export class CatalogCustomFieldsResource extends Resource {
    * cliente montar o formulário de cadastro e validar antes de enviar.
    *
    * `GET /v1/catalog/custom-fields`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -602,6 +630,7 @@ export class CatalogCustomFieldsResource extends Resource {
    * Substitui o conjunto enviado; campo ausente do corpo não é apagado por omissão.
    *
    * `PUT /v1/catalog/products/{id}/custom-values`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param body Request body.
@@ -621,6 +650,7 @@ export class CatalogCustomFieldsResource extends Resource {
    * campo de produto descreve o modelo inteiro.
    *
    * `PUT /v1/catalog/variants/{id}/custom-values`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da variante
    * @param body Request body.
@@ -637,6 +667,7 @@ export class CatalogCustomFieldsResource extends Resource {
    * composta que trava tipo × coluna. Para mudar de tipo, crie outro campo.
    *
    * `PATCH /v1/catalog/custom-fields/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da definição de campo
    * @param body Request body.
@@ -670,6 +701,7 @@ export class CatalogFichasTecnicasResource extends Resource {
    * que usaram, e apagá-la deixaria essa citação órfã.
    *
    * `POST /v1/catalog/boms/{id}/archive`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da ficha
    * @param options Per-call overrides.
@@ -690,6 +722,7 @@ export class CatalogFichasTecnicasResource extends Resource {
    * desmembramento (em que cada peça rende diferente) roda sem nenhuma.
    *
    * `POST /v1/catalog/boms`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -706,6 +739,7 @@ export class CatalogFichasTecnicasResource extends Resource {
    * a ordem de transformação.
    *
    * `GET /v1/catalog/boms/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da ficha
    * @param options Per-call overrides.
@@ -721,6 +755,7 @@ export class CatalogFichasTecnicasResource extends Resource {
    * antes de alguém aposentar um SKU.
    *
    * `GET /v1/catalog/boms`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -748,6 +783,7 @@ export class CatalogFichasTecnicasResource extends Resource {
    * O `code` fica de fora: é a chave que integração de terceiro guarda.
    *
    * `PUT /v1/catalog/boms/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da ficha
    * @param body Request body.
@@ -775,6 +811,7 @@ export class CatalogLabelsResource extends Resource {
    * elemento cabe na etiqueta.
    *
    * `POST /v1/catalog/label-templates`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -789,6 +826,7 @@ export class CatalogLabelsResource extends Resource {
    * Apagar o que não existe também é `204`.
    *
    * `DELETE /v1/catalog/label-templates/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do modelo
    * @param options Per-call overrides.
@@ -803,6 +841,7 @@ export class CatalogLabelsResource extends Resource {
    * Modelo de outro tenant é `404`.
    *
    * `GET /v1/catalog/label-templates/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do modelo
    * @param options Per-call overrides.
@@ -817,6 +856,7 @@ export class CatalogLabelsResource extends Resource {
    * Do mais novo para o mais antigo, com o desenho inteiro de cada um.
    *
    * `GET /v1/catalog/label-templates`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -841,6 +881,7 @@ export class CatalogLabelsResource extends Resource {
    * recarrega antes de gravar de novo.
    *
    * `PUT /v1/catalog/label-templates/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do modelo
    * @param body Request body.
@@ -867,6 +908,7 @@ export class CatalogOptionGroupsResource extends Resource {
    * Na criação toda opção é nova: opção com `id` é recusada.
    *
    * `POST /v1/catalog/option-groups`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -881,6 +923,7 @@ export class CatalogOptionGroupsResource extends Resource {
    * Grupo em uso fica: solte dos produtos e das opções primeiro.
    *
    * `DELETE /v1/catalog/option-groups/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do grupo
    * @param options Per-call overrides.
@@ -895,6 +938,7 @@ export class CatalogOptionGroupsResource extends Resource {
    * Com as opções na ordem do cliente e a versão para a próxima troca.
    *
    * `GET /v1/catalog/option-groups/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do grupo
    * @param options Per-call overrides.
@@ -910,6 +954,7 @@ export class CatalogOptionGroupsResource extends Resource {
    * quando ele foge da regra do grupo.
    *
    * `GET /v1/catalog/products/{id}/option-groups`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param options Per-call overrides.
@@ -924,6 +969,7 @@ export class CatalogOptionGroupsResource extends Resource {
    * Do mais novo para o mais antigo, com as opções de cada um.
    *
    * `GET /v1/catalog/option-groups`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -948,6 +994,7 @@ export class CatalogOptionGroupsResource extends Resource {
    * Sobe a versão do grupo, para a tela aberta antes não religar a opção.
    *
    * `PUT /v1/catalog/options/{id}/availability`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da opção
    * @param body Request body.
@@ -963,6 +1010,7 @@ export class CatalogOptionGroupsResource extends Resource {
    * A lista inteira, na ordem do cliente. Vazia solta todos.
    *
    * `PUT /v1/catalog/products/{id}/option-groups`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param body Request body.
@@ -980,6 +1028,7 @@ export class CatalogOptionGroupsResource extends Resource {
    * aberta; senão `412`.
    *
    * `PUT /v1/catalog/option-groups/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do grupo
    * @param body Request body.
@@ -1029,6 +1078,7 @@ export class CatalogProductsResource extends Resource {
    * no Files; o arquivo subido segue onde estava.
    *
    * `POST /v1/catalog/products/{id}/media`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param body Request body.
@@ -1048,6 +1098,7 @@ export class CatalogProductsResource extends Resource {
    * continua apontando para SKUs que precisam continuar legíveis.
    *
    * `DELETE /v1/catalog/products/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto (Snowflake)
    * @param options Per-call overrides.
@@ -1069,6 +1120,7 @@ export class CatalogProductsResource extends Resource {
    * `{ product, variant }`.
    *
    * `POST /v1/catalog/products`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -1083,6 +1135,7 @@ export class CatalogProductsResource extends Resource {
    * O produto volta a não restringir meio nem parcelas.
    *
    * `DELETE /v1/catalog/products/{id}/payment-rule`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param options Per-call overrides.
@@ -1097,6 +1150,7 @@ export class CatalogProductsResource extends Resource {
    * A variante volta a seguir a regra do produto.
    *
    * `DELETE /v1/catalog/products/{id}/variants/{variant_id}/payment-rule`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param variantId ID da variante
@@ -1119,6 +1173,7 @@ export class CatalogProductsResource extends Resource {
    * quando na verdade 4 já existiam.
    *
    * `POST /v1/catalog/products/{id}/generate-variants`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param body Request body.
@@ -1137,6 +1192,7 @@ export class CatalogProductsResource extends Resource {
    * variantes usam quando não sobrescrevem.
    *
    * `GET /v1/catalog/products/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto (Snowflake)
    * @param options Per-call overrides.
@@ -1151,6 +1207,7 @@ export class CatalogProductsResource extends Resource {
    * Sem regra gravada o produto não restringe meio nem parcelas.
    *
    * `GET /v1/catalog/products/{id}/payment-rule`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param options Per-call overrides.
@@ -1165,6 +1222,7 @@ export class CatalogProductsResource extends Resource {
    * Sem regra própria a variante segue a regra do produto.
    *
    * `GET /v1/catalog/products/{id}/variants/{variant_id}/payment-rule`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param variantId ID da variante
@@ -1184,6 +1242,7 @@ export class CatalogProductsResource extends Resource {
    * mesmo `CreateProduct` da tela. Com `dry_run`, só confere. Modelo e regras em.
    *
    * `POST /v1/catalog/products/import`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1199,6 +1258,7 @@ export class CatalogProductsResource extends Resource {
    * tela saber quantas mídias ainda pode receber.
    *
    * `GET /v1/catalog/products/{id}/media`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param options Per-call overrides.
@@ -1216,6 +1276,7 @@ export class CatalogProductsResource extends Resource {
    * Lista modelo, não SKU. Para o que tem saldo e preço, use `/v1/catalog/variants`.
    *
    * `GET /v1/catalog/products`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1246,6 +1307,7 @@ export class CatalogProductsResource extends Resource {
    * normalmente e pula esta, que já está gravada.
    *
    * `POST /v1/catalog/products/{id}/migrate-to-variants`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param body Request body.
@@ -1262,6 +1324,7 @@ export class CatalogProductsResource extends Resource {
    * 204: tirar duas vezes dá o mesmo resultado.
    *
    * `DELETE /v1/catalog/products/{id}/media/{media_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param mediaId ID da mídia
@@ -1278,6 +1341,7 @@ export class CatalogProductsResource extends Resource {
    * ser a capa, no painel e na loja virtual.
    *
    * `PUT /v1/catalog/products/{id}/media/order`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param body Request body.
@@ -1296,6 +1360,7 @@ export class CatalogProductsResource extends Resource {
    * Substitui a lista inteira, não faz merge.
    *
    * `PUT /v1/catalog/products/{id}/attributes`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param body Request body.
@@ -1311,6 +1376,7 @@ export class CatalogProductsResource extends Resource {
    * A venda com vários itens herda o menor teto e a interseção dos meios.
    *
    * `PUT /v1/catalog/products/{id}/payment-rule`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param body Request body.
@@ -1327,6 +1393,7 @@ export class CatalogProductsResource extends Resource {
    * herdando o menor teto e a interseção dos meios dos itens.
    *
    * `PUT /v1/catalog/products/{id}/variants/{variant_id}/payment-rule`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto
    * @param variantId ID da variante
@@ -1346,6 +1413,7 @@ export class CatalogProductsResource extends Resource {
    * e não afeta as que declaram valor próprio.
    *
    * `PATCH /v1/catalog/products/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do produto (Snowflake)
    * @param body Request body.
@@ -1374,6 +1442,7 @@ export class CatalogResolveResource extends Resource {
    * de conferência como falha.
    *
    * `GET /v1/catalog/resolve`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1405,6 +1474,7 @@ export class CatalogSupplierCodesResource extends Resource {
    * nenhuma tela e é caro por construção.
    *
    * `GET /v1/catalog/supplier-codes`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1433,6 +1503,7 @@ export class CatalogSupplierCodesResource extends Resource {
    * variante de novo.
    *
    * `POST /v1/catalog/supplier-codes`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1463,6 +1534,7 @@ export class CatalogUomsResource extends Resource {
    * Use quando a unidade é específica do negócio e não existe no conjunto padrão.
    *
    * `POST /v1/catalog/uoms`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1478,6 +1550,7 @@ export class CatalogUomsResource extends Resource {
    * ou de-para de fornecedor usa. Unidade global não é removida por aqui.
    *
    * `DELETE /v1/catalog/uoms/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Identificador da unidade
    * @param options Per-call overrides.
@@ -1496,6 +1569,7 @@ export class CatalogUomsResource extends Resource {
    * embalagens e à quantidade nos movimentos de estoque.
    *
    * `GET /v1/catalog/uoms`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1521,6 +1595,7 @@ export class CatalogUomsResource extends Resource {
    * o saldo que já está gravado.
    *
    * `PATCH /v1/catalog/uoms/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Identificador da unidade
    * @param body Request body.
@@ -1561,6 +1636,7 @@ export class CatalogVariantsResource extends Resource {
    * vez existe `POST /v1/catalog/products/{id}/generate-variants`.
    *
    * `POST /v1/catalog/variants`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1579,6 +1655,7 @@ export class CatalogVariantsResource extends Resource {
    * Traz também as embalagens cadastradas, com o fator de conversão de cada uma.
    *
    * `GET /v1/catalog/variants/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da variante (Snowflake)
    * @param options Per-call overrides.
@@ -1595,6 +1672,7 @@ export class CatalogVariantsResource extends Resource {
    * não por modelo.
    *
    * `GET /v1/catalog/variants`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1623,6 +1701,7 @@ export class CatalogVariantsResource extends Resource {
    * não é erro.
    *
    * `DELETE /v1/catalog/variants/{id}/packagings/{uom_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da variante
    * @param uomId ID da unidade de embalagem
@@ -1641,6 +1720,7 @@ export class CatalogVariantsResource extends Resource {
    * preciso limpar o valor explicitamente.
    *
    * `PATCH /v1/catalog/variants/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da variante (Snowflake)
    * @param body Request body.
@@ -1661,6 +1741,7 @@ export class CatalogVariantsResource extends Resource {
    * dizem qual embalagem a tela sugere em cada contexto.
    *
    * `PUT /v1/catalog/variants/{id}/packagings/{uom_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da variante
    * @param uomId ID da unidade de embalagem

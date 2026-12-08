@@ -1,6 +1,6 @@
 {
- "version": "2.1.0",
- "spec_sha256": "e7bde460c0a6e4878af070b1888b0063d5b461e5aa97c65cc5522d3e88f17afa",
- "openapi_min_sha256": "6a7c2b1f623c5095c5110add474230f793c97e6ce58d232dba31e446b7fd85de",
+ "version": "2.11.0",
+ "spec_sha256": "28246a355a889340e107217c44cfb367bc00198546b6e51749c0cb07daf94fea",
+ "openapi_min_sha256": "13d971b81e4016a7c09e2978cf8207f29c5bd22dec22590f23367774870652b6",
  "edge_contract_sha256": "a534af7206fdfb96f605ecfdddfbfac635fc0c6f645c6d8a9447db0f9fc2e23b"
 }

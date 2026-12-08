@@ -15,6 +15,7 @@ export class ClientReportsResource extends Resource {
    * borda. Nada é gravado.
    *
    * `POST /v1/client-reports` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.

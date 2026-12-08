@@ -23,6 +23,7 @@ export class ShippingCarriersResource extends Resource {
    * tela.
    *
    * `POST /v1/shipping/carriers/{code}/authorize/complete`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code Codigo da transportadora (`melhor_envio`)
    * @param body Request body.
@@ -40,6 +41,7 @@ export class ShippingCarriersResource extends Resource {
    * desligado responde `disconnected: false`.
    *
    * `DELETE /v1/shipping/carriers/{code}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code Codigo da transportadora (`melhor_envio`)
    * @param options Per-call overrides.
@@ -56,6 +58,7 @@ export class ShippingCarriersResource extends Resource {
    * cadastra, em `/v1/shipping/rate-tables`.
    *
    * `GET /v1/shipping/carriers`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -70,6 +73,7 @@ export class ShippingCarriersResource extends Resource {
    * transportadora e volta com `code` e `state` na URL de retorno.
    *
    * `POST /v1/shipping/carriers/{code}/authorize`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code Codigo da transportadora (`melhor_envio`)
    * @param options Per-call overrides.
@@ -94,6 +98,7 @@ export class ShippingQuotesResource extends Resource {
    * existiu", que manda o suporte procurar um registro que está lá.
    *
    * `POST /v1/shipping/quotes/{id}/options/{option_id}/choose`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da cotacao
    * @param optionId ID da opcao escolhida
@@ -110,6 +115,7 @@ export class ShippingQuotesResource extends Resource {
    * precisa ver o que foi cotado para entender por que o preço mudou.
    *
    * `GET /v1/shipping/quotes/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da cotacao (Snowflake)
    * @param options Per-call overrides.
@@ -134,6 +140,7 @@ export class ShippingQuotesResource extends Resource {
    * teto por transportadora, para a lenta sair em `failures` e não em 503.
    *
    * `POST /v1/shipping/quotes`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -167,6 +174,7 @@ export class ShippingRateTablesResource extends Resource {
    * voltaram do banco.
    *
    * `POST /v1/shipping/rate-tables`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -183,6 +191,7 @@ export class ShippingRateTablesResource extends Resource {
    * circulação sem apagar nada, desative-a com `PATCH`.
    *
    * `DELETE /v1/shipping/rate-tables/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da tabela (Snowflake)
    * @param options Per-call overrides.
@@ -200,6 +209,7 @@ export class ShippingRateTablesResource extends Resource {
    * responde 404, nunca 403: quem não é dono não descobre nem que ela existe.
    *
    * `GET /v1/shipping/rate-tables/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da tabela (Snowflake)
    * @param options Per-call overrides.
@@ -215,6 +225,7 @@ export class ShippingRateTablesResource extends Resource {
    * tabela desativada só interessa a quem a está reativando.
    *
    * `GET /v1/shipping/rate-tables`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -241,6 +252,7 @@ export class ShippingRateTablesResource extends Resource {
    * no meio responderia um preço ambíguo.
    *
    * `PUT /v1/shipping/rate-tables/{id}/bands`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da tabela (Snowflake)
    * @param body Request body.
@@ -265,6 +277,7 @@ export class ShippingRateTablesResource extends Resource {
    * porque o preço está gravado nela.
    *
    * `PATCH /v1/shipping/rate-tables/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da tabela (Snowflake)
    * @param body Request body.

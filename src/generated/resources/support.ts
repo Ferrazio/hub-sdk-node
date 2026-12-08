@@ -24,6 +24,7 @@ export class SupportResource extends Resource {
    * segundos.
    *
    * `GET /v1/support/incidents/{code}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code Código do incidente (o `trace_id`, 32 hexadecimais) que a tela de erro mostrou
    * @param options Per-call overrides.
@@ -39,6 +40,7 @@ export class SupportResource extends Resource {
    * equipe. Chamado de outra pessoa responde `404`, igual a um inexistente.
    *
    * `GET /v1/support/tickets/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do chamado
    * @param options Per-call overrides.
@@ -55,6 +57,7 @@ export class SupportResource extends Resource {
    * incidente, sem a conversa; a conversa vem na leitura de um chamado.
    *
    * `GET /v1/support/tickets`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -81,6 +84,7 @@ export class SupportResource extends Resource {
    * enviá-la (até 30 s, sem outra no meio) devolve o chamado sem gravar de novo. O detalhe traz as 200 mensagens mais recentes.
    *
    * `POST /v1/support/tickets/{id}/messages`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do chamado
    * @param body Request body.

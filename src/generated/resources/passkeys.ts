@@ -18,6 +18,7 @@ export class PasskeysResource extends Resource {
    * - `503` - `iam` indisponível
    *
    * `POST /v1/auth/passkeys/login/begin` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -38,6 +39,7 @@ export class PasskeysResource extends Resource {
    * - `503` - `iam` indisponível
    *
    * `POST /v1/auth/passkeys/register/begin`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -61,6 +63,7 @@ export class PasskeysResource extends Resource {
    * - `503` - `iam` indisponível
    *
    * `POST /v1/auth/passkeys/login/finish` (public route, sent without credentials)
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -84,6 +87,7 @@ export class PasskeysResource extends Resource {
    * - `503` - `iam` indisponível
    *
    * `POST /v1/auth/passkeys/register/finish`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
