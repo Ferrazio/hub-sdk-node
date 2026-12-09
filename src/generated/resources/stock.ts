@@ -26,6 +26,7 @@ export class StockAccountingResource extends Resource {
    * subscription.
    *
    * `GET /v1/stock/accounting`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -46,6 +47,7 @@ export class StockAccountingResource extends Resource {
    * não credita, tirá-lo some com uma despesa que a empresa pagou.
    *
    * `GET /v1/stock/acquisition`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -62,6 +64,7 @@ export class StockAccountingResource extends Resource {
    * estoque e o razão divergirem sem que ninguém perceba até o fechamento.
    *
    * `GET /v1/stock/accounting/pending`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -87,6 +90,7 @@ export class StockAccountingResource extends Resource {
    * lançamento, e a fila da E8 cresceria sem que ninguém soubesse o porquê.
    *
    * `PUT /v1/stock/accounting`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -103,6 +107,7 @@ export class StockAccountingResource extends Resource {
    * um único lançamento novo.
    *
    * `PUT /v1/stock/acquisition`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -154,6 +159,7 @@ export class StockAddressingResource extends Resource {
    * zero por construção, e todo item apareceria como divergência.
    *
    * `GET /v1/stock/consistency/bins`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -168,6 +174,7 @@ export class StockAddressingResource extends Resource {
    * discorda do `parent_id`, e a busca por prefixo passa a mentir sem dar erro.
    *
    * `POST /v1/stock/bins`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -183,6 +190,7 @@ export class StockAddressingResource extends Resource {
    * de ser exigido. Apagar as pernas faria a conferência de ontem mentir.
    *
    * `DELETE /v1/stock/warehouses/{id}/addressing`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do depósito
    * @param options Per-call overrides.
@@ -200,6 +208,7 @@ export class StockAddressingResource extends Resource {
    * posição o teria.
    *
    * `POST /v1/stock/warehouses/{id}/addressing`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do depósito
    * @param options Per-call overrides.
@@ -216,6 +225,7 @@ export class StockAddressingResource extends Resource {
    * é a organização que prova posse.
    *
    * `GET /v1/stock/bins/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da posição
    * @param options Per-call overrides.
@@ -232,6 +242,7 @@ export class StockAddressingResource extends Resource {
    * saldo do depósito.
    *
    * `GET /v1/stock/bin-balances`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -247,6 +258,7 @@ export class StockAddressingResource extends Resource {
    * `2 → "Prateleira"`. Vazio é legítimo, e a tela cai no rótulo genérico.
    *
    * `GET /v1/stock/warehouses/{id}/bin-levels`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do depósito
    * @param options Per-call overrides.
@@ -262,6 +274,7 @@ export class StockAddressingResource extends Resource {
    * arrumações, e a arrumação **não é movimento de estoque**.
    *
    * `GET /v1/stock/bin-movements`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -276,6 +289,7 @@ export class StockAddressingResource extends Resource {
    * `path_prefix` recorta a subárvore (`/A` traz a rua A inteira).
    *
    * `GET /v1/stock/bins`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -293,6 +307,7 @@ export class StockAddressingResource extends Resource {
    * mapa.
    *
    * `POST /v1/stock/relocations`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -308,6 +323,7 @@ export class StockAddressingResource extends Resource {
    * "Armário 3 / Gaveta B" na outra, sem uma linha de código diferente.
    *
    * `PUT /v1/stock/warehouses/{id}/bin-levels`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do depósito
    * @param body Request body.
@@ -326,6 +342,7 @@ export class StockAddressingResource extends Resource {
    * e a consulta por prefixo devolveria menos do que existe, em silêncio.
    *
    * `PATCH /v1/stock/bins/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da posição
    * @param body Request body.
@@ -351,6 +368,7 @@ export class StockAuditResource extends Resource {
    * apagaria a evidência da causa e mexeria no CMV junto.
    *
    * `GET /v1/stock/consistency`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -392,6 +410,7 @@ export class StockBalancesResource extends Resource {
    * prende o disponível sem tirar o item do depósito nem do balanço.
    *
    * `GET /v1/stock/balances/{variant_id}`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param variantId ID da variante (SKU)
    * @param query Query string parameters.
@@ -410,6 +429,7 @@ export class StockBalancesResource extends Resource {
    * que é onde a mercadoria está.
    *
    * `GET /v1/stock/balances`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -447,6 +467,7 @@ export class StockCostingResource extends Resource {
    * produtos": a rota responde uma configuração, não uma listagem.
    *
    * `GET /v1/stock/costing`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -464,6 +485,7 @@ export class StockCostingResource extends Resource {
    * inventário primeiro.
    *
    * `PUT /v1/stock/costing`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -494,6 +516,7 @@ export class StockInventoriesResource extends Resource {
    * estava, e o depósito volta a aceitar um inventário novo.
    *
    * `POST /v1/stock/inventories/{id}/cancel`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do inventário
    * @param body Request body.
@@ -510,6 +533,7 @@ export class StockInventoriesResource extends Resource {
    * contado e a divergência resultante.
    *
    * `GET /v1/stock/inventories/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do inventário
    * @param options Per-call overrides.
@@ -525,6 +549,7 @@ export class StockInventoriesResource extends Resource {
    * tem uma linha por SKU, e esta lista existe para escolher qual abrir.
    *
    * `GET /v1/stock/inventories`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -557,6 +582,7 @@ export class StockInventoriesResource extends Resource {
    * a sobra entra nela e a falta sai dela. `bin_path_prefix` limita a uma rua.
    *
    * `POST /v1/stock/inventories`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -575,6 +601,7 @@ export class StockInventoriesResource extends Resource {
    * do inventário: corrigir depois exige movimento novo, que fica no extrato.
    *
    * `POST /v1/stock/inventories/{id}/post`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do inventário
    * @param body Request body.
@@ -591,6 +618,7 @@ export class StockInventoriesResource extends Resource {
    * e a separação existe para que contar e aprovar possam ser pessoas diferentes.
    *
    * `POST /v1/stock/inventories/{id}/count`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do inventário
    * @param body Request body.
@@ -651,6 +679,7 @@ export class StockLotsResource extends Resource {
    * irmã responde 404.
    *
    * `GET /v1/stock/serials/{id}/vehicle`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID da série (Snowflake)
    * @param options Per-call overrides.
@@ -666,6 +695,7 @@ export class StockLotsResource extends Resource {
    * pergunta que a tela de perdas faz. O default do query string é 0 por isso.
    *
    * `GET /v1/stock/lots/expiring`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -692,6 +722,7 @@ export class StockLotsResource extends Resource {
    * saber qual lote ainda existe no depósito nem qual vence primeiro.
    *
    * `GET /v1/stock/lots`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -718,6 +749,7 @@ export class StockLotsResource extends Resource {
    * individualmente, em vez de contada em quantidade.
    *
    * `GET /v1/stock/serials`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -740,6 +772,7 @@ export class StockLotsResource extends Resource {
    * cada tag contra o leiaute da NF-e.
    *
    * `PUT /v1/stock/serials/{id}/vehicle`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID da série (Snowflake)
    * @param body Request body.
@@ -763,6 +796,7 @@ export class StockLotsResource extends Resource {
    * formulário parar a doca.
    *
    * `PUT /v1/stock/lots/{id}/custom-values`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do lote
    * @param body Request body.
@@ -785,6 +819,7 @@ export class StockLotsResource extends Resource {
    * o movimento, e não alimenta documento fiscal.
    *
    * `PUT /v1/stock/serials/{id}/custom-values`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID da peça serializada
    * @param body Request body.
@@ -802,6 +837,7 @@ export class StockLotsResource extends Resource {
    * porque quem lê conclui que o resto não existe.
    *
    * `GET /v1/stock/lots/{id}/trace`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do lote
    * @param options Per-call overrides.
@@ -847,6 +883,7 @@ export class StockMovementsResource extends Resource {
    * ser conferido depois.
    *
    * `GET /v1/stock/movements/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do movimento
    * @param options Per-call overrides.
@@ -864,6 +901,7 @@ export class StockMovementsResource extends Resource {
    * de idempotência por depósito, variante e lote. Com `dry_run`, só confere.
    *
    * `POST /v1/stock/opening-balance/import`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -881,6 +919,7 @@ export class StockMovementsResource extends Resource {
    * depósito, variante e quantidade.
    *
    * `GET /v1/stock/movements`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -913,6 +952,7 @@ export class StockMovementsResource extends Resource {
    * real.
    *
    * `POST /v1/stock/movements`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -933,6 +973,7 @@ export class StockMovementsResource extends Resource {
    * da de lançar: o balconista lança, o supervisor estorna.
    *
    * `POST /v1/stock/movements/{id}/reverse`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do movimento a estornar
    * @param body Request body.
@@ -954,6 +995,7 @@ export class StockPdvResource extends Resource {
    * restaurado por saída (**E20**).
    *
    * `GET /v1/stock/pos/batches/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id Id do lote
    * @param options Per-call overrides.
@@ -971,6 +1013,7 @@ export class StockPdvResource extends Resource {
    * lançamento que a explique.
    *
    * `POST /v1/stock/pos/returns`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -988,6 +1031,7 @@ export class StockPdvResource extends Resource {
    * registrada" para uma venda que não foi postada.
    *
    * `POST /v1/stock/pos/sales`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -1049,6 +1093,7 @@ export class StockProductionResource extends Resource {
    * estoque.
    *
    * `POST /v1/stock/production/orders/{id}/cancel`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param body Request body.
@@ -1068,6 +1113,7 @@ export class StockProductionResource extends Resource {
    * Quantidade boa zero é recusada.
    *
    * `POST /v1/stock/production/orders/{id}/complete`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param body Request body.
@@ -1087,6 +1133,7 @@ export class StockProductionResource extends Resource {
    * permissão de criar requisição de compra.
    *
    * `POST /v1/stock/production/mrp/requests`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -1103,6 +1150,7 @@ export class StockProductionResource extends Resource {
    * ordem nasce `planned`, com número sequencial por organização.
    *
    * `POST /v1/stock/production/orders`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -1118,6 +1166,7 @@ export class StockProductionResource extends Resource {
    * minutos por unidade. O código é único na organização.
    *
    * `POST /v1/stock/production/routings`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1133,6 +1182,7 @@ export class StockProductionResource extends Resource {
    * aparece no custo de conversão da ordem, mas não entra no custo do produto.
    *
    * `POST /v1/stock/production/work-centers`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1148,6 +1198,7 @@ export class StockProductionResource extends Resource {
    * depois do encerramento, o custo total e o unitário do produto principal.
    *
    * `GET /v1/stock/production/orders/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param options Per-call overrides.
@@ -1162,6 +1213,7 @@ export class StockProductionResource extends Resource {
    * Devolve o roteiro com as operações em sequência.
    *
    * `GET /v1/stock/production/routings/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do roteiro
    * @param options Per-call overrides.
@@ -1177,6 +1229,7 @@ export class StockProductionResource extends Resource {
    * `in_progress`, `done`, `cancelled`); `open_only` traz só as abertas.
    *
    * `GET /v1/stock/production/orders`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1201,6 +1254,7 @@ export class StockProductionResource extends Resource {
    * trabalho. Os desativados só vêm com `include_inactive`.
    *
    * `GET /v1/stock/production/routings`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1226,6 +1280,7 @@ export class StockProductionResource extends Resource {
    * `include_inactive`.
    *
    * `GET /v1/stock/production/work-centers`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1253,6 +1308,7 @@ export class StockProductionResource extends Resource {
    * explosão é de um nível.
    *
    * `GET /v1/stock/production/mrp`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1268,6 +1324,7 @@ export class StockProductionResource extends Resource {
    * O primeiro apontamento a leva para `in_progress`.
    *
    * `POST /v1/stock/production/orders/{id}/release`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param options Per-call overrides.
@@ -1284,6 +1341,7 @@ export class StockProductionResource extends Resource {
    * ordem a `in_progress`.
    *
    * `POST /v1/stock/production/orders/{id}/reports`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param body Request body.
@@ -1301,6 +1359,7 @@ export class StockProductionResource extends Resource {
    * mudança de outra pessoa.
    *
    * `PUT /v1/stock/production/orders/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param body Request body.
@@ -1317,6 +1376,7 @@ export class StockProductionResource extends Resource {
    * mudam: cada uma guarda a própria cópia do roteiro.
    *
    * `PUT /v1/stock/production/routings/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do roteiro
    * @param body Request body.
@@ -1333,6 +1393,7 @@ export class StockProductionResource extends Resource {
    * já apontam para o centro continuam válidos.
    *
    * `PUT /v1/stock/production/work-centers/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do centro
    * @param body Request body.
@@ -1412,6 +1473,7 @@ export class StockPurchasingResource extends Resource {
    * A conta a pagar desse recebimento não herda a aprovação do pedido.
    *
    * `POST /v1/stock/receipts/{id}/accept-divergence`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id Id do recebimento
    * @param body Request body.
@@ -1429,6 +1491,7 @@ export class StockPurchasingResource extends Resource {
    * pedidos.
    *
    * `POST /v1/stock/quotations/{id}/award`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da cotação
    * @param body Request body.
@@ -1446,6 +1509,7 @@ export class StockPurchasingResource extends Resource {
    * nesse caso, encerre.
    *
    * `POST /v1/stock/purchase-orders/{id}/cancel`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param body Request body.
@@ -1463,6 +1527,7 @@ export class StockPurchasingResource extends Resource {
    * conflito.
    *
    * `POST /v1/stock/purchase-requests/{id}/cancel`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da requisição
    * @param body Request body.
@@ -1479,6 +1544,7 @@ export class StockPurchasingResource extends Resource {
    * Exige o motivo. Cotação adjudicada ou já cancelada devolve conflito.
    *
    * `POST /v1/stock/quotations/{id}/cancel`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da cotação
    * @param body Request body.
@@ -1496,6 +1562,7 @@ export class StockPurchasingResource extends Resource {
    * esperada.
    *
    * `POST /v1/stock/purchase-orders/{id}/close`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -1510,6 +1577,7 @@ export class StockPurchasingResource extends Resource {
    * O total sai das linhas e é o valor que vai para a alçada na submissão.
    *
    * `POST /v1/stock/purchase-orders`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -1526,6 +1594,7 @@ export class StockPurchasingResource extends Resource {
    * requisição já criada.
    *
    * `POST /v1/stock/purchase-requests`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -1542,6 +1611,7 @@ export class StockPurchasingResource extends Resource {
    * usadas passam a em cotação.
    *
    * `POST /v1/stock/quotations`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -1557,6 +1627,7 @@ export class StockPurchasingResource extends Resource {
    * Só na cotação aberta; a proposta some do mapa de preços.
    *
    * `DELETE /v1/stock/quotations/{id}/proposals/{proposal_id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da cotação
    * @param proposalId Id da proposta
@@ -1573,6 +1644,7 @@ export class StockPurchasingResource extends Resource {
    * mudam.
    *
    * `DELETE /v1/stock/supplier-items/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da condição
    * @param options Per-call overrides.
@@ -1590,6 +1662,7 @@ export class StockPurchasingResource extends Resource {
    * recado opcional de até 500 caracteres.
    *
    * `POST /v1/stock/purchase-orders/{id}/email`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param body Request body.
@@ -1606,6 +1679,7 @@ export class StockPurchasingResource extends Resource {
    * nulo. Ler é de quem lê pedido de compra; gravar tem permissão própria.
    *
    * `GET /v1/stock/purchase-automation`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1621,6 +1695,7 @@ export class StockPurchasingResource extends Resource {
    * pedido e recebimento de todo o tenant.
    *
    * `GET /v1/stock/purchase-match-config`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1635,6 +1710,7 @@ export class StockPurchasingResource extends Resource {
    * aprovado ou de volta ao rascunho.
    *
    * `GET /v1/stock/purchase-orders/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -1650,6 +1726,7 @@ export class StockPurchasingResource extends Resource {
    * quantidade.
    *
    * `GET /v1/stock/purchase-requests/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da requisição
    * @param options Per-call overrides.
@@ -1665,6 +1742,7 @@ export class StockPurchasingResource extends Resource {
    * O mapa de preços compara, item a item, o preço de cada fornecedor que cotou.
    *
    * `GET /v1/stock/quotations/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da cotação
    * @param options Per-call overrides.
@@ -1681,6 +1759,7 @@ export class StockPurchasingResource extends Resource {
    * conferido, contra as tolerâncias do tenant, e diz se bate.
    *
    * `GET /v1/stock/receipts/{id}/match`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do recebimento
    * @param options Per-call overrides.
@@ -1697,6 +1776,7 @@ export class StockPurchasingResource extends Resource {
    * aparece na conferência.
    *
    * `PUT /v1/stock/receipts/{id}/purchase-order`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do recebimento
    * @param body Request body.
@@ -1714,6 +1794,7 @@ export class StockPurchasingResource extends Resource {
    * já chegou ficam no detalhe do pedido.
    *
    * `GET /v1/stock/purchase-orders`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1738,6 +1819,7 @@ export class StockPurchasingResource extends Resource {
    * Paginado por cursor; filtra por situação e por depósito.
    *
    * `GET /v1/stock/purchase-requests`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1762,6 +1844,7 @@ export class StockPurchasingResource extends Resource {
    * Paginado por cursor; filtra por situação: aberta, adjudicada ou cancelada.
    *
    * `GET /v1/stock/quotations`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1786,6 +1869,7 @@ export class StockPurchasingResource extends Resource {
    * Pedido encerrado ou cancelado não aparece.
    *
    * `GET /v1/stock/receipts/{id}/purchase-orders`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do recebimento
    * @param options Per-call overrides.
@@ -1801,6 +1885,7 @@ export class StockPurchasingResource extends Resource {
    * vencidas, a preferida, o menor preço e o menor prazo.
    *
    * `GET /v1/stock/supplier-items`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1828,6 +1913,7 @@ export class StockPurchasingResource extends Resource {
    * período, os últimos 180 dias; no máximo 731.
    *
    * `GET /v1/stock/supplier-scorecards`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1852,6 +1938,7 @@ export class StockPurchasingResource extends Resource {
    * informados. Repetir devolve o mesmo pedido.
    *
    * `POST /v1/stock/purchase-requests/{id}/order`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da requisição
    * @param body Request body.
@@ -1867,6 +1954,7 @@ export class StockPurchasingResource extends Resource {
    * Gerado na hora a partir do pedido gravado; a resposta é o arquivo, não JSON.
    *
    * `GET /v1/stock/purchase-orders/{id}/pdf`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -1886,6 +1974,7 @@ export class StockPurchasingResource extends Resource {
    * Pedido acima de `max_order_amount` nasce em rascunho e não é submetido.
    *
    * `PUT /v1/stock/purchase-automation`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1901,6 +1990,7 @@ export class StockPurchasingResource extends Resource {
    * valores novos.
    *
    * `PUT /v1/stock/purchase-match-config`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1918,6 +2008,7 @@ export class StockPurchasingResource extends Resource {
    * cota, e proposta vencida não entra na sugestão.
    *
    * `PUT /v1/stock/quotations/{id}/proposals`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da cotação
    * @param body Request body.
@@ -1935,6 +2026,7 @@ export class StockPurchasingResource extends Resource {
    * e se é o preferido da variante; marcar um preferido desmarca o anterior.
    *
    * `PUT /v1/stock/supplier-items`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1951,6 +2043,7 @@ export class StockPurchasingResource extends Resource {
    * canal; pelo e-mail da plataforma a marcação é automática.
    *
    * `POST /v1/stock/purchase-orders/{id}/send`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -1967,6 +2060,7 @@ export class StockPurchasingResource extends Resource {
    * pedido sai aprovado na hora.
    *
    * `POST /v1/stock/purchase-orders/{id}/submit`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -2002,6 +2096,7 @@ export class StockReceiptsResource extends Resource {
    * conferência sem deixar entrada fantasma no estoque.
    *
    * `POST /v1/stock/receipts/{id}/cancel`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do recebimento
    * @param body Request body.
@@ -2018,6 +2113,7 @@ export class StockReceiptsResource extends Resource {
    * para que a segunda decisão possa ser de outra pessoa.
    *
    * `POST /v1/stock/receipts/{id}/check`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do recebimento
    * @param options Per-call overrides.
@@ -2039,6 +2135,7 @@ export class StockReceiptsResource extends Resource {
    * recebida duas vezes no tenant responde conflito.
    *
    * `POST /v1/stock/receipts`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2054,6 +2151,7 @@ export class StockReceiptsResource extends Resource {
    * nota, e com o que a conferência registrou até agora.
    *
    * `GET /v1/stock/receipts/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do recebimento
    * @param options Per-call overrides.
@@ -2069,6 +2167,7 @@ export class StockReceiptsResource extends Resource {
    * Vêm do mais antigo ao mais novo, no máximo 50 por recebimento.
    *
    * `GET /v1/stock/receipts/{id}/cost-adjustments`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do recebimento
    * @param options Per-call overrides.
@@ -2084,6 +2183,7 @@ export class StockReceiptsResource extends Resource {
    * por cursor opaco.
    *
    * `GET /v1/stock/receipts`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2109,6 +2209,7 @@ export class StockReceiptsResource extends Resource {
    * paga, e um título nascido sozinho vira pagamento que ninguém aprovou.
    *
    * `POST /v1/stock/receipts/{id}/post`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do recebimento
    * @param body Request body.
@@ -2130,6 +2231,7 @@ export class StockReceiptsResource extends Resource {
    * o primeiro lançamento; com outro valor, é conflito.
    *
    * `POST /v1/stock/receipts/{id}/cost-adjustments`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do recebimento
    * @param body Request body.
@@ -2147,6 +2249,7 @@ export class StockReceiptsResource extends Resource {
    * declararam é respeitado, e só a diferença é rateada.
    *
    * `PUT /v1/stock/receipts/{id}/expenses`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do recebimento
    * @param body Request body.
@@ -2165,6 +2268,7 @@ export class StockReceiptsResource extends Resource {
    * já tem título devolve o mesmo, sem chamar o `pay` de novo.
    *
    * `POST /v1/stock/receipts/{id}/cost-adjustments/{adjustment_id}/payable`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do recebimento
    * @param adjustmentId ID do documento de custo posterior
@@ -2184,6 +2288,7 @@ export class StockReceiptsResource extends Resource {
    * caixa uma linha que o fornecedor mandou em unidade.
    *
    * `PATCH /v1/stock/receipts/{id}/items/{item_id}`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do recebimento
    * @param itemId ID da linha
@@ -2212,6 +2317,7 @@ export class StockReceivingResource extends Resource {
    * distribuição DF-e trouxe. `is_enabled` falso quando nunca foi ligada.
    *
    * `GET /v1/stock/dfe-ingestion`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -2233,6 +2339,7 @@ export class StockReceivingResource extends Resource {
    *  transformou em recebimento (adesão desligada, ou rodada ainda por vir).
    *
    * `GET /v1/stock/dfe-ingestion/pending`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2258,6 +2365,7 @@ export class StockReceivingResource extends Resource {
    * vazio significa o Principal da organização.
    *
    * `PUT /v1/stock/dfe-ingestion`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2285,6 +2393,7 @@ export class StockRemittancesResource extends Resource {
    * está documentada. O `id` é o do movimento da perna de SAÍDA.
    *
    * `POST /v1/stock/remittances/{id}/document`
+   * Locality: `remote_first`, offline write `reject`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do movimento (perna de saída da remessa)
    * @param body Request body.
@@ -2304,6 +2413,7 @@ export class StockRemittancesResource extends Resource {
    * vez de virar um buraco silencioso entre duas empresas do grupo.
    *
    * `GET /v1/stock/remittances/pending`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2331,6 +2441,7 @@ export class StockRemittancesResource extends Resource {
    * confirma.
    *
    * `POST /v1/stock/remittances/{id}/waive`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do movimento (perna de saída da remessa)
    * @param body Request body.
@@ -2385,6 +2496,7 @@ export class StockReplenishmentResource extends Resource {
    * compra sobre um número que se mexe.
    *
    * `POST /v1/stock/replenishment/abc`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2401,6 +2513,7 @@ export class StockReplenishmentResource extends Resource {
    * duas.
    *
    * `GET /v1/stock/replenishment/abc`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2422,6 +2535,7 @@ export class StockReplenishmentResource extends Resource {
    * as duas levam a decisões opostas.
    *
    * `GET /v1/stock/replenishment/policies`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2450,6 +2564,7 @@ export class StockReplenishmentResource extends Resource {
    * depósito, quantidade e o porquê, e não emite pedido nenhum.
    *
    * `GET /v1/stock/replenishment/suggestions`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2474,6 +2589,7 @@ export class StockReplenishmentResource extends Resource {
    * depósito sem política própria.
    *
    * `PUT /v1/stock/replenishment/policies`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2511,6 +2627,7 @@ export class StockReservationsResource extends Resource {
    * faturamento.
    *
    * `DELETE /v1/stock/reservations/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID da reserva
    * @param body Request body.
@@ -2529,6 +2646,7 @@ export class StockReservationsResource extends Resource {
    * de sobreviver à venda que ela existia para garantir.
    *
    * `POST /v1/stock/reservations/{id}/confirm`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID da reserva
    * @param body Request body.
@@ -2547,6 +2665,7 @@ export class StockReservationsResource extends Resource {
    * presa mercadoria que já voltou a estar à venda.
    *
    * `GET /v1/stock/reservations`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2577,6 +2696,7 @@ export class StockReservationsResource extends Resource {
    * estoque para sempre.
    *
    * `POST /v1/stock/reservations`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2616,6 +2736,7 @@ export class StockSupplierReturnsResource extends Resource {
    * nota fiscal daquela devolução existe.
    *
    * `POST /v1/stock/supplier-returns/{id}/document`
+   * Locality: `remote_first`, offline write `reject`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da devolução
    * @param body Request body.
@@ -2632,6 +2753,7 @@ export class StockSupplierReturnsResource extends Resource {
    * traz de volta.
    *
    * `POST /v1/stock/supplier-returns/{id}/cancel`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id da devolução
    * @param body Request body.
@@ -2649,6 +2771,7 @@ export class StockSupplierReturnsResource extends Resource {
    * na efetivação.
    *
    * `POST /v1/stock/supplier-returns`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2664,6 +2787,7 @@ export class StockSupplierReturnsResource extends Resource {
    * origem: é ela, e não a fila do PEPS, que define por quanto a mercadoria sai.
    *
    * `GET /v1/stock/supplier-returns/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da devolução
    * @param options Per-call overrides.
@@ -2691,6 +2815,7 @@ export class StockSupplierReturnsResource extends Resource {
    * continua com a sua (`stock.return.waive`), porque ali ninguém confere nada.
    *
    * `POST /v1/stock/supplier-returns/{id}/issue-document`
+   * Locality: `remote_first`, offline write `reject`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da devolução
    * @param body Request body.
@@ -2708,6 +2833,7 @@ export class StockSupplierReturnsResource extends Resource {
    * trabalho que ninguém pode fazer.
    *
    * `GET /v1/stock/supplier-returns/pending`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2733,6 +2859,7 @@ export class StockSupplierReturnsResource extends Resource {
    * notas pendentes usa `/v1/stock/supplier-returns/pending`.
    *
    * `GET /v1/stock/supplier-returns`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2758,6 +2885,7 @@ export class StockSupplierReturnsResource extends Resource {
    * caminho que não volta atrás.
    *
    * `POST /v1/stock/supplier-returns/{id}/post`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id da devolução
    * @param body Request body.
@@ -2776,6 +2904,7 @@ export class StockSupplierReturnsResource extends Resource {
    * Sem tentativa aberta, devolve o documento como está.
    *
    * `POST /v1/stock/supplier-returns/{id}/refresh-document`
+   * Locality: `remote_first`, offline write `reject`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da devolução
    * @param options Per-call overrides.
@@ -2792,6 +2921,7 @@ export class StockSupplierReturnsResource extends Resource {
    * que ela não é necessária, e ninguém confere.
    *
    * `POST /v1/stock/supplier-returns/{id}/waive`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id da devolução
    * @param body Request body.
@@ -2822,6 +2952,7 @@ export class StockTransferOrdersResource extends Resource {
    * obrigação, como no vínculo por perna da fila de remessas.
    *
    * `POST /v1/stock/transfer-orders/{id}/document`
+   * Locality: `remote_first`, offline write `reject`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param body Request body.
@@ -2838,6 +2969,7 @@ export class StockTransferOrdersResource extends Resource {
    * nova no sentido contrário.
    *
    * `POST /v1/stock/transfer-orders/{id}/cancel`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param body Request body.
@@ -2856,6 +2988,7 @@ export class StockTransferOrdersResource extends Resource {
    * perna de saída deve NF-e. Exige `stock.transfer-cross-org`.
    *
    * `POST /v1/stock/transfer-orders/cross-organization`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -2871,6 +3004,7 @@ export class StockTransferOrdersResource extends Resource {
    * Nada se move aqui: a mercadoria só sai no despacho.
    *
    * `POST /v1/stock/transfer-orders`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -2886,6 +3020,7 @@ export class StockTransferOrdersResource extends Resource {
    * Repetir numa ordem já despachada devolve a ordem sem mover nada.
    *
    * `POST /v1/stock/transfer-orders/{id}/dispatch`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param options Per-call overrides.
@@ -2903,6 +3038,7 @@ export class StockTransferOrdersResource extends Resource {
    * num tenant de produção geraria nota sem valor fiscal.
    *
    * `GET /v1/stock/remittance-config`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -2918,6 +3054,7 @@ export class StockTransferOrdersResource extends Resource {
    * nota de transferência, com o motivo das que falharam.
    *
    * `GET /v1/stock/transfer-orders/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param options Per-call overrides.
@@ -2935,6 +3072,7 @@ export class StockTransferOrdersResource extends Resource {
    * Autorizada, a nota se vincula a todas as pernas de saída do despacho.
    *
    * `POST /v1/stock/transfer-orders/{id}/issue-document`
+   * Locality: `remote_first`, offline write `reject`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param options Per-call overrides.
@@ -2951,6 +3089,7 @@ export class StockTransferOrdersResource extends Resource {
    * quem remete e quem recebe.
    *
    * `GET /v1/stock/transfer-orders`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2976,6 +3115,7 @@ export class StockTransferOrdersResource extends Resource {
    * substitui a regra automática do fiscal.
    *
    * `PUT /v1/stock/remittance-config`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2992,6 +3132,7 @@ export class StockTransferOrdersResource extends Resource {
    * fica `partially_received`.
    *
    * `POST /v1/stock/transfer-orders/{id}/receive`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param body Request body.
@@ -3010,6 +3151,7 @@ export class StockTransferOrdersResource extends Resource {
    * pernas de saída; sem tentativa aberta, devolve a ordem como está.
    *
    * `POST /v1/stock/transfer-orders/{id}/refresh-document`
+   * Locality: `remote_first`, offline write `reject`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param options Per-call overrides.
@@ -3026,6 +3168,7 @@ export class StockTransferOrdersResource extends Resource {
    * numa escrita só. O motivo é obrigatório e fica na trilha.
    *
    * `POST /v1/stock/transfer-orders/{id}/waive`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id da ordem
    * @param body Request body.
@@ -3050,6 +3193,7 @@ export class StockTransfersResource extends Resource {
    * `/cross-organization`, que exige permissão própria.
    *
    * `POST /v1/stock/transfers`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -3076,6 +3220,7 @@ export class StockTransfersResource extends Resource {
    * Exige `stock.transfer-cross-org`, permissão separada de `stock.create`.
    *
    * `POST /v1/stock/transfers/cross-organization`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -3109,6 +3254,7 @@ export class StockTransformationsResource extends Resource {
    * novo, com data e motivo próprios.
    *
    * `POST /v1/stock/transformations/{id}/cancel`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id Id da transformação
    * @param body Request body.
@@ -3125,6 +3271,7 @@ export class StockTransformationsResource extends Resource {
    * o custo é apurado sob trava.
    *
    * `POST /v1/stock/transformations`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3140,6 +3287,7 @@ export class StockTransformationsResource extends Resource {
    * ordem é fato e não muda.
    *
    * `POST /v1/stock/transformations/from-bom`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3155,6 +3303,7 @@ export class StockTransformationsResource extends Resource {
    * prateleira, e o custo só é apurado na efetivação, sob trava.
    *
    * `GET /v1/stock/transformations/{id}`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id Id da transformação
    * @param options Per-call overrides.
@@ -3170,6 +3319,7 @@ export class StockTransformationsResource extends Resource {
    * por SKU citado em qualquer um dos dois lados.
    *
    * `GET /v1/stock/transformations`
+   * Locality: `local_first`, offline write `read_only`, sync `both`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3195,6 +3345,7 @@ export class StockTransformationsResource extends Resource {
    * caminho que só o estorno desfaz.
    *
    * `POST /v1/stock/transformations/{id}/post`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id Id da transformação
    * @param body Request body.
@@ -3215,6 +3366,7 @@ export class StockTransformationsResource extends Resource {
    * desfazer aí retiraria do estoque mercadoria que já foi vendida.
    *
    * `POST /v1/stock/transformations/{id}/reverse`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id Id da transformação
    * @param body Request body.
@@ -3248,6 +3400,7 @@ export class StockWarehousesResource extends Resource {
    * precisar.
    *
    * `POST /v1/stock/warehouses`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3266,6 +3419,7 @@ export class StockWarehousesResource extends Resource {
    * A listagem é paginada por cursor opaco.
    *
    * `GET /v1/stock/warehouses`
+   * Locality: `local_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3299,6 +3453,7 @@ export class StockWarehousesResource extends Resource {
    * O `code` não é alterável.
    *
    * `PATCH /v1/stock/warehouses/{id}`
+   * Locality: `local_first`, offline write `queue`, sync `both`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do depósito (Snowflake)
    * @param body Request body.

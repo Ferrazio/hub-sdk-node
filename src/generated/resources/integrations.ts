@@ -13,6 +13,7 @@ export class IntegrationsAiResource extends Resource {
    * cai para o padrão da Ferrazio, sem erro.
    *
    * `PUT /v1/integrations/ai/models/{purpose}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param purpose O uso
    * @param body Request body.
@@ -28,6 +29,7 @@ export class IntegrationsAiResource extends Resource {
    * Só entra modelo com preço; o preço é calculado pelo `agent`.
    *
    * `GET /v1/integrations/ai/models`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
