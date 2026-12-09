@@ -1,6 +1,6 @@
 name: Publish
 
-# Publica no npm quando a tag vX.Y.Z chega ao sdk-node. O token fica no
+# Publica no npm quando a tag vX.Y.Z chega ao hub-sdk-node. O token fica no
 # environment Production (secret NPM_TOKEN), liberado só para tags v*.
 
 on:
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   npm:
     name: npm
-    if: github.repository == 'Ferrazio/sdk-node'
+    if: github.repository == 'Ferrazio/hub-sdk-node'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: Production

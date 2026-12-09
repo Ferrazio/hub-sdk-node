@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Aplica no GitHub as regras de segurança do repositório.
 #
-#   REPO=Ferrazio/sdk-node bash scripts/apply-repo-settings.sh
+#   REPO=Ferrazio/hub-sdk-node bash scripts/apply-repo-settings.sh
 #
 # Requer o gh autenticado com permissão de admin no repositório.
 set -euo pipefail
 
-REPO="${REPO:-Ferrazio/sdk-node}"
+REPO="${REPO:-Ferrazio/hub-sdk-node}"
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 echo "Ruleset da branch padrão em $REPO"

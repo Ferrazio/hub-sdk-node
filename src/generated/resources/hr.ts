@@ -13,6 +13,7 @@ export class HrAdmissionsResource extends Resource {
    * O rascunho vira `cancelled` (o registro fica, para auditoria).
    *
    * `DELETE /v1/hr/admissions/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo em rascunho
    * @param options Per-call overrides.
@@ -27,6 +28,7 @@ export class HrAdmissionsResource extends Resource {
    * O vínculo vira `active` e a movimentação de admissão entra na linha do tempo.
    *
    * `POST /v1/hr/admissions/{id}/confirm`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo em rascunho
    * @param options Per-call overrides.
@@ -42,6 +44,7 @@ export class HrAdmissionsResource extends Resource {
    * faixa do grau pede `out_of_range_reason` e vira aprovação.
    *
    * `POST /v1/hr/admissions`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -61,6 +64,7 @@ export class HrAdmissionsResource extends Resource {
    * `GRANT_ACCESS_BUDGET`.
    *
    * `POST /v1/hr/admissions/{id}/grant-access`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo (rascunho, ativo ou afastado)
    * @param body Request body.
@@ -76,6 +80,7 @@ export class HrAdmissionsResource extends Resource {
    * Manda o registro inteiro com a `version` lida; versão velha responde `409`.
    *
    * `PATCH /v1/hr/admissions/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo em rascunho
    * @param body Request body.
@@ -121,6 +126,7 @@ export class HrBenefitsResource extends Resource {
    * histórico.
    *
    * `DELETE /v1/hr/benefit-plans/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do plano
    * @param options Per-call overrides.
@@ -137,6 +143,7 @@ export class HrBenefitsResource extends Resource {
    * primeiro dia, só terminar.
    *
    * `POST /v1/hr/benefit-enrollments/{id}/cancel`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da adesão
    * @param body Request body.
@@ -153,6 +160,7 @@ export class HrBenefitsResource extends Resource {
    * único entre os planos vivos da organização. Só auditoria, sem evento.
    *
    * `POST /v1/hr/benefit-plans`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -168,6 +176,7 @@ export class HrBenefitsResource extends Resource {
    * no último dia de trabalho.
    *
    * `POST /v1/hr/benefit-enrollments/{id}/end`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da adesão
    * @param body Request body.
@@ -183,6 +192,7 @@ export class HrBenefitsResource extends Resource {
    * Emite `hr.benefit.enrolled`.
    *
    * `POST /v1/hr/benefit-enrollments`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -199,6 +209,7 @@ export class HrBenefitsResource extends Resource {
    * os valores de hoje do plano e do salário; a folha congela a dela.
    *
    * `GET /v1/hr/benefits/month`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -213,6 +224,7 @@ export class HrBenefitsResource extends Resource {
    * Da mais nova para a mais velha. O gestor vê as do time.
    *
    * `GET /v1/hr/benefit-enrollments`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -237,6 +249,7 @@ export class HrBenefitsResource extends Resource {
    * arquivados vêm no fim.
    *
    * `GET /v1/hr/benefit-plans`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -252,6 +265,7 @@ export class HrBenefitsResource extends Resource {
    * dos passados (a folha congela o valor do mês dela).
    *
    * `PUT /v1/hr/benefit-plans/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do plano
    * @param body Request body.
@@ -287,6 +301,7 @@ export class HrClimateResource extends Resource {
    * `hr.survey.closed`.
    *
    * `POST /v1/hr/surveys/{id}/close`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da pesquisa
    * @param body Request body.
@@ -303,6 +318,7 @@ export class HrClimateResource extends Resource {
    * livre nesta fase.
    *
    * `POST /v1/hr/surveys`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -317,6 +333,7 @@ export class HrClimateResource extends Resource {
    * Só rascunho: a pesquisa aberta ou fechada fica para o histórico.
    *
    * `DELETE /v1/hr/surveys/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da pesquisa
    * @param query Query string parameters.
@@ -332,6 +349,7 @@ export class HrClimateResource extends Resource {
    * Nunca traz resposta: o resultado agregado fica em `/results`.
    *
    * `GET /v1/hr/surveys/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da pesquisa
    * @param options Per-call overrides.
@@ -348,6 +366,7 @@ export class HrClimateResource extends Resource {
    * por subtração. Nenhuma resposta individual.
    *
    * `GET /v1/hr/surveys/{id}/results`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da pesquisa
    * @param options Per-call overrides.
@@ -363,6 +382,7 @@ export class HrClimateResource extends Resource {
    * responderam; as perguntas só vêm no detalhe.
    *
    * `GET /v1/hr/surveys`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -387,6 +407,7 @@ export class HrClimateResource extends Resource {
    * 5, porque nenhum recorte chegaria ao mínimo. Sai `hr.survey.opened`.
    *
    * `POST /v1/hr/surveys/{id}/open`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da pesquisa
    * @param body Request body.
@@ -403,6 +424,7 @@ export class HrClimateResource extends Resource {
    * de aberta, a pesquisa não muda mais.
    *
    * `PUT /v1/hr/surveys/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da pesquisa
    * @param body Request body.
@@ -436,6 +458,7 @@ export class HrCompetenciesResource extends Resource {
    * sem diferença de maiúsculas e contando as arquivadas (409 se repetir).
    *
    * `POST /v1/hr/competencies`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -452,6 +475,7 @@ export class HrCompetenciesResource extends Resource {
    * esperado de cada competência.
    *
    * `GET /v1/hr/job-families/{id}/career-matrix`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da família de cargos
    * @param options Per-call overrides.
@@ -466,6 +490,7 @@ export class HrCompetenciesResource extends Resource {
    * Ativa ou arquivada, da organização ativa (404 fora dela).
    *
    * `GET /v1/hr/competencies/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da competência
    * @param options Per-call overrides.
@@ -482,6 +507,7 @@ export class HrCompetenciesResource extends Resource {
    * que o ciclo de avaliação copia ao abrir.
    *
    * `GET /v1/hr/jobs/{id}/competencies`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do cargo
    * @param options Per-call overrides.
@@ -496,6 +522,7 @@ export class HrCompetenciesResource extends Resource {
    * Cada item diz quantos cargos a pedem.
    *
    * `GET /v1/hr/competencies`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -520,6 +547,7 @@ export class HrCompetenciesResource extends Resource {
    * continuam pedindo.
    *
    * `POST /v1/hr/competencies/{id}/status`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da competência
    * @param body Request body.
@@ -535,6 +563,7 @@ export class HrCompetenciesResource extends Resource {
    * Avaliação já aberta não muda: ela copiou a régua na abertura.
    *
    * `PUT /v1/hr/jobs/{id}/competencies`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do cargo
    * @param body Request body.
@@ -551,6 +580,7 @@ export class HrCompetenciesResource extends Resource {
    * avaliações que a usam passam a mostrar o nome novo.
    *
    * `PATCH /v1/hr/competencies/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da competência
    * @param body Request body.
@@ -572,6 +602,7 @@ export class HrDashboardResource extends Resource {
    * números da equipe. Bloco sem a ação vem `null`.
    *
    * `GET /v1/hr/dashboard`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -604,6 +635,7 @@ export class HrDocumentsResource extends Resource {
    * (`ADD_DOCUMENT_BUDGET`).
    *
    * `POST /v1/hr/employments/{id}/documents`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param body Request body.
@@ -622,6 +654,7 @@ export class HrDocumentsResource extends Resource {
    * auditoria. Os bytes saem em fluxo, pelo mesmo laço do download do cofre.
    *
    * `GET /v1/hr/documents/{id}/file`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do documento
    * @param options Per-call overrides.
@@ -636,6 +669,7 @@ export class HrDocumentsResource extends Resource {
    * Com `expiring_before`, é o painel de vencimentos.
    *
    * `GET /v1/hr/documents`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -686,6 +720,7 @@ export class HrEmploymentsResource extends Resource {
    * Exige `hr.colaboradores.dependente.manage`.
    *
    * `POST /v1/hr/employments/{id}/dependents`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param body Request body.
@@ -701,6 +736,7 @@ export class HrEmploymentsResource extends Resource {
    * Dado sensível: exige `hr.colaboradores.conta.read`.
    *
    * `GET /v1/hr/employments/{id}/bank-account`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param options Per-call overrides.
@@ -716,6 +752,7 @@ export class HrEmploymentsResource extends Resource {
    * a tarefa conclui a etapa. Exige `hr.admissao.checklist.read`.
    *
    * `GET /v1/hr/employments/{id}/checklist`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param options Per-call overrides.
@@ -732,6 +769,7 @@ export class HrEmploymentsResource extends Resource {
    * O salário muda por movimentação (`POST /v1/hr/movements`).
    *
    * `GET /v1/hr/employments/{id}/compensation`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param options Per-call overrides.
@@ -746,6 +784,7 @@ export class HrEmploymentsResource extends Resource {
    * Dado sensível: exige `hr.colaboradores.diversidade.read`.
    *
    * `GET /v1/hr/employments/{id}/diversity`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param options Per-call overrides.
@@ -760,6 +799,7 @@ export class HrEmploymentsResource extends Resource {
    * Vínculo fora do alcance responde `404`, como se não existisse.
    *
    * `GET /v1/hr/employments/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param options Per-call overrides.
@@ -774,6 +814,7 @@ export class HrEmploymentsResource extends Resource {
    * CTPS, PIS/NIS, título de eleitor, reservista, escolaridade e primeiro emprego.
    *
    * `GET /v1/hr/employments/{id}/labor-data`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param options Per-call overrides.
@@ -790,6 +831,7 @@ export class HrEmploymentsResource extends Resource {
    * `payload_json`.
    *
    * `GET /v1/hr/employments/{id}/timeline`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param query Query string parameters.
@@ -814,6 +856,7 @@ export class HrEmploymentsResource extends Resource {
    * Exige `hr.colaboradores.dependente.read`.
    *
    * `GET /v1/hr/employments/{id}/dependents`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param options Per-call overrides.
@@ -829,6 +872,7 @@ export class HrEmploymentsResource extends Resource {
    * `own`). Sem `hr.colaboradores.remuneracao.read`, o salário sai `null`.
    *
    * `GET /v1/hr/employments`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -853,6 +897,7 @@ export class HrEmploymentsResource extends Resource {
    * `next_page_token` vem sempre vazio.
    *
    * `GET /v1/hr/persons/{person_id}/employments`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId Id da pessoa do cadastro
    * @param options Per-call overrides.
@@ -867,6 +912,7 @@ export class HrEmploymentsResource extends Resource {
    * Substitui a conta inteira. Dado sensível: exige `hr.colaboradores.conta.manage`.
    *
    * `PUT /v1/hr/employments/{id}/bank-account`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param body Request body.
@@ -883,6 +929,7 @@ export class HrEmploymentsResource extends Resource {
    * `hr.colaboradores.diversidade.manage`.
    *
    * `PUT /v1/hr/employments/{id}/diversity`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param body Request body.
@@ -898,6 +945,7 @@ export class HrEmploymentsResource extends Resource {
    * Manda o registro inteiro com a `version` lida; versão velha responde `409`.
    *
    * `PATCH /v1/hr/employments/{id}/dependents/{dependent_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param dependentId Id do dependente
@@ -914,6 +962,7 @@ export class HrEmploymentsResource extends Resource {
    * Manda o registro inteiro: campo ausente é gravado vazio.
    *
    * `PATCH /v1/hr/employments/{id}/labor-data`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param body Request body.
@@ -955,6 +1004,7 @@ export class HrEsocialResource extends Resource {
    * assunto fica livre para gerar de novo.
    *
    * `POST /v1/hr/esocial/events/{id}/cancel`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do evento
    * @param body Request body.
@@ -973,6 +1023,7 @@ export class HrEsocialResource extends Resource {
    * recusado tenta de novo. A diferença a menor não vira título.
    *
    * `POST /v1/hr/esocial/settlements/{period}/dispatch`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param period `AAAA-MM`, ou `AAAA` no 13º
    * @param options Per-call overrides.
@@ -990,6 +1041,7 @@ export class HrEsocialResource extends Resource {
    * depois de excluídos os eventos que vieram depois dela no vínculo.
    *
    * `POST /v1/hr/esocial/events/{id}/exclude`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do evento aceito
    * @param body Request body.
@@ -1006,6 +1058,7 @@ export class HrEsocialResource extends Resource {
    * `invalid` com o que corrigir no cadastro; o laço manda os prontos.
    *
    * `POST /v1/hr/esocial/generate`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1021,6 +1074,7 @@ export class HrEsocialResource extends Resource {
    * abertura fica na auditoria.
    *
    * `GET /v1/hr/esocial/events/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do evento
    * @param options Per-call overrides.
@@ -1036,6 +1090,7 @@ export class HrEsocialResource extends Resource {
    * admissões e desligamentos ainda não têm evento.
    *
    * `GET /v1/hr/esocial/overview`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1050,6 +1105,7 @@ export class HrEsocialResource extends Resource {
    * S-1000 e no S-1005.
    *
    * `GET /v1/hr/esocial/settings`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1066,6 +1122,7 @@ export class HrEsocialResource extends Resource {
    * diferença. Com o período aberto, só a coluna da folha vem preenchida.
    *
    * `GET /v1/hr/esocial/settlements/{period}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param period `AAAA-MM`, ou `AAAA` no 13º
    * @param options Per-call overrides.
@@ -1080,6 +1137,7 @@ export class HrEsocialResource extends Resource {
    * Com o protocolo, a última resposta da Receita e a próxima tentativa.
    *
    * `GET /v1/hr/esocial/batches`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1104,6 +1162,7 @@ export class HrEsocialResource extends Resource {
    * devolveu. Sem o XML.
    *
    * `GET /v1/hr/esocial/events`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1129,6 +1188,7 @@ export class HrEsocialResource extends Resource {
    * de início.
    *
    * `PUT /v1/hr/esocial/settings`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1144,6 +1204,7 @@ export class HrEsocialResource extends Resource {
    * `Id` novo, o XML com os dados de agora e volta para a fila.
    *
    * `POST /v1/hr/esocial/events/{id}/regenerate`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do evento
    * @param body Request body.
@@ -1175,6 +1236,7 @@ export class HrIndicatorsResource extends Resource {
    * com menos de 5 no total nada aparece (`hidden`).
    *
    * `GET /v1/hr/indicators`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1224,6 +1286,7 @@ export class HrJobsResource extends Resource {
    * Nome, nível, família e grau salarial; o grau liga o cargo à faixa.
    *
    * `POST /v1/hr/jobs`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1238,6 +1301,7 @@ export class HrJobsResource extends Resource {
    * Família agrupa cargos afins para a tela e os relatórios.
    *
    * `POST /v1/hr/job-families`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1252,6 +1316,7 @@ export class HrJobsResource extends Resource {
    * O grau nasce sem faixa; a faixa entra por `POST.../ranges`.
    *
    * `POST /v1/hr/salary-grades`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1267,6 +1332,7 @@ export class HrJobsResource extends Resource {
    * a mudança é outra vigência.
    *
    * `POST /v1/hr/salary-grades/{id}/ranges`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do grau
    * @param body Request body.
@@ -1282,6 +1348,7 @@ export class HrJobsResource extends Resource {
    * Para tirar de uso sem apagar, mude `status` para `retired`.
    *
    * `DELETE /v1/hr/jobs/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do cargo
    * @param options Per-call overrides.
@@ -1296,6 +1363,7 @@ export class HrJobsResource extends Resource {
    * Remoção definitiva. Família em uso é recusada pelo serviço com `409`.
    *
    * `DELETE /v1/hr/job-families/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da família
    * @param options Per-call overrides.
@@ -1310,6 +1378,7 @@ export class HrJobsResource extends Resource {
    * O registro completo, com a `version` para a edição.
    *
    * `GET /v1/hr/jobs/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do cargo
    * @param options Per-call overrides.
@@ -1324,6 +1393,7 @@ export class HrJobsResource extends Resource {
    * Lista paginada, com busca por nome.
    *
    * `GET /v1/hr/job-families`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1347,6 +1417,7 @@ export class HrJobsResource extends Resource {
    * Filtra por família e situação, com busca por nome.
    *
    * `GET /v1/hr/jobs`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1370,6 +1441,7 @@ export class HrJobsResource extends Resource {
    * Cada grau vem com a faixa vigente hoje, se houver.
    *
    * `GET /v1/hr/salary-grades`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1393,6 +1465,7 @@ export class HrJobsResource extends Resource {
    * Todo o histórico de vigências, a vigente incluída.
    *
    * `GET /v1/hr/salary-grades/{id}/ranges`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do grau
    * @param options Per-call overrides.
@@ -1408,6 +1481,7 @@ export class HrJobsResource extends Resource {
    * Aposentar é mudar `status` para `retired`.
    *
    * `PATCH /v1/hr/jobs/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do cargo
    * @param body Request body.
@@ -1423,6 +1497,7 @@ export class HrJobsResource extends Resource {
    * Manda o registro inteiro com a `version` lida; versão velha responde `409`.
    *
    * `PATCH /v1/hr/job-families/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da família
    * @param body Request body.
@@ -1438,6 +1513,7 @@ export class HrJobsResource extends Resource {
    * Manda o registro inteiro com a `version` lida; versão velha responde `409`.
    *
    * `PATCH /v1/hr/salary-grades/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do grau
    * @param body Request body.
@@ -1498,6 +1574,7 @@ export class HrLeaveResource extends Resource {
    * Os dias voltam ao saldo do período.
    *
    * `POST /v1/hr/vacation-requests/{id}/cancel`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da solicitação
    * @param options Per-call overrides.
@@ -1512,6 +1589,7 @@ export class HrLeaveResource extends Resource {
    * O próprio colaborador usa `POST /v1/me/hr/absences`.
    *
    * `POST /v1/hr/absences`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1526,6 +1604,7 @@ export class HrLeaveResource extends Resource {
    * Sem `unit_id` vale para a organização toda.
    *
    * `POST /v1/hr/holidays`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1541,6 +1620,7 @@ export class HrLeaveResource extends Resource {
    * `POST /v1/me/hr/vacation-requests`.
    *
    * `POST /v1/hr/vacation-requests`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -1555,6 +1635,7 @@ export class HrLeaveResource extends Resource {
    * `decision` é `approve` ou `reject`.
    *
    * `POST /v1/hr/absences/{id}/decide`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da ausência
    * @param body Request body.
@@ -1570,6 +1651,7 @@ export class HrLeaveResource extends Resource {
    * `decision` é `approve` ou `reject`.
    *
    * `POST /v1/hr/vacation-requests/{id}/decide`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da solicitação
    * @param body Request body.
@@ -1585,6 +1667,7 @@ export class HrLeaveResource extends Resource {
    * Devolve o id removido.
    *
    * `DELETE /v1/hr/holidays/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do feriado
    * @param options Per-call overrides.
@@ -1600,6 +1683,7 @@ export class HrLeaveResource extends Resource {
    * pelo serviço.
    *
    * `GET /v1/hr/absences/{id}/health`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da ausência
    * @param options Per-call overrides.
@@ -1614,6 +1698,7 @@ export class HrLeaveResource extends Resource {
    * O CID nunca sai aqui; `has_cid` diz se existe.
    *
    * `GET /v1/hr/absences`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1637,6 +1722,7 @@ export class HrLeaveResource extends Resource {
    * Com `year`, só os daquele ano.
    *
    * `GET /v1/hr/holidays`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1651,6 +1737,7 @@ export class HrLeaveResource extends Resource {
    * Saldo de dias de cada período, no alcance de quem pede.
    *
    * `GET /v1/hr/vacation-periods`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1674,6 +1761,7 @@ export class HrLeaveResource extends Resource {
    * Filtradas por vínculo e status.
    *
    * `GET /v1/hr/vacation-requests`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1734,6 +1822,7 @@ export class HrMovementsResource extends Resource {
    * movimentação é lançada e o lote fica na lista como descartado.
    *
    * `POST /v1/hr/movement-batches/{id}/cancel`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do lote
    * @param options Per-call overrides.
@@ -1749,6 +1838,7 @@ export class HrMovementsResource extends Resource {
    * na data de efeito.
    *
    * `POST /v1/hr/movements`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1763,6 +1853,7 @@ export class HrMovementsResource extends Resource {
    * Nada muda até o envio e a aprovação; a prévia mostra quem entra.
    *
    * `POST /v1/hr/movement-batches`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1777,6 +1868,7 @@ export class HrMovementsResource extends Resource {
    * `decision` é `approve` ou `reject`.
    *
    * `POST /v1/hr/movements/{id}/decide`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da movimentação
    * @param body Request body.
@@ -1796,6 +1888,7 @@ export class HrMovementsResource extends Resource {
    * comentário.
    *
    * `POST /v1/hr/movement-batches/{id}/decide`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do lote
    * @param body Request body.
@@ -1812,6 +1905,7 @@ export class HrMovementsResource extends Resource {
    * agora; depois do envio são os congelados.
    *
    * `GET /v1/hr/movement-batches/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do lote
    * @param options Per-call overrides.
@@ -1827,6 +1921,7 @@ export class HrMovementsResource extends Resource {
    * lote, que pede a leitura de remuneração.
    *
    * `GET /v1/hr/movement-batches`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1851,6 +1946,7 @@ export class HrMovementsResource extends Resource {
    * antes, o de depois, o compa-ratio e por que alguém fica de fora.
    *
    * `GET /v1/hr/movement-batches/{id}/items`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do lote
    * @param query Query string parameters.
@@ -1875,6 +1971,7 @@ export class HrMovementsResource extends Resource {
    * Com `status=pending_approval` é a fila de aprovação.
    *
    * `GET /v1/hr/movements`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1899,6 +1996,7 @@ export class HrMovementsResource extends Resource {
    * sair.
    *
    * `POST /v1/hr/movement-batches/{id}/submit`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do lote
    * @param body Request body.
@@ -1915,6 +2013,7 @@ export class HrMovementsResource extends Resource {
    * novos. Depois do envio o lote congela e só se descarta.
    *
    * `PUT /v1/hr/movement-batches/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do lote
    * @param body Request body.
@@ -1947,6 +2046,7 @@ export class HrOccupationalExamsResource extends Resource {
    * emite evento.
    *
    * `POST /v1/hr/occupational-exams/{id}/cancel`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do exame
    * @param body Request body.
@@ -1963,6 +2063,7 @@ export class HrOccupationalExamsResource extends Resource {
    * Cada leitura grava `READ_HEALTH` na auditoria, com quem leu e quando.
    *
    * `GET /v1/hr/occupational-exams/{id}/restrictions`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do exame
    * @param options Per-call overrides.
@@ -1978,6 +2079,7 @@ export class HrOccupationalExamsResource extends Resource {
    * que há uma.
    *
    * `GET /v1/hr/employments/{id}/occupational-exams`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param query Query string parameters.
@@ -1995,6 +2097,7 @@ export class HrOccupationalExamsResource extends Resource {
    * gestor vê os do time.
    *
    * `GET /v1/hr/occupational-exams/upcoming`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2010,6 +2113,7 @@ export class HrOccupationalExamsResource extends Resource {
    * restrição).
    *
    * `POST /v1/hr/occupational-exams`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -2062,6 +2166,7 @@ export class HrPayrollResource extends Resource {
    * incidências da rubrica. Não emite evento.
    *
    * `POST /v1/hr/payroll-entries`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -2077,6 +2182,7 @@ export class HrPayrollResource extends Resource {
    * entrando no cálculo.
    *
    * `POST /v1/hr/payroll-items/{id}/archive`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da rubrica
    * @param body Request body.
@@ -2095,6 +2201,7 @@ export class HrPayrollResource extends Resource {
    * sempre; a resposta diz quem ficou fora e por quê. Não emite evento.
    *
    * `POST /v1/hr/payroll-calculations`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2114,6 +2221,7 @@ export class HrPayrollResource extends Resource {
    * reabre.
    *
    * `POST /v1/hr/payroll-runs/{id}/close`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da folha
    * @param body Request body.
@@ -2130,6 +2238,7 @@ export class HrPayrollResource extends Resource {
    * `9003`). Informativo não incide em base nenhuma.
    *
    * `POST /v1/hr/payroll-items`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2145,6 +2254,7 @@ export class HrPayrollResource extends Resource {
    * de novo para tirar o valor dela.
    *
    * `DELETE /v1/hr/payroll-entries/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do lançamento
    * @param options Per-call overrides.
@@ -2160,6 +2270,7 @@ export class HrPayrollResource extends Resource {
    * fechada não descarta.
    *
    * `POST /v1/hr/payroll-runs/{id}/discard`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da folha
    * @param body Request body.
@@ -2176,6 +2287,7 @@ export class HrPayrollResource extends Resource {
    * idempotência devolve o título que já existe.
    *
    * `POST /v1/hr/payroll-runs/{id}/dispatch`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da folha
    * @param options Per-call overrides.
@@ -2190,6 +2302,7 @@ export class HrPayrollResource extends Resource {
    * Cada abertura grava `READ_PAYSLIP` na auditoria.
    *
    * `GET /v1/hr/payslips/{id}/file`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do holerite
    * @param options Per-call overrides.
@@ -2206,6 +2319,7 @@ export class HrPayrollResource extends Resource {
    * fechamento) e os títulos no financeiro.
    *
    * `GET /v1/hr/payroll-runs/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da folha
    * @param options Per-call overrides.
@@ -2222,6 +2336,7 @@ export class HrPayrollResource extends Resource {
    * útil do pagamento e o nome e o documento do empregador.
    *
    * `GET /v1/hr/payroll-settings`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -2237,6 +2352,7 @@ export class HrPayrollResource extends Resource {
    * do arquivo: a Ferrazio não recalcula nada. Não emite evento.
    *
    * `POST /v1/hr/payroll-runs`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2252,6 +2368,7 @@ export class HrPayrollResource extends Resource {
    * de cada pessoa.
    *
    * `GET /v1/hr/payroll-entries`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2267,6 +2384,7 @@ export class HrPayrollResource extends Resource {
    * incidências de cada uma. Sem `archived`, só as ativas.
    *
    * `GET /v1/hr/payroll-items`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2283,6 +2401,7 @@ export class HrPayrollResource extends Resource {
    * referência e valor.
    *
    * `GET /v1/hr/payroll-runs/{id}/lines`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da folha
    * @param query Query string parameters.
@@ -2308,6 +2427,7 @@ export class HrPayrollResource extends Resource {
    * cada uma.
    *
    * `GET /v1/hr/payroll-runs`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2333,6 +2453,7 @@ export class HrPayrollResource extends Resource {
    * leitura: as tabelas mudam com a lei, numa versão nova do sistema.
    *
    * `GET /v1/hr/payroll-tables`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -2346,6 +2467,7 @@ export class HrPayrollResource extends Resource {
    * Vale para as folhas fechadas daqui em diante; a já fechada não muda.
    *
    * `PUT /v1/hr/payroll-settings`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2360,6 +2482,7 @@ export class HrPayrollResource extends Resource {
    * Volta a aceitar lançamento.
    *
    * `POST /v1/hr/payroll-items/{id}/restore`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da rubrica
    * @param body Request body.
@@ -2376,6 +2499,7 @@ export class HrPayrollResource extends Resource {
    * cálculo. A folha já calculada não muda.
    *
    * `PUT /v1/hr/payroll-items/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da rubrica
    * @param body Request body.
@@ -2439,6 +2563,7 @@ export class HrPerformanceResource extends Resource {
    * pessoa.
    *
    * `POST /v1/hr/development-plans/{id}/actions`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do PDI
    * @param body Request body.
@@ -2455,6 +2580,7 @@ export class HrPerformanceResource extends Resource {
    * ser este. O histórico é append-only.
    *
    * `POST /v1/hr/goals/{id}/check-ins`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da meta
    * @param body Request body.
@@ -2472,6 +2598,7 @@ export class HrPerformanceResource extends Resource {
    * `hr.development.plan.closed`.
    *
    * `POST /v1/hr/development-plans/{id}/close`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do PDI
    * @param body Request body.
@@ -2488,6 +2615,7 @@ export class HrPerformanceResource extends Resource {
    * encerrada não aceita mais edição nem acompanhamento.
    *
    * `POST /v1/hr/goals/{id}/close`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da meta
    * @param body Request body.
@@ -2504,6 +2632,7 @@ export class HrPerformanceResource extends Resource {
    * `hr.development.plan.created`.
    *
    * `POST /v1/hr/development-plans`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2519,6 +2648,7 @@ export class HrPerformanceResource extends Resource {
    * `done`) não muda depois; a 7 dias do prazo sai `hr.goal.due`.
    *
    * `POST /v1/hr/goals`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -2534,6 +2664,7 @@ export class HrPerformanceResource extends Resource {
    * lógica e auditada; o texto some das leituras.
    *
    * `DELETE /v1/hr/feedbacks/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do feedback
    * @param options Per-call overrides.
@@ -2548,6 +2679,7 @@ export class HrPerformanceResource extends Resource {
    * As ações vêm por prazo, com a situação e a meta a que servem.
    *
    * `GET /v1/hr/development-plans/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do PDI
    * @param options Per-call overrides.
@@ -2562,6 +2694,7 @@ export class HrPerformanceResource extends Resource {
    * Com partida, alvo, valor atual, progresso calculado e a última confiança.
    *
    * `GET /v1/hr/goals/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da meta
    * @param options Per-call overrides.
@@ -2577,6 +2710,7 @@ export class HrPerformanceResource extends Resource {
    * e abaixo (a equipe direta), com nome, cargo e unidade.
    *
    * `GET /v1/hr/employments/{id}/reporting-line`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param options Per-call overrides.
@@ -2592,6 +2726,7 @@ export class HrPerformanceResource extends Resource {
    * sem as ações.
    *
    * `GET /v1/hr/development-plans`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2615,6 +2750,7 @@ export class HrPerformanceResource extends Resource {
    * Inclui os privados dos vínculos que o escopo alcança.
    *
    * `GET /v1/hr/feedbacks`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2638,6 +2774,7 @@ export class HrPerformanceResource extends Resource {
    * Do mais novo para o mais velho, com o nome de quem registrou.
    *
    * `GET /v1/hr/goals/{id}/check-ins`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da meta
    * @param query Query string parameters.
@@ -2662,6 +2799,7 @@ export class HrPerformanceResource extends Resource {
    * Filtra por vínculo e situação. O progresso vem calculado, de 0 a 100.
    *
    * `GET /v1/hr/goals`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2688,6 +2826,7 @@ export class HrPerformanceResource extends Resource {
    * `hr.development.action.completed`.
    *
    * `POST /v1/hr/development-plans/{id}/actions/{action_id}/status`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do PDI
    * @param actionId Id da ação
@@ -2705,6 +2844,7 @@ export class HrPerformanceResource extends Resource {
    * vira raiz. Posição compartilhada por mais de uma pessoa muda pela posição.
    *
    * `PUT /v1/hr/employments/{id}/manager`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param body Request body.
@@ -2721,6 +2861,7 @@ export class HrPerformanceResource extends Resource {
    * aviso de 7 dias.
    *
    * `PATCH /v1/hr/development-plans/{id}/actions/{action_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do PDI
    * @param actionId Id da ação
@@ -2738,6 +2879,7 @@ export class HrPerformanceResource extends Resource {
    * conter o prazo de toda ação em aberto.
    *
    * `PATCH /v1/hr/development-plans/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do PDI
    * @param body Request body.
@@ -2753,6 +2895,7 @@ export class HrPerformanceResource extends Resource {
    * Manda o registro inteiro com a `version` lida. A métrica não muda.
    *
    * `PATCH /v1/hr/goals/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da meta
    * @param body Request body.
@@ -2915,6 +3058,7 @@ export class HrPortalResource extends Resource {
    * Confirmar de novo devolve a entrega como está.
    *
    * `POST /v1/me/hr/ppe-deliveries/{id}/acknowledge`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da entrega
    * @param options Per-call overrides.
@@ -2930,6 +3074,7 @@ export class HrPortalResource extends Resource {
    * Vale também no PDI que o gestor abriu: o plano é construído a dois.
    *
    * `POST /v1/me/hr/development-plans/{id}/actions`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do PDI
    * @param body Request body.
@@ -2946,6 +3091,7 @@ export class HrPortalResource extends Resource {
    * ao saldo do período. Pedido de outra pessoa responde 404.
    *
    * `POST /v1/me/hr/vacation-requests/{id}/cancel`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da solicitação
    * @param options Per-call overrides.
@@ -2960,6 +3106,7 @@ export class HrPortalResource extends Resource {
    * Vale também para a meta que outra pessoa me deu: o dono sempre acompanha.
    *
    * `POST /v1/me/hr/goals/{id}/check-ins`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da meta
    * @param body Request body.
@@ -2975,6 +3122,7 @@ export class HrPortalResource extends Resource {
    * O PDI que o gestor abriu para mim só ele encerra (403).
    *
    * `POST /v1/me/hr/development-plans/{id}/close`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do PDI
    * @param body Request body.
@@ -2990,6 +3138,7 @@ export class HrPortalResource extends Resource {
    * A meta que outra pessoa me deu só quem a deu encerra (403).
    *
    * `POST /v1/me/hr/goals/{id}/close`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da meta
    * @param body Request body.
@@ -3005,6 +3154,7 @@ export class HrPortalResource extends Resource {
    * Vale o vínculo de quem pede; o comprovante sobe antes pelo upload de arquivo.
    *
    * `POST /v1/me/hr/absences`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3019,6 +3169,7 @@ export class HrPortalResource extends Resource {
    * Vale o vínculo de quem pede; o `employment_id` do corpo é ignorado.
    *
    * `POST /v1/me/hr/development-plans`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3033,6 +3184,7 @@ export class HrPortalResource extends Resource {
    * Vale o vínculo de quem pede; o `employment_id` do corpo é ignorado.
    *
    * `POST /v1/me/hr/goals`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -3047,6 +3199,7 @@ export class HrPortalResource extends Resource {
    * Vale o vínculo de quem pede; a regra de aprovação decide se espera o gestor.
    *
    * `POST /v1/me/hr/vacation-requests`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -3062,6 +3215,7 @@ export class HrPortalResource extends Resource {
    * lógica e auditada.
    *
    * `DELETE /v1/me/hr/feedbacks/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do feedback
    * @param options Per-call overrides.
@@ -3077,6 +3231,7 @@ export class HrPortalResource extends Resource {
    * existisse.
    *
    * `GET /v1/me/hr/payslips/{id}/file`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do meu holerite
    * @param options Per-call overrides.
@@ -3092,6 +3247,7 @@ export class HrPortalResource extends Resource {
    * existisse.
    *
    * `GET /v1/me/hr/training-enrollments/{id}/certificate`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da própria inscrição
    * @param options Per-call overrides.
@@ -3107,6 +3263,7 @@ export class HrPortalResource extends Resource {
    * do mês corrente. Sem vínculo ativo, a lista vem vazia.
    *
    * `GET /v1/me/hr/benefits`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -3121,6 +3278,7 @@ export class HrPortalResource extends Resource {
    * esperado; vazio sem vínculo ativo ou sem cargo. Pede só o portal.
    *
    * `GET /v1/me/hr/competencies`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -3134,6 +3292,7 @@ export class HrPortalResource extends Resource {
    * PDI de outra pessoa responde 404, como se não existisse.
    *
    * `GET /v1/me/hr/development-plans/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do PDI
    * @param options Per-call overrides.
@@ -3148,6 +3307,7 @@ export class HrPortalResource extends Resource {
    * Meta de outra pessoa responde 404, como se não existisse.
    *
    * `GET /v1/me/hr/goals/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da meta
    * @param options Per-call overrides.
@@ -3163,6 +3323,7 @@ export class HrPortalResource extends Resource {
    * o banco vem vazio.
    *
    * `GET /v1/me/hr/hour-bank`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -3178,6 +3339,7 @@ export class HrPortalResource extends Resource {
    * a lista vem vazia.
    *
    * `GET /v1/me/hr/occupational-exams`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -3191,6 +3353,7 @@ export class HrPortalResource extends Resource {
    * Só de folha fechada; o que ainda está sendo gerado vem como `pending`.
    *
    * `GET /v1/me/hr/payslips`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -3205,6 +3368,7 @@ export class HrPortalResource extends Resource {
    * Sem vínculo ativo, a lista vem vazia.
    *
    * `GET /v1/me/hr/ppe-deliveries`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -3219,6 +3383,7 @@ export class HrPortalResource extends Resource {
    * a recusa é de pré-condição.
    *
    * `GET /v1/me/hr/reporting-line`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -3233,6 +3398,7 @@ export class HrPortalResource extends Resource {
    * de outra pessoa.
    *
    * `GET /v1/me/hr/reviews/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da avaliação
    * @param options Per-call overrides.
@@ -3247,6 +3413,7 @@ export class HrPortalResource extends Resource {
    * Sem quem avaliou: pares e liderados só como média, com pelo menos 3.
    *
    * `GET /v1/me/hr/review-results/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da pessoa avaliada (o meu resultado)
    * @param options Per-call overrides.
@@ -3262,6 +3429,7 @@ export class HrPortalResource extends Resource {
    * vínculo ativo, `has_employment` vem falso.
    *
    * `GET /v1/me/hr/schedule`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3277,6 +3445,7 @@ export class HrPortalResource extends Resource {
    * fica ligada a mim.
    *
    * `GET /v1/me/hr/surveys/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da pesquisa
    * @param options Per-call overrides.
@@ -3291,6 +3460,7 @@ export class HrPortalResource extends Resource {
    * Sem vínculo ativo, `sheet` vem `null`.
    *
    * `GET /v1/me/hr/time-sheet`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3306,6 +3476,7 @@ export class HrPortalResource extends Resource {
    * vínculo ativo, `has_employment` vem falso.
    *
    * `GET /v1/me/hr/trainings`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -3320,6 +3491,7 @@ export class HrPortalResource extends Resource {
    * para o mural da organização.
    *
    * `POST /v1/me/hr/feedbacks`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -3335,6 +3507,7 @@ export class HrPortalResource extends Resource {
    * feedback e para o organograma do portal.
    *
    * `GET /v1/me/hr/colleagues`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3359,6 +3532,7 @@ export class HrPortalResource extends Resource {
    * aqui: só `has_cid`.
    *
    * `GET /v1/me/hr/absences`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3383,6 +3557,7 @@ export class HrPortalResource extends Resource {
    * formulário do portal oferece só os ativos.
    *
    * `GET /v1/me/hr/absence-types`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -3396,6 +3571,7 @@ export class HrPortalResource extends Resource {
    * Os que abri e os que o gestor abriu para mim, do mais novo ao mais velho.
    *
    * `GET /v1/me/hr/development-plans`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3419,6 +3595,7 @@ export class HrPortalResource extends Resource {
    * Os documentos dos vínculos de quem pede, com o vencimento de cada um.
    *
    * `GET /v1/me/hr/documents`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3443,6 +3620,7 @@ export class HrPortalResource extends Resource {
    * encerrados.
    *
    * `GET /v1/me/hr/employments`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3467,6 +3645,7 @@ export class HrPortalResource extends Resource {
    * organização inteira.
    *
    * `GET /v1/me/hr/feedbacks`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3490,6 +3669,7 @@ export class HrPortalResource extends Resource {
    * Do mais novo para o mais velho, com o nome de quem registrou.
    *
    * `GET /v1/me/hr/goals/{id}/check-ins`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da meta
    * @param query Query string parameters.
@@ -3515,6 +3695,7 @@ export class HrPortalResource extends Resource {
    * aceitam acompanhamento.
    *
    * `GET /v1/me/hr/goals`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3539,6 +3720,7 @@ export class HrPortalResource extends Resource {
    * interna.
    *
    * `GET /v1/me/hr/review-results`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3562,6 +3744,7 @@ export class HrPortalResource extends Resource {
    * Só dos ciclos abertos, sem a régua nem os níveis (vêm no detalhe).
    *
    * `GET /v1/me/hr/reviews`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3585,6 +3768,7 @@ export class HrPortalResource extends Resource {
    * Cada item diz se eu já respondi.
    *
    * `GET /v1/me/hr/surveys`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3608,6 +3792,7 @@ export class HrPortalResource extends Resource {
    * Os vínculos das posições que respondem à posição do gestor que pede.
    *
    * `GET /v1/me/hr/team`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3631,6 +3816,7 @@ export class HrPortalResource extends Resource {
    * Com o saldo de dias e o prazo de concessão de cada período.
    *
    * `GET /v1/me/hr/vacation-periods`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3654,6 +3840,7 @@ export class HrPortalResource extends Resource {
    * Da mais recente para a mais antiga, com o status de cada uma.
    *
    * `GET /v1/me/hr/vacation-requests`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3678,6 +3865,7 @@ export class HrPortalResource extends Resource {
    * e sem data; não grava auditoria nem evento.
    *
    * `POST /v1/me/hr/surveys/{id}/responses`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da pesquisa
    * @param body Request body.
@@ -3694,6 +3882,7 @@ export class HrPortalResource extends Resource {
    * não muda.
    *
    * `PUT /v1/me/hr/reviews/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da avaliação
    * @param body Request body.
@@ -3711,6 +3900,7 @@ export class HrPortalResource extends Resource {
    * gestor pôs, só ele (403).
    *
    * `POST /v1/me/hr/development-plans/{id}/actions/{action_id}/status`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do PDI
    * @param actionId Id da ação
@@ -3728,6 +3918,7 @@ export class HrPortalResource extends Resource {
    * A ação que o gestor pôs só ele edita (403).
    *
    * `PATCH /v1/me/hr/development-plans/{id}/actions/{action_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do PDI
    * @param actionId Id da ação
@@ -3744,6 +3935,7 @@ export class HrPortalResource extends Resource {
    * O PDI que o gestor abriu para mim só ele edita (403).
    *
    * `PATCH /v1/me/hr/development-plans/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do PDI
    * @param body Request body.
@@ -3760,6 +3952,7 @@ export class HrPortalResource extends Resource {
    * deu só quem a deu edita (403).
    *
    * `PATCH /v1/me/hr/goals/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da meta
    * @param body Request body.
@@ -3806,6 +3999,7 @@ export class HrPositionsResource extends Resource {
    * Extinção é definitiva; a posição sai do organograma vivo.
    *
    * `POST /v1/hr/positions/{id}/close`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da posição
    * @param body Request body.
@@ -3821,6 +4015,7 @@ export class HrPositionsResource extends Resource {
    * A posição liga um cargo a uma unidade e a um superior no organograma.
    *
    * `POST /v1/hr/positions`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3835,6 +4030,7 @@ export class HrPositionsResource extends Resource {
    * Congelar suspende a posição sem extingui-la; `unfreeze` desfaz.
    *
    * `POST /v1/hr/positions/{id}/freeze`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da posição
    * @param body Request body.
@@ -3851,6 +4047,7 @@ export class HrPositionsResource extends Resource {
    * raiz pedida ou de todas as raízes.
    *
    * `GET /v1/hr/org-chart`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3874,6 +4071,7 @@ export class HrPositionsResource extends Resource {
    * O registro completo, com a `version` para a edição e as ações de situação.
    *
    * `GET /v1/hr/positions/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da posição
    * @param options Per-call overrides.
@@ -3888,6 +4086,7 @@ export class HrPositionsResource extends Resource {
    * Filtra por unidade, situação e cargo.
    *
    * `GET /v1/hr/positions`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -3911,6 +4110,7 @@ export class HrPositionsResource extends Resource {
    * Desfaz o `freeze`: a situação volta a refletir a ocupação.
    *
    * `POST /v1/hr/positions/{id}/unfreeze`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da posição
    * @param body Request body.
@@ -3927,6 +4127,7 @@ export class HrPositionsResource extends Resource {
    * A situação muda pelas ações `freeze`, `unfreeze` e `close`.
    *
    * `PATCH /v1/hr/positions/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da posição
    * @param body Request body.
@@ -3968,6 +4169,7 @@ export class HrRecruitmentResource extends Resource {
    * seguida.
    *
    * `POST /v1/hr/openings/{id}/applications`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da vaga
    * @param body Request body.
@@ -3984,6 +4186,7 @@ export class HrRecruitmentResource extends Resource {
    * vaga viva: contratar mais gente para ela é aumentar as cadeiras.
    *
    * `POST /v1/hr/openings`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3998,6 +4201,7 @@ export class HrRecruitmentResource extends Resource {
    * Com a vaga, a etapa, o motivo e a admissão, quando houve contratação.
    *
    * `GET /v1/hr/applications/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da candidatura
    * @param options Per-call overrides.
@@ -4012,6 +4216,7 @@ export class HrRecruitmentResource extends Resource {
    * Em qualquer situação, da organização ativa (404 fora dela).
    *
    * `GET /v1/hr/openings/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da vaga
    * @param options Per-call overrides.
@@ -4028,6 +4233,7 @@ export class HrRecruitmentResource extends Resource {
    * etapa é o id da coluna.
    *
    * `GET /v1/hr/recruitment/funnel`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -4044,6 +4250,7 @@ export class HrRecruitmentResource extends Resource {
    * normal em `/v1/hr/admissions/{id}`.
    *
    * `POST /v1/hr/applications/{id}/hire`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da candidatura
    * @param body Request body.
@@ -4060,6 +4267,7 @@ export class HrRecruitmentResource extends Resource {
    * e os feitos na tela dele (`from_board`).
    *
    * `GET /v1/hr/applications/{id}/moves`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da candidatura
    * @param options Per-call overrides.
@@ -4075,6 +4283,7 @@ export class HrRecruitmentResource extends Resource {
    * cada uma está.
    *
    * `GET /v1/hr/openings/{id}/applications`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da vaga
    * @param query Query string parameters.
@@ -4100,6 +4309,7 @@ export class HrRecruitmentResource extends Resource {
    * uma.
    *
    * `GET /v1/hr/openings`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -4125,6 +4335,7 @@ export class HrRecruitmentResource extends Resource {
    * processo. A etapa de contratação é só por `hire`.
    *
    * `POST /v1/hr/applications/{id}/move`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da candidatura
    * @param body Request body.
@@ -4142,6 +4353,7 @@ export class HrRecruitmentResource extends Resource {
    * estavam.
    *
    * `POST /v1/hr/openings/{id}/status`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da vaga
    * @param body Request body.
@@ -4158,6 +4370,7 @@ export class HrRecruitmentResource extends Resource {
    * não mudam. A etapa muda por `move` e `hire`.
    *
    * `PATCH /v1/hr/applications/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da candidatura
    * @param body Request body.
@@ -4174,6 +4387,7 @@ export class HrRecruitmentResource extends Resource {
    * ou pausada. A posição não muda: vaga para outra posição é outra vaga.
    *
    * `PATCH /v1/hr/openings/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da vaga
    * @param body Request body.
@@ -4195,6 +4409,7 @@ export class HrRecruitmentResource extends Resource {
    * próxima volta do laço quando não responde (`synced` falso até lá).
    *
    * `PUT /v1/hr/recruitment/funnel`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4241,6 +4456,7 @@ export class HrReviewsResource extends Resource {
    * auditoria nem para evento.
    *
    * `POST /v1/hr/review-subjects/{id}/calibration`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da pessoa avaliada
    * @param body Request body.
@@ -4257,6 +4473,7 @@ export class HrReviewsResource extends Resource {
    * `hr.review.cycle.closed` e um `hr.review.result.released` por pessoa.
    *
    * `POST /v1/hr/review-cycles/{id}/close`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do ciclo
    * @param body Request body.
@@ -4273,6 +4490,7 @@ export class HrReviewsResource extends Resource {
    * gestor, `360` também pares e liderados.
    *
    * `POST /v1/hr/review-cycles`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4287,6 +4505,7 @@ export class HrReviewsResource extends Resource {
    * Só rascunho: o ciclo aberto fica para o histórico.
    *
    * `DELETE /v1/hr/review-cycles/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do ciclo
    * @param query Query string parameters.
@@ -4303,6 +4522,7 @@ export class HrReviewsResource extends Resource {
    * finais. Nunca o conteúdo de uma avaliação.
    *
    * `GET /v1/hr/review-cycles/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do ciclo
    * @param options Per-call overrides.
@@ -4317,6 +4537,7 @@ export class HrReviewsResource extends Resource {
    * Pares e liderados só como média, com pelo menos 3 enviadas.
    *
    * `GET /v1/hr/review-subjects/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da pessoa avaliada
    * @param options Per-call overrides.
@@ -4332,6 +4553,7 @@ export class HrReviewsResource extends Resource {
    * das notas finais.
    *
    * `GET /v1/hr/review-cycles`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -4356,6 +4578,7 @@ export class HrReviewsResource extends Resource {
    * enviadas, nunca quem) e as notas; a nota interna só para quem calibra.
    *
    * `GET /v1/hr/review-cycles/{id}/subjects`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do ciclo
    * @param query Query string parameters.
@@ -4380,6 +4603,7 @@ export class HrReviewsResource extends Resource {
    * Até 5 pares por pessoa; o par precisa ter acesso ao sistema.
    *
    * `POST /v1/hr/review-subjects/{id}/peers`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da pessoa avaliada
    * @param body Request body.
@@ -4397,6 +4621,7 @@ export class HrReviewsResource extends Resource {
    * avaliações que o tipo pede. Sai `hr.review.cycle.opened`.
    *
    * `POST /v1/hr/review-cycles/{id}/open`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do ciclo
    * @param body Request body.
@@ -4413,6 +4638,7 @@ export class HrReviewsResource extends Resource {
    * nota final é do RH (`calibration`).
    *
    * `POST /v1/hr/review-subjects/{id}/proposal`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da pessoa avaliada
    * @param body Request body.
@@ -4429,6 +4655,7 @@ export class HrReviewsResource extends Resource {
    * enviou).
    *
    * `DELETE /v1/hr/review-subjects/{id}/peers/{review_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da pessoa avaliada
    * @param reviewId A avaliação do par
@@ -4445,6 +4672,7 @@ export class HrReviewsResource extends Resource {
    * O que não foi enviado expira. No dia seguinte ao prazo o ciclo vai sozinho.
    *
    * `POST /v1/hr/review-cycles/{id}/calibration`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do ciclo
    * @param body Request body.
@@ -4460,6 +4688,7 @@ export class HrReviewsResource extends Resource {
    * Manda o registro inteiro. Depois de aberto, o ciclo não muda mais.
    *
    * `PATCH /v1/hr/review-cycles/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do ciclo
    * @param body Request body.
@@ -4496,6 +4725,7 @@ export class HrSchedulesResource extends Resource {
    * novo no mesmo dia troca a escala; a jornada contratada não muda.
    *
    * `PUT /v1/hr/employments/{id}/schedule`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param body Request body.
@@ -4512,6 +4742,7 @@ export class HrSchedulesResource extends Resource {
    * até 12 horas trabalhadas.
    *
    * `POST /v1/hr/work-schedules`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4526,6 +4757,7 @@ export class HrSchedulesResource extends Resource {
    * Ela some do catálogo e segue valendo para quem já a tem.
    *
    * `DELETE /v1/hr/work-schedules/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da escala
    * @param options Per-call overrides.
@@ -4542,6 +4774,7 @@ export class HrSchedulesResource extends Resource {
    * escala.
    *
    * `GET /v1/hr/employments/{id}/schedule`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param query Query string parameters.
@@ -4558,6 +4791,7 @@ export class HrSchedulesResource extends Resource {
    * sem ter a configuração do RH.
    *
    * `GET /v1/hr/work-schedule-options`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -4572,6 +4806,7 @@ export class HrSchedulesResource extends Resource {
    * as arquivadas vêm no fim.
    *
    * `GET /v1/hr/work-schedules`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -4586,6 +4821,7 @@ export class HrSchedulesResource extends Resource {
    * Depois da primeira atribuição só o nome muda: desenho novo é escala nova.
    *
    * `PUT /v1/hr/work-schedules/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da escala
    * @param body Request body.
@@ -4619,6 +4855,7 @@ export class HrSettingsResource extends Resource {
    * O `effect` diz como a ausência pesa no salário e no período de férias.
    *
    * `POST /v1/hr/absence-types`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4634,6 +4871,7 @@ export class HrSettingsResource extends Resource {
    * aprovação, e de quem.
    *
    * `POST /v1/hr/approval-rules`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4649,6 +4887,7 @@ export class HrSettingsResource extends Resource {
    * tipos de vínculo.
    *
    * `POST /v1/hr/document-types`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4663,6 +4902,7 @@ export class HrSettingsResource extends Resource {
    * O motivo fica disponível para o tipo de movimentação informado.
    *
    * `POST /v1/hr/movement-reasons`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4677,6 +4917,7 @@ export class HrSettingsResource extends Resource {
    * Aprovações já abertas pela regra seguem o fluxo em que estão.
    *
    * `DELETE /v1/hr/approval-rules/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da regra
    * @param options Per-call overrides.
@@ -4691,6 +4932,7 @@ export class HrSettingsResource extends Resource {
    * Exclusão lógica: some da lista; a movimentação que já o usa fica como está.
    *
    * `DELETE /v1/hr/movement-reasons/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do motivo
    * @param options Per-call overrides.
@@ -4707,6 +4949,7 @@ export class HrSettingsResource extends Resource {
    * de ausência), contados do fim do vínculo.
    *
    * `GET /v1/hr/settings`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -4720,6 +4963,7 @@ export class HrSettingsResource extends Resource {
    * Inclui os inativos (`active = false`).
    *
    * `GET /v1/hr/absence-types`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -4733,6 +4977,7 @@ export class HrSettingsResource extends Resource {
    * Com `target_kind`, só as daquele alvo.
    *
    * `GET /v1/hr/approval-rules`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -4750,6 +4995,7 @@ export class HrSettingsResource extends Resource {
    * tabela do gateway só aceita uma ação.
    *
    * `GET /v1/hr/document-types`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -4766,6 +5012,7 @@ export class HrSettingsResource extends Resource {
    * tabela do gateway só aceita uma ação.
    *
    * `GET /v1/hr/movement-reasons`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -4780,6 +5027,7 @@ export class HrSettingsResource extends Resource {
    * Manda o registro inteiro; `active = false` desliga o tipo sem apagar.
    *
    * `PATCH /v1/hr/absence-types/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do tipo de ausência
    * @param body Request body.
@@ -4795,6 +5043,7 @@ export class HrSettingsResource extends Resource {
    * Manda o registro inteiro.
    *
    * `PATCH /v1/hr/approval-rules/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da regra
    * @param body Request body.
@@ -4810,6 +5059,7 @@ export class HrSettingsResource extends Resource {
    * Manda o registro inteiro; `active = false` desliga o tipo sem apagar.
    *
    * `PATCH /v1/hr/document-types/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do tipo de documento
    * @param body Request body.
@@ -4825,6 +5075,7 @@ export class HrSettingsResource extends Resource {
    * O tipo de movimentação do motivo fica como está.
    *
    * `PUT /v1/hr/movement-reasons/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do motivo
    * @param body Request body.
@@ -4842,6 +5093,7 @@ export class HrSettingsResource extends Resource {
    * encerrados na volta seguinte do laço de prazos, e a purga não tem volta.
    *
    * `PUT /v1/hr/settings`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4873,6 +5125,7 @@ export class HrSignaturesResource extends Resource {
    * Pedido ainda sem envelope ou já fechado responde 412.
    *
    * `POST /v1/hr/signature-requests/{id}/cancel`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param body Request body.
@@ -4889,6 +5142,7 @@ export class HrSignaturesResource extends Resource {
    * CPF conferido; os outros seguem na ordem dada.
    *
    * `POST /v1/hr/signature-requests`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -4904,6 +5158,7 @@ export class HrSignaturesResource extends Resource {
    * inexistente.
    *
    * `GET /v1/hr/signature-requests/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -4919,6 +5174,7 @@ export class HrSignaturesResource extends Resource {
    * valor do registro; as outras a tela pede a quem envia.
    *
    * `GET /v1/hr/signature-fields`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -4934,6 +5190,7 @@ export class HrSignaturesResource extends Resource {
    * Assinador e o do arquivamento do PDF assinado.
    *
    * `GET /v1/hr/signature-requests`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -4991,6 +5248,7 @@ export class HrSstResource extends Resource {
    * aviso de troca. Pede `hr.sst.epi.manage` no alcance.
    *
    * `POST /v1/hr/ppe-deliveries/{id}/cancel`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da entrega
    * @param body Request body.
@@ -5007,6 +5265,7 @@ export class HrSstResource extends Resource {
    * O cancelado sai do aviso de CAT atrasada e não emite evento.
    *
    * `POST /v1/hr/work-accidents/{id}/cancel`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do acidente
    * @param body Request body.
@@ -5024,6 +5283,7 @@ export class HrSstResource extends Resource {
    * cada período.
    *
    * `POST /v1/hr/position-risks/{id}/end`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do risco
    * @param body Request body.
@@ -5041,6 +5301,7 @@ export class HrSstResource extends Resource {
    * saúde, os campos vêm vazios.
    *
    * `GET /v1/hr/work-accidents/{id}/details`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do acidente
    * @param options Per-call overrides.
@@ -5058,6 +5319,7 @@ export class HrSstResource extends Resource {
    * `hr.colaboradores.saude.manage` no alcance.
    *
    * `POST /v1/hr/work-accidents/{id}/issue`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do acidente
    * @param body Request body.
@@ -5074,6 +5336,7 @@ export class HrSstResource extends Resource {
    * riscos em vigor.
    *
    * `GET /v1/hr/position-risks`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5089,6 +5352,7 @@ export class HrSstResource extends Resource {
    * que trocam até lá, de quem ainda está na casa.
    *
    * `GET /v1/hr/ppe-deliveries`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5103,6 +5367,7 @@ export class HrSstResource extends Resource {
    * O relato, a lesão e o CID não vêm; só a indicação de que há.
    *
    * `GET /v1/hr/work-accidents`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5118,6 +5383,7 @@ export class HrSstResource extends Resource {
    * vale para físico, químico e biológico (os que vão ao eSocial).
    *
    * `POST /v1/hr/position-risks`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5133,6 +5399,7 @@ export class HrSstResource extends Resource {
    * `hr.ppe.replacement_due` 7 dias antes do dia da troca.
    *
    * `POST /v1/hr/ppe-deliveries`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -5150,6 +5417,7 @@ export class HrSstResource extends Resource {
    * `hr.work_accident.cat_overdue` uma vez.
    *
    * `POST /v1/hr/work-accidents`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -5165,6 +5433,7 @@ export class HrSstResource extends Resource {
    * não gera mais aviso. Pede `hr.sst.epi.manage` no alcance.
    *
    * `POST /v1/hr/ppe-deliveries/{id}/return`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da entrega
    * @param body Request body.
@@ -5186,6 +5455,7 @@ export class HrSstResource extends Resource {
    * `hr.colaboradores.saude.manage` no alcance.
    *
    * `PUT /v1/hr/work-accidents/{id}/esocial`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do acidente
    * @param body Request body.
@@ -5201,6 +5471,7 @@ export class HrSstResource extends Resource {
    * O risco encerrado não muda: a exposição nova é um registro novo.
    *
    * `PUT /v1/hr/position-risks/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do risco
    * @param body Request body.
@@ -5231,6 +5502,7 @@ export class HrTerminationsResource extends Resource {
    * Só rascunho cancela; o vínculo segue como estava.
    *
    * `POST /v1/hr/terminations/{id}/cancel`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do desligamento
    * @param options Per-call overrides.
@@ -5245,6 +5517,7 @@ export class HrTerminationsResource extends Resource {
    * Acesso e posição seguem o que o desligamento pediu.
    *
    * `POST /v1/hr/terminations/{id}/confirm`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do desligamento
    * @param options Per-call overrides.
@@ -5259,6 +5532,7 @@ export class HrTerminationsResource extends Resource {
    * O vínculo só encerra no `confirm`.
    *
    * `POST /v1/hr/terminations`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5273,6 +5547,7 @@ export class HrTerminationsResource extends Resource {
    * Rascunhos, efetivados e cancelados, conforme o filtro.
    *
    * `GET /v1/hr/terminations`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5325,6 +5600,7 @@ export class HrTimeResource extends Resource {
    * para os meses fechados a partir dele.
    *
    * `POST /v1/hr/employments/{id}/hour-bank/agreements`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param body Request body.
@@ -5341,6 +5617,7 @@ export class HrTimeResource extends Resource {
    * primeiro o crédito que vence antes; o pagamento não passa do saldo.
    *
    * `POST /v1/hr/employments/{id}/hour-bank/entries`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param body Request body.
@@ -5356,6 +5633,7 @@ export class HrTimeResource extends Resource {
    * Emite `hr.time_punch.adjusted` (`adjustment = included`).
    *
    * `POST /v1/hr/employments/{id}/punches`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param body Request body.
@@ -5374,6 +5652,7 @@ export class HrTimeResource extends Resource {
    * Emite `hr.time_sheet.closed` por vínculo.
    *
    * `POST /v1/hr/time-closings`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5389,6 +5668,7 @@ export class HrTimeResource extends Resource {
    * `hr.time_punch.adjusted` (`adjustment = disregarded`).
    *
    * `POST /v1/hr/punches/{id}/disregard`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id da marcação
    * @param body Request body.
@@ -5404,6 +5684,7 @@ export class HrTimeResource extends Resource {
    * Os créditos já lançados seguem com o prazo que tinham.
    *
    * `POST /v1/hr/hour-bank/agreements/{id}/end`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do acordo
    * @param body Request body.
@@ -5420,6 +5701,7 @@ export class HrTimeResource extends Resource {
    * cada crédito. O auxiliar só vê o vínculo do próprio time.
    *
    * `GET /v1/hr/employments/{id}/hour-bank`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param options Per-call overrides.
@@ -5435,6 +5717,7 @@ export class HrTimeResource extends Resource {
    * hora extra, a falta, o noturno e o descanso entre jornadas.
    *
    * `GET /v1/hr/employments/{id}/time-sheet`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param query Query string parameters.
@@ -5452,6 +5735,7 @@ export class HrTimeResource extends Resource {
    * como `duplicate`. Não emite evento (a marcação do relógio é o normal).
    *
    * `POST /v1/hr/time-imports`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5467,6 +5751,7 @@ export class HrTimeResource extends Resource {
    * diferença (banco ou folha), e quantos vínculos ainda faltam fechar.
    *
    * `GET /v1/hr/time-closings`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5484,6 +5769,7 @@ export class HrTimeResource extends Resource {
    * do arquivo do relógio.
    *
    * `GET /v1/hr/time-imports`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5509,6 +5795,7 @@ export class HrTimeResource extends Resource {
    * linha na auditoria.
    *
    * `POST /v1/hr/time-closings/{id}/reopen`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do fechamento
    * @param body Request body.
@@ -5574,6 +5861,7 @@ export class HrTrainingsResource extends Resource {
    * abra outra turma.
    *
    * `POST /v1/hr/training-classes/{id}/cancel`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da turma
    * @param body Request body.
@@ -5590,6 +5878,7 @@ export class HrTrainingsResource extends Resource {
    * Repetir o cancelamento devolve a inscrição como está.
    *
    * `POST /v1/hr/training-enrollments/{id}/cancel`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da inscrição
    * @param options Per-call overrides.
@@ -5606,6 +5895,7 @@ export class HrTrainingsResource extends Resource {
    * `hr.training.completed` por pessoa presente.
    *
    * `POST /v1/hr/training-classes/{id}/complete`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da turma
    * @param body Request body.
@@ -5622,6 +5912,7 @@ export class HrTrainingsResource extends Resource {
    * contando os arquivados (409 se repetir).
    *
    * `POST /v1/hr/trainings`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5636,6 +5927,7 @@ export class HrTrainingsResource extends Resource {
    * Nasce agendada. O fim não vem antes do início e a turma dura até 366 dias.
    *
    * `POST /v1/hr/training-classes`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -5652,6 +5944,7 @@ export class HrTrainingsResource extends Resource {
    * do download do cofre.
    *
    * `GET /v1/hr/training-enrollments/{id}/certificate`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da inscrição
    * @param options Per-call overrides.
@@ -5667,6 +5960,7 @@ export class HrTrainingsResource extends Resource {
    * equipe; o RH, qualquer um. Publica `hr.training.enrolled`.
    *
    * `POST /v1/hr/training-classes/{id}/enrollments`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da turma
    * @param body Request body.
@@ -5683,6 +5977,7 @@ export class HrTrainingsResource extends Resource {
    * nova (`ok`, `expiring`, `expired` ou `missing`), e as inscrições da pessoa.
    *
    * `GET /v1/hr/employments/{id}/trainings`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do vínculo
    * @param options Per-call overrides.
@@ -5698,6 +5993,7 @@ export class HrTrainingsResource extends Resource {
    * `archived` e não entra na conta das pendências.
    *
    * `GET /v1/hr/jobs/{id}/trainings`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do cargo
    * @param options Per-call overrides.
@@ -5712,6 +6008,7 @@ export class HrTrainingsResource extends Resource {
    * Ativo ou arquivado, da organização ativa (404 fora dela).
    *
    * `GET /v1/hr/trainings/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do treinamento
    * @param options Per-call overrides.
@@ -5727,6 +6024,7 @@ export class HrTrainingsResource extends Resource {
    * `GET /v1/hr/training-classes/{id}/enrollments`.
    *
    * `GET /v1/hr/training-classes/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da turma
    * @param options Per-call overrides.
@@ -5742,6 +6040,7 @@ export class HrTrainingsResource extends Resource {
    * e de quem ainda está sem presença lançada.
    *
    * `GET /v1/hr/training-classes`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5766,6 +6065,7 @@ export class HrTrainingsResource extends Resource {
    * situação `cancelled`.
    *
    * `GET /v1/hr/training-classes/{id}/enrollments`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da turma
    * @param query Query string parameters.
@@ -5791,6 +6091,7 @@ export class HrTrainingsResource extends Resource {
    * foi concluído, venceu ou vence em até 30 dias, no alcance de quem pede.
    *
    * `GET /v1/hr/training-pending`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5814,6 +6115,7 @@ export class HrTrainingsResource extends Resource {
    * Cada item diz quantos cargos o exigem e quantas turmas não canceladas tem.
    *
    * `GET /v1/hr/trainings`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -5838,6 +6140,7 @@ export class HrTrainingsResource extends Resource {
    * ativo da organização (o arquivado que o cargo já exigia pode ficar).
    *
    * `PUT /v1/hr/jobs/{id}/trainings`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do cargo
    * @param body Request body.
@@ -5854,6 +6157,7 @@ export class HrTrainingsResource extends Resource {
    * turma está agendada. A conclusão só é gravada ao concluir a turma.
    *
    * `POST /v1/hr/training-enrollments/{id}/attendance`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da inscrição
    * @param body Request body.
@@ -5871,6 +6175,7 @@ export class HrTrainingsResource extends Resource {
    * vínculo. Anexar de novo troca o certificado.
    *
    * `PUT /v1/hr/training-enrollments/{id}/certificate`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da inscrição
    * @param body Request body.
@@ -5887,6 +6192,7 @@ export class HrTrainingsResource extends Resource {
    * obrigatórios; as turmas e as conclusões que já existem continuam.
    *
    * `POST /v1/hr/trainings/{id}/status`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do treinamento
    * @param body Request body.
@@ -5904,6 +6210,7 @@ export class HrTrainingsResource extends Resource {
    * vencimento que ganhou.
    *
    * `PATCH /v1/hr/trainings/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do treinamento
    * @param body Request body.
@@ -5920,6 +6227,7 @@ export class HrTrainingsResource extends Resource {
    * gravado vazio. O treinamento da turma não muda.
    *
    * `PATCH /v1/hr/training-classes/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da turma
    * @param body Request body.

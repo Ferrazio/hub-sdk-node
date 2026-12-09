@@ -93,6 +93,7 @@ export class FlowResource extends Resource {
    * histórico de execuções e os arquivos de resultado ficam.
    *
    * `POST /v1/flow/etl/pipelines/{id}/archive`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da transformação
    * @param options Per-call overrides.
@@ -108,6 +109,7 @@ export class FlowResource extends Resource {
    * conferência do agente. Execução cancelada não é cobrada.
    *
    * `POST /v1/flow/etl/runs/{id}/cancel`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id da execução
    * @param options Per-call overrides.
@@ -126,6 +128,7 @@ export class FlowResource extends Resource {
    * a transformação da primeira vez em vez de criar outra igual.
    *
    * `POST /v1/flow/etl/pipelines`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -147,6 +150,7 @@ export class FlowResource extends Resource {
    * duas vezes por hora marcada.
    *
    * `POST /v1/flow/etl/schedules`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -178,6 +182,7 @@ export class FlowResource extends Resource {
    * participa - o isolamento de tenant seguiria de pé e o de organização, não.
    *
    * `POST /v1/flow/flows`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -193,6 +198,7 @@ export class FlowResource extends Resource {
    * acontecer.
    *
    * `DELETE /v1/flow/etl/schedules/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da agenda
    * @param options Per-call overrides.
@@ -215,6 +221,7 @@ export class FlowResource extends Resource {
    * pelo serviço.
    *
    * `DELETE /v1/flow/flows/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do fluxo
    * @param options Per-call overrides.
@@ -230,6 +237,7 @@ export class FlowResource extends Resource {
    * "Servidores da empresa", para mostrar e mudar a política.
    *
    * `GET /v1/flow/etl/locality-policy`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -244,6 +252,7 @@ export class FlowResource extends Resource {
    * que passo, para a tela marcar o bloco certo.
    *
    * `GET /v1/flow/etl/pipelines/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da transformação
    * @param options Per-call overrides.
@@ -259,6 +268,7 @@ export class FlowResource extends Resource {
    * linhas recusadas pelas regras de leitura.
    *
    * `GET /v1/flow/etl/runs/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da execução
    * @param options Per-call overrides.
@@ -274,6 +284,7 @@ export class FlowResource extends Resource {
    * próxima volta e o resultado da última.
    *
    * `GET /v1/flow/etl/schedules/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da agenda
    * @param options Per-call overrides.
@@ -289,6 +300,7 @@ export class FlowResource extends Resource {
    * "não é seu" confirmaria a existência de configuração alheia.
    *
    * `GET /v1/flow/flows/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do fluxo
    * @param options Per-call overrides.
@@ -305,6 +317,7 @@ export class FlowResource extends Resource {
    * `404`, a mesma resposta de uma que não existe.
    *
    * `GET /v1/flow/runs/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da volta
    * @param options Per-call overrides.
@@ -321,6 +334,7 @@ export class FlowResource extends Resource {
    * número começa em 1 e só avança quando o grafo muda.
    *
    * `GET /v1/flow/flows/{id}/versions/{version}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do fluxo
    * @param version Numero da versao, a partir de 1
@@ -338,6 +352,7 @@ export class FlowResource extends Resource {
    * credencial: quem protege a chamada é a conferência por HMAC ou header.
    *
    * `GET /v1/flow/flows/{id}/inbound`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do fluxo
    * @param options Per-call overrides.
@@ -353,6 +368,7 @@ export class FlowResource extends Resource {
    * até `run_id` chegar (ou o pedido parar em `dropped`/`dead`) e abre a volta.
    *
    * `GET /v1/flow/manual-runs/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -369,6 +385,7 @@ export class FlowResource extends Resource {
    * vivo, mesmo que tenha sido editado ou renomeado depois.
    *
    * `GET /v1/flow/presets/{key}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param key Chave do modelo pronto (ex.: subscription_reminders)
    * @param options Per-call overrides.
@@ -387,6 +404,7 @@ export class FlowResource extends Resource {
    * mesma tabela que valida o desenho ao gravar.
    *
    * `GET /v1/flow/vocabulary`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -407,6 +425,7 @@ export class FlowResource extends Resource {
    * modelo contêm, como a gravação de um desenho pela tela.
    *
    * `POST /v1/flow/presets/{key}/install`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param key Chave do modelo pronto (ex.: subscription_reminders)
    * @param options Per-call overrides.
@@ -423,6 +442,7 @@ export class FlowResource extends Resource {
    * conexão. Servidor revogado não conta.
    *
    * `GET /v1/flow/etl/connections`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -438,6 +458,7 @@ export class FlowResource extends Resource {
    * lista vem vazia.
    *
    * `GET /v1/flow/etl/datasets`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -452,6 +473,7 @@ export class FlowResource extends Resource {
    * desenho não vem na lista: vem ao abrir uma transformação.
    *
    * `GET /v1/flow/etl/pipelines`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -476,6 +498,7 @@ export class FlowResource extends Resource {
    * daquela transformação.
    *
    * `GET /v1/flow/etl/runs`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -500,6 +523,7 @@ export class FlowResource extends Resource {
    * resultado da última de cada uma.
    *
    * `GET /v1/flow/etl/schedules`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -524,6 +548,7 @@ export class FlowResource extends Resource {
    * fluxo: é o par que torna a trilha auditável depois de qualquer edição.
    *
    * `GET /v1/flow/flows/{id}/runs`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do fluxo
    * @param query Query string parameters.
@@ -549,6 +574,7 @@ export class FlowResource extends Resource {
    * apagar, porque ninguém conseguiria encontrá-lo para reativar.
    *
    * `GET /v1/flow/flows`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -574,6 +600,7 @@ export class FlowResource extends Resource {
    * antiga mostraria um desenho coerente que simplesmente não é o que rodou.
    *
    * `GET /v1/flow/flows/{id}/versions`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do fluxo
    * @param query Query string parameters.
@@ -601,6 +628,7 @@ export class FlowResource extends Resource {
    * do fato não vem aqui (`event_payload` é `null`); ele está no detalhe.
    *
    * `GET /v1/flow/runs`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -628,6 +656,7 @@ export class FlowResource extends Resource {
    * `error_code`.
    *
    * `POST /v1/flow/etl/plans/preview`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -645,6 +674,7 @@ export class FlowResource extends Resource {
    * do cofre, aplica o teto e grava. O `202` só sai com a chamada gravada.
    *
    * `POST /v1/flow/inbound/{token}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token do endereco do fluxo
    * @param body Request body.
@@ -667,6 +697,7 @@ export class FlowResource extends Resource {
    * configurado no remetente.
    *
    * `POST /v1/flow/flows/{id}/inbound/rotate`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do fluxo
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -685,6 +716,7 @@ export class FlowResource extends Resource {
    * : quem não pode desenhar um efeito não pode dispará-lo.
    *
    * `POST /v1/flow/flows/{id}/run`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do fluxo
    * @param body Request body.
@@ -701,6 +733,7 @@ export class FlowResource extends Resource {
    * da volta mais recente. Fluxo que não rodou não aparece.
    *
    * `GET /v1/flow/runs/stats`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -719,6 +752,7 @@ export class FlowResource extends Resource {
    * nunca dependem do suporte.
    *
    * `PUT /v1/flow/etl/locality-policy`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -737,6 +771,7 @@ export class FlowResource extends Resource {
    * ainda não existe e o pedido é recusado com `etl.local.unavailable`.
    *
    * `POST /v1/flow/etl/pipelines/{id}/runs/local`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id Id da transformação
    * @param body Request body.
@@ -759,6 +794,7 @@ export class FlowResource extends Resource {
    * acompanha por `GET /v1/flow/etl/runs/{id}`.
    *
    * `POST /v1/flow/etl/pipelines/{id}/runs`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id da transformação
    * @param body Request body.
@@ -775,6 +811,7 @@ export class FlowResource extends Resource {
    * escolhido, e funciona com o fluxo desligado.
    *
    * `POST /v1/flow/flows/{id}/test`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do fluxo
    * @param body Request body.
@@ -791,6 +828,7 @@ export class FlowResource extends Resource {
    * não muda o que está na fila.
    *
    * `PUT /v1/flow/etl/pipelines/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da transformação
    * @param body Request body.
@@ -809,6 +847,7 @@ export class FlowResource extends Resource {
    * o pedido é recusado no campo, em vez de `409` em todo pedido.
    *
    * `PUT /v1/flow/etl/schedules/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da agenda
    * @param body Request body.
@@ -829,6 +868,7 @@ export class FlowResource extends Resource {
    * sabe o escopo do fluxo.
    *
    * `PATCH /v1/flow/flows/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do fluxo
    * @param body Request body.
@@ -847,6 +887,7 @@ export class FlowResource extends Resource {
    * `valid = false`.
    *
    * `POST /v1/flow/etl/plans/validate`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.

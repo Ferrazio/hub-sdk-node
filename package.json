@@ -1,16 +1,16 @@
 {
   "name": "@ferrazio/sdk",
-  "version": "2.1.0",
+  "version": "2.12.1",
   "description": "Official Node.js SDK for the Ferrazio API",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Ferrazio/sdk-node.git"
+    "url": "git+https://github.com/Ferrazio/hub-sdk-node.git"
   },
   "bugs": {
-    "url": "https://github.com/Ferrazio/sdk-node/issues"
+    "url": "https://github.com/Ferrazio/hub-sdk-node/issues"
   },
-  "homepage": "https://github.com/Ferrazio/sdk-node#readme",
+  "homepage": "https://github.com/Ferrazio/hub-sdk-node#readme",
   "keywords": [
     "ferrazio",
     "sdk",

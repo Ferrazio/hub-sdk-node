@@ -17,6 +17,7 @@ export class HealthResource extends Resource {
    * - `503` = algum backend indisponível (campo correspondente `false`)
    *
    * `GET /v1/healthz/all` (public route, sent without credentials)
+   * Locality: `local_only`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -30,6 +31,7 @@ export class HealthResource extends Resource {
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    *
    * `GET /v1/healthz/archive` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -43,6 +45,7 @@ export class HealthResource extends Resource {
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco. Cobre a **API de leitura** da trilha (`AuditRead`).
    *
    * `GET /v1/healthz/audit` (public route, sent without credentials)
+   * Locality: `local_only`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -57,6 +60,7 @@ export class HealthResource extends Resource {
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    *
    * `GET /v1/healthz/billing` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -72,6 +76,7 @@ export class HealthResource extends Resource {
    * tenant, e um 402 aqui esconderia queda de infraestrutura.
    *
    * `GET /v1/healthz/catalog` (public route, sent without credentials)
+   * Locality: `local_only`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -87,6 +92,7 @@ export class HealthResource extends Resource {
    * link e não consegue pagar - e ninguém do lado de dentro fica sabendo.
    *
    * `GET /v1/healthz/checkout` (public route, sent without credentials)
+   * Locality: `local_only`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -98,6 +104,7 @@ export class HealthResource extends Resource {
    * Saúde do backend `fiscal` (Fiscal Engine).
    *
    * `GET /v1/healthz/fiscal` (public route, sent without credentials)
+   * Locality: `remote_first`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -109,6 +116,7 @@ export class HealthResource extends Resource {
    * Saúde do backend `flow` (automação).
    *
    * `GET /v1/healthz/flow` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -124,6 +132,7 @@ export class HealthResource extends Resource {
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    *
    * `GET /v1/healthz/gateway` (public route, sent without credentials)
+   * Locality: `local_only`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -135,6 +144,7 @@ export class HealthResource extends Resource {
    * Saúde do backend `hooks` (`ferrazio.hooks.v1.Hooks`).
    *
    * `GET /v1/healthz/hooks` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -148,6 +158,7 @@ export class HealthResource extends Resource {
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    *
    * `GET /v1/healthz/iam` (public route, sent without credentials)
+   * Locality: `local_only`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -161,6 +172,7 @@ export class HealthResource extends Resource {
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    *
    * `GET /v1/healthz/mailer` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -176,6 +188,7 @@ export class HealthResource extends Resource {
    * dias depois, porque o provider desliga a notificação de quem não responde.
    *
    * `GET /v1/healthz/marketplace` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -187,6 +200,7 @@ export class HealthResource extends Resource {
    * Saúde do backend `notify` (central in-app).
    *
    * `GET /v1/healthz/notify` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -200,6 +214,7 @@ export class HealthResource extends Resource {
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    *
    * `GET /v1/healthz/pay` (public route, sent without credentials)
+   * Locality: `local_only`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -213,6 +228,7 @@ export class HealthResource extends Resource {
    * Exige o header `X-Health-Key`: sem ele a resposta é `404` opaco.
    *
    * `GET /v1/healthz/reports` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -229,6 +245,7 @@ export class HealthResource extends Resource {
    * emitida, e o sintoma aparece dias depois como receita faltando.
    *
    * `GET /v1/healthz/scheduler` (public route, sent without credentials)
+   * Locality: `local_only`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -245,6 +262,7 @@ export class HealthResource extends Resource {
    * abandona sem reclamar com ninguém.
    *
    * `GET /v1/healthz/shipping` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -261,6 +279,7 @@ export class HealthResource extends Resource {
    * motivo para olhar.
    *
    * `GET /v1/healthz/social` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */
@@ -280,6 +299,7 @@ export class HealthResource extends Resource {
    * em todo boot sem ninguém ver, até ganhar a rota dele.
    *
    * `GET /v1/healthz/stock` (public route, sent without credentials)
+   * Locality: `local_only`, offline write `read_only`, sync `none`, conflict `none`, owner `store` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `X-Health-Key` (required).
    */

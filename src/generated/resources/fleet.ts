@@ -22,6 +22,7 @@ export class FleetResource extends Resource {
    * protobuf antes de repassar.
    *
    * `POST /v1/fleet/agent/call` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-fz-session` (required).
@@ -37,6 +38,7 @@ export class FleetResource extends Resource {
    * e da frota.
    *
    * `POST /v1/fleet/agent/handshake` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -52,6 +54,7 @@ export class FleetResource extends Resource {
    * não lê.
    *
    * `POST /v1/fleet/join` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -68,6 +71,7 @@ export class FleetResource extends Resource {
    * não entraram, sem o convite.
    *
    * `GET /v1/fleet/runners`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -89,6 +93,7 @@ export class FleetResource extends Resource {
    * O semáforo: "tem trabalho aí?".
    *
    * `POST /v1/fleet/agent/pending` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-fz-session` (required).
@@ -104,6 +109,7 @@ export class FleetResource extends Resource {
    * voltar, o suporte instala de novo com outro convite.
    *
    * `POST /v1/fleet/runners/{id}/revoke`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do servidor
    * @param options Per-call overrides.
@@ -120,6 +126,7 @@ export class FleetResource extends Resource {
    * o arrendamento vence.
    *
    * `POST /v1/fleet/runners/agents/{id}/revoke`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do agente
    * @param options Per-call overrides.

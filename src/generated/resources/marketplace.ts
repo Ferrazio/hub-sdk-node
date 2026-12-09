@@ -14,6 +14,7 @@ export class MarketplaceFoodMenuResource extends Resource {
    * `PUT.../menu/sections/{section_id}/items`.
    *
    * `POST /v1/marketplace/accounts/{id}/menu/sections`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta (a loja)
    * @param body Request body.
@@ -30,6 +31,7 @@ export class MarketplaceFoodMenuResource extends Resource {
    * Os pratos dela ficam indisponíveis no provider no próximo envio.
    *
    * `DELETE /v1/marketplace/accounts/{id}/menu/sections/{section_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta (a loja)
    * @param sectionId Id da secao
@@ -47,6 +49,7 @@ export class MarketplaceFoodMenuResource extends Resource {
    * e por que a última rodada falhou. Não chama o provider.
    *
    * `GET /v1/marketplace/accounts/{id}/menu`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta (a loja)
    * @param options Per-call overrides.
@@ -63,6 +66,7 @@ export class MarketplaceFoodMenuResource extends Resource {
    * quinze minutos.
    *
    * `POST /v1/marketplace/accounts/{id}/menu/push`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta (a loja)
    * @param options Per-call overrides.
@@ -80,6 +84,7 @@ export class MarketplaceFoodMenuResource extends Resource {
    * preço ele fica de fora, e o estado do envio diz quantos.
    *
    * `PUT /v1/marketplace/accounts/{id}/menu/sections/{section_id}/items`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta (a loja)
    * @param sectionId Id da secao
@@ -98,6 +103,7 @@ export class MarketplaceFoodMenuResource extends Resource {
    * do cardápio.
    *
    * `PUT /v1/marketplace/accounts/{id}/menu/sections/{section_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta (a loja)
    * @param sectionId Id da secao
@@ -302,6 +308,7 @@ export class MarketplaceResource extends Resource {
    * provider aplica `timeout_action` no fim do prazo.
    *
    * `POST /v1/marketplace/orders/{id}/food/disputes/{dispute_id}/answer`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param disputeId Id da disputa
@@ -320,6 +327,7 @@ export class MarketplaceResource extends Resource {
    * nota entregue pelo painel do canal passa a `attached`.
    *
    * `POST /v1/marketplace/orders/{id}/invoices/attach`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param body Request body.
@@ -336,6 +344,7 @@ export class MarketplaceResource extends Resource {
    * `account_id` ou `code` do erro: nunca o `code` do provider, token ou `state`.
    *
    * `GET /v1/marketplace/authorize/callback` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -352,6 +361,7 @@ export class MarketplaceResource extends Resource {
    * a reserva saem pelo caminho de sempre do pedido cancelado.
    *
    * `POST /v1/marketplace/orders/{id}/cancel`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param body Request body.
@@ -368,6 +378,7 @@ export class MarketplaceResource extends Resource {
    * fiscal antes.
    *
    * `POST /v1/marketplace/orders/{id}/project/cancel`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param body Request body.
@@ -384,6 +395,7 @@ export class MarketplaceResource extends Resource {
    * mensagem: distinguir os três diria a quem tenta se um `state` alheio existe.
    *
    * `POST /v1/marketplace/accounts/{id}/authorize/complete`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param body Request body.
@@ -401,6 +413,7 @@ export class MarketplaceResource extends Resource {
    * entregador não vê o endereço do cliente. Repetir reconfirma, sem erro.
    *
    * `POST /v1/marketplace/orders/{id}/food/cash-received`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -417,6 +430,7 @@ export class MarketplaceResource extends Resource {
    * depois. O status muda quando o pedido é relido do canal.
    *
    * `POST /v1/marketplace/orders/{id}/shipment/confirm`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param body Request body.
@@ -434,6 +448,7 @@ export class MarketplaceResource extends Resource {
    * então chamar de novo só completa o que ficou `pending`.
    *
    * `POST /v1/marketplace/listings/{id}/photos/copy`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do anuncio
    * @param body Request body.
@@ -450,6 +465,7 @@ export class MarketplaceResource extends Resource {
    * pessoa no navegador, em `/authorize`; nenhum token entra por este corpo.
    *
    * `POST /v1/marketplace/accounts`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -467,6 +483,7 @@ export class MarketplaceResource extends Resource {
    * novo depois da falha.
    *
    * `POST /v1/marketplace/listings/{id}/variants/{variant_id}/create-and-link`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do anuncio
    * @param variantId Id da variacao do anuncio
@@ -483,6 +500,7 @@ export class MarketplaceResource extends Resource {
    * Nada vai ao provider aqui. O rascunho é editável até `/queue`.
    *
    * `POST /v1/marketplace/accounts/{id}/drafts`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param body Request body.
@@ -499,6 +517,7 @@ export class MarketplaceResource extends Resource {
    * recalculado. Apagar o que não existe devolve `deleted = false`, sem erro.
    *
    * `DELETE /v1/marketplace/accounts/{id}/variant-policies/{catalog_variant_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param catalogVariantId Variante do catalogo
@@ -515,6 +534,7 @@ export class MarketplaceResource extends Resource {
    * loja um dia foi nossa. Reconectar a mesma loja é uma conta **nova**.
    *
    * `DELETE /v1/marketplace/accounts/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param query Query string parameters.
@@ -530,6 +550,7 @@ export class MarketplaceResource extends Resource {
    * A pausa que o provider já não tem conta como encerrada.
    *
    * `POST /v1/marketplace/accounts/{id}/store/pauses/{pause_id}/end`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param pauseId Id da pausa
@@ -546,6 +567,7 @@ export class MarketplaceResource extends Resource {
    * confirmaria a existência de uma loja alheia.
    *
    * `GET /v1/marketplace/accounts/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param options Per-call overrides.
@@ -560,6 +582,7 @@ export class MarketplaceResource extends Resource {
    * Depois de `published`, `listing_id` aponta o anúncio espelhado.
    *
    * `GET /v1/marketplace/drafts/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do rascunho
    * @param options Per-call overrides.
@@ -577,6 +600,7 @@ export class MarketplaceResource extends Resource {
    * soma que não fecha. Não chama o provider nem o `pay`.
    *
    * `GET /v1/marketplace/accounts/{id}/payouts/{payout_id}/operations`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param payoutId Id da transferencia
@@ -593,6 +617,7 @@ export class MarketplaceResource extends Resource {
    * cinco minutos; `POST /store/refresh` relê agora).
    *
    * `GET /v1/marketplace/accounts/{id}/store`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param options Per-call overrides.
@@ -609,6 +634,7 @@ export class MarketplaceResource extends Resource {
    * tela de vínculo usa; a fila "sem SKU" é a listagem com `unlinked_only`.
    *
    * `GET /v1/marketplace/listings/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do anuncio
    * @param options Per-call overrides.
@@ -624,6 +650,7 @@ export class MarketplaceResource extends Resource {
    * traz a `reservation_id` do `stock` e a `catalog_variant_id` resolvida.
    *
    * `GET /v1/marketplace/orders/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -639,6 +666,7 @@ export class MarketplaceResource extends Resource {
    * provider anuncia no pedido); o repasse real as substitui.
    *
    * `GET /v1/marketplace/orders/{id}/financials`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -655,6 +683,7 @@ export class MarketplaceResource extends Resource {
    * inexistente": só por conta inexistente ou de outro tenant.
    *
    * `GET /v1/marketplace/accounts/{id}/policy`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param options Per-call overrides.
@@ -670,6 +699,7 @@ export class MarketplaceResource extends Resource {
    * o que o provider confirmou por último. Diferentes = divergência em curso.
    *
    * `GET /v1/marketplace/sellable/{variant_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param variantId Id da variacao do anuncio
    * @param options Per-call overrides.
@@ -685,6 +715,7 @@ export class MarketplaceResource extends Resource {
    * `settlement_operation_id` é a operação da baixa.
    *
    * `GET /v1/marketplace/settlements/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do repasse
    * @param options Per-call overrides.
@@ -699,6 +730,7 @@ export class MarketplaceResource extends Resource {
    * Mede, não cobra: o preço do módulo é decisão comercial.
    *
    * `GET /v1/marketplace/usage`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -716,6 +748,7 @@ export class MarketplaceResource extends Resource {
    * Cada linha grava o mesmo vínculo manual da tela. Com `dry_run`, só confere.
    *
    * `POST /v1/marketplace/accounts/{id}/links/import`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param body Request body.
@@ -732,6 +765,7 @@ export class MarketplaceResource extends Resource {
    * vezes enquanto a primeira roda devolve a mesma operação.
    *
    * `POST /v1/marketplace/accounts/{id}/listings/import`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param options Per-call overrides.
@@ -748,6 +782,7 @@ export class MarketplaceResource extends Resource {
    * CPF leva o documento que a loja pegou com o cliente em `buyer_document`.
    *
    * `POST /v1/marketplace/orders/{id}/invoices`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param body Request body.
@@ -765,6 +800,7 @@ export class MarketplaceResource extends Resource {
    * confere no provider que o app enxerga a loja e põe a conta em `active`.
    *
    * `POST /v1/marketplace/accounts/{id}/store/link`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param body Request body.
@@ -782,6 +818,7 @@ export class MarketplaceResource extends Resource {
    * vezes e o pedido baixar estoque duas vezes.
    *
    * `POST /v1/marketplace/listings/{id}/variants/{variant_id}/link`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do anuncio
    * @param variantId Id da variacao do anuncio
@@ -798,6 +835,7 @@ export class MarketplaceResource extends Resource {
    * Responde "por que esta loja parou" meses depois, sem depender de log retido.
    *
    * `GET /v1/marketplace/accounts/{id}/events`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param query Query string parameters.
@@ -824,6 +862,7 @@ export class MarketplaceResource extends Resource {
    * provider, e é por ele que alguém percebe que uma loja parou.
    *
    * `GET /v1/marketplace/accounts`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -848,6 +887,7 @@ export class MarketplaceResource extends Resource {
    * publicação falhar com o erro do provider.
    *
    * `GET /v1/marketplace/accounts/{id}/categories/{category_id}/attributes`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param categoryId Id da categoria no provider
@@ -864,6 +904,7 @@ export class MarketplaceResource extends Resource {
    * `/v1/marketplace/sync-operations/{id}/reprocess`.
    *
    * `GET /v1/marketplace/accounts/{id}/dead-letters`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param query Query string parameters.
@@ -889,6 +930,7 @@ export class MarketplaceResource extends Resource {
    * `failed` traz `error_message` e volta a `draft` ao ser editado.
    *
    * `GET /v1/marketplace/accounts/{id}/drafts`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param query Query string parameters.
@@ -915,6 +957,7 @@ export class MarketplaceResource extends Resource {
    * worker tenta de novo na próxima leitura.
    *
    * `GET /v1/marketplace/accounts/{id}/external-stock`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param query Query string parameters.
@@ -939,6 +982,7 @@ export class MarketplaceResource extends Resource {
    * A lista muda com o passo do pedido: consulte logo antes de cancelar.
    *
    * `GET /v1/marketplace/orders/{id}/food/cancellation-reasons`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -954,6 +998,7 @@ export class MarketplaceResource extends Resource {
    * `respond_until`; a mais nova vem primeiro. Não chama o provider.
    *
    * `GET /v1/marketplace/orders/{id}/food/disputes`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -971,6 +1016,7 @@ export class MarketplaceResource extends Resource {
    * não tem. Não chama o provider.
    *
    * `GET /v1/marketplace/accounts/{id}/payouts`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param query Query string parameters.
@@ -1000,6 +1046,7 @@ export class MarketplaceResource extends Resource {
    * cada vínculo pela rota de vínculo.
    *
    * `GET /v1/marketplace/accounts/{id}/link-suggestions`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param query Query string parameters.
@@ -1025,6 +1072,7 @@ export class MarketplaceResource extends Resource {
    * ainda sem variante do catálogo.
    *
    * `GET /v1/marketplace/accounts/{id}/listings`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param query Query string parameters.
@@ -1050,6 +1098,7 @@ export class MarketplaceResource extends Resource {
    * depender de log retido.
    *
    * `GET /v1/marketplace/orders/{id}/events`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param query Query string parameters.
@@ -1075,6 +1124,7 @@ export class MarketplaceResource extends Resource {
    * provider; `unsupported` é provider que não recebe nota por API.
    *
    * `GET /v1/marketplace/orders/{id}/invoices`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -1090,6 +1140,7 @@ export class MarketplaceResource extends Resource {
    * com linha sem vínculo, que não vira venda até alguém apontar a variante.
    *
    * `GET /v1/marketplace/accounts/{id}/orders`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param query Query string parameters.
@@ -1117,6 +1168,7 @@ export class MarketplaceResource extends Resource {
    * e o cliente descobria o "não configurado" com um 412 no botão.
    *
    * `GET /v1/marketplace/providers`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1131,6 +1183,7 @@ export class MarketplaceResource extends Resource {
    * quero": o empurrado difere do desejado, e o worker está tentando.
    *
    * `GET /v1/marketplace/accounts/{id}/sellable`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param query Query string parameters.
@@ -1156,6 +1209,7 @@ export class MarketplaceResource extends Resource {
    * devolveu o mesmo valor) ou `rejected` (com a classe do erro).
    *
    * `GET /v1/marketplace/sellable/{variant_id}/pushes`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param variantId Id da variacao do anuncio
    * @param query Query string parameters.
@@ -1182,6 +1236,7 @@ export class MarketplaceResource extends Resource {
    * `projection_error` preenchido é dinheiro que chegou e o caixa não viu.
    *
    * `GET /v1/marketplace/accounts/{id}/settlements`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param query Query string parameters.
@@ -1207,6 +1262,7 @@ export class MarketplaceResource extends Resource {
    * (`label_file_id`) e baixa por `/v1/files/{id}`.
    *
    * `GET /v1/marketplace/orders/{id}/shipments`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -1223,6 +1279,7 @@ export class MarketplaceResource extends Resource {
    * não pareçam a mesma coisa.
    *
    * `GET /v1/marketplace/accounts/{id}/sync-operations`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param query Query string parameters.
@@ -1247,6 +1304,7 @@ export class MarketplaceResource extends Resource {
    * Variante fora da lista usa a folga da política da conta.
    *
    * `GET /v1/marketplace/accounts/{id}/variant-policies`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param query Query string parameters.
@@ -1274,6 +1332,7 @@ export class MarketplaceResource extends Resource {
    * pausa duas vezes.
    *
    * `POST /v1/marketplace/accounts/{id}/store/pauses`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param body Request body.
@@ -1290,6 +1349,7 @@ export class MarketplaceResource extends Resource {
    * das poucas do módulo que esperam por ele no request.
    *
    * `POST /v1/marketplace/accounts/{id}/categories/predict`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param body Request body.
@@ -1306,6 +1366,7 @@ export class MarketplaceResource extends Resource {
    * aparece em `/pushes`.
    *
    * `POST /v1/marketplace/sellable/{variant_id}/push`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param variantId Id da variacao do anuncio
    * @param options Per-call overrides.
@@ -1321,6 +1382,7 @@ export class MarketplaceResource extends Resource {
    * o vendável dela entra no próximo cálculo.
    *
    * `POST /v1/marketplace/drafts/{id}/queue`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do rascunho
    * @param options Per-call overrides.
@@ -1340,6 +1402,7 @@ export class MarketplaceResource extends Resource {
    * e reentregaria para sempre.
    *
    * `POST /v1/marketplace/webhooks/{provider}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param provider `mercadolivre` | `shopee` | `amazon` | `shopify` | `tiktokshop` | `shein` | `whatsappcatalog` | `magalu` | `ifood` | `99food`
    * @param body Request body.
@@ -1356,6 +1419,7 @@ export class MarketplaceResource extends Resource {
    * tem agora. O desfecho aparece em `/sync-operations` e no pedido.
    *
    * `POST /v1/marketplace/orders/{id}/refetch`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -1371,6 +1435,7 @@ export class MarketplaceResource extends Resource {
    * `origin = provider`.
    *
    * `POST /v1/marketplace/accounts/{id}/store/refresh`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param options Per-call overrides.
@@ -1385,6 +1450,7 @@ export class MarketplaceResource extends Resource {
    * As tentativas zeram. Idempotente: já pendente devolve como está.
    *
    * `POST /v1/marketplace/sync-operations/{id}/reprocess`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da operacao de sincronizacao
    * @param options Per-call overrides.
@@ -1402,6 +1468,7 @@ export class MarketplaceResource extends Resource {
    * linha antes.
    *
    * `POST /v1/marketplace/orders/{id}/project`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.
@@ -1417,6 +1484,7 @@ export class MarketplaceResource extends Resource {
    * anúncio em `/v1/marketplace/listings/{id}/variants/{variant_id}/link`.
    *
    * `POST /v1/marketplace/orders/{id}/lines/{line_id}/resolve`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param lineId Id da linha
@@ -1437,6 +1505,7 @@ export class MarketplaceResource extends Resource {
    * histórico). Repetir o mesmo comando enquanto ele espera reenvia.
    *
    * `POST /v1/marketplace/orders/{id}/food/commands`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param body Request body.
@@ -1454,6 +1523,7 @@ export class MarketplaceResource extends Resource {
    * loja fecha. `api_only` deixa o aceite só com a Ferrazio.
    *
    * `PUT /v1/marketplace/accounts/{id}/store/confirm-method`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param body Request body.
@@ -1471,6 +1541,7 @@ export class MarketplaceResource extends Resource {
    * reenvia. Conta parada grava sem enviar.
    *
    * `PUT /v1/marketplace/accounts/{id}/store/hours`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param body Request body.
@@ -1488,6 +1559,7 @@ export class MarketplaceResource extends Resource {
    * conta parada.
    *
    * `PUT /v1/marketplace/accounts/{id}/store/presence`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param body Request body.
@@ -1504,6 +1576,7 @@ export class MarketplaceResource extends Resource {
    * fácil pode guardar mais do que o resto do catálogo.
    *
    * `PUT /v1/marketplace/accounts/{id}/variant-policies/{catalog_variant_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param catalogVariantId Variante do catalogo
@@ -1523,6 +1596,7 @@ export class MarketplaceResource extends Resource {
    * conta e a este tenant.
    *
    * `POST /v1/marketplace/accounts/{id}/authorize`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param body Request body.
@@ -1541,6 +1615,7 @@ export class MarketplaceResource extends Resource {
    * provider. O worker faz o mesmo de seis em seis horas.
    *
    * `POST /v1/marketplace/accounts/{id}/payouts/sync`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param options Per-call overrides.
@@ -1562,6 +1637,7 @@ export class MarketplaceResource extends Resource {
    * `unlink_warning` diz por quê: o saldo do canal fica como estava.
    *
    * `DELETE /v1/marketplace/listings/{id}/variants/{variant_id}/link`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do anuncio
    * @param variantId Id da variacao do anuncio
@@ -1577,6 +1653,7 @@ export class MarketplaceResource extends Resource {
    * Um rascunho `failed` volta a `draft`; `queued` e `published` recusam.
    *
    * `PUT /v1/marketplace/drafts/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do rascunho
    * @param body Request body.
@@ -1593,6 +1670,7 @@ export class MarketplaceResource extends Resource {
    * A quantidade **não** se altera aqui: é o vendável quem manda nela.
    *
    * `PATCH /v1/marketplace/listings/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do anuncio
    * @param body Request body.
@@ -1610,6 +1688,7 @@ export class MarketplaceResource extends Resource {
    * serviço obedece.
    *
    * `PUT /v1/marketplace/accounts/{id}/policy`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conta
    * @param body Request body.
@@ -1627,6 +1706,7 @@ export class MarketplaceResource extends Resource {
    * parte que nenhuma tarifa detalhada explicou. Repetir devolve a mesma baixa.
    *
    * `POST /v1/marketplace/orders/{id}/residue/write-off`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido
    * @param options Per-call overrides.

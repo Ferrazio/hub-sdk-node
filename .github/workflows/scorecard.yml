@@ -13,7 +13,7 @@ jobs:
   analysis:
     name: scorecard
     # Scorecard e CodeQL so funcionam no repositorio publico.
-    if: github.repository == 'Ferrazio/sdk-node'
+    if: github.repository == 'Ferrazio/hub-sdk-node'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

@@ -24,6 +24,7 @@ export class CommunityAvailabilityResource extends Resource {
    * recusados. Marcar `is_default` faz dela a grade do livre e ocupado.
    *
    * `POST /v1/community/schedules`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -38,6 +39,7 @@ export class CommunityAvailabilityResource extends Resource {
    * Para apagar a padrão, marque outra como padrão antes.
    *
    * `DELETE /v1/community/schedules/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da grade
    * @param options Per-call overrides.
@@ -53,6 +55,7 @@ export class CommunityAvailabilityResource extends Resource {
    * como padrão é a que o livre e ocupado usa.
    *
    * `GET /v1/community/schedules`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -68,6 +71,7 @@ export class CommunityAvailabilityResource extends Resource {
    * o conteúdo dos eventos. Sem `member_ids`, devolve o de quem pede.
    *
    * `GET /v1/community/free-busy`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -83,6 +87,7 @@ export class CommunityAvailabilityResource extends Resource {
    * membro responde 404.
    *
    * `PUT /v1/community/schedules/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da grade
    * @param body Request body.
@@ -171,6 +176,7 @@ export class CommunityCalendarResource extends Resource {
    * calendários próprios por membro: passar dele é 412.
    *
    * `POST /v1/community/calendars`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -188,6 +194,7 @@ export class CommunityCalendarResource extends Resource {
    * `community.invite.broad`.
    *
    * `POST /v1/community/events`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -203,6 +210,7 @@ export class CommunityCalendarResource extends Resource {
    * padrão de cada membro não se apaga (409, `code = personal_calendar_undeletable`).
    *
    * `DELETE /v1/community/calendars/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do calendario
    * @param options Per-call overrides.
@@ -218,6 +226,7 @@ export class CommunityCalendarResource extends Resource {
    * responde 404 ao Google ou ao Outlook.
    *
    * `DELETE /v1/community/calendars/{id}/feed`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do calendario
    * @param options Per-call overrides.
@@ -234,6 +243,7 @@ export class CommunityCalendarResource extends Resource {
    * no calendário.
    *
    * `DELETE /v1/community/events/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do evento
    * @param query Query string parameters.
@@ -249,6 +259,7 @@ export class CommunityCalendarResource extends Resource {
    * O evento que quem pede só vê como "ocupado" sai mascarado.
    *
    * `GET /v1/community/events/{id}/ics`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do evento
    * @param options Per-call overrides.
@@ -264,6 +275,7 @@ export class CommunityCalendarResource extends Resource {
    * volta aqui: só na criação ou no giro (`POST`).
    *
    * `GET /v1/community/calendars/{id}/feed`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do calendario
    * @param options Per-call overrides.
@@ -279,6 +291,7 @@ export class CommunityCalendarResource extends Resource {
    * mascarado.
    *
    * `GET /v1/community/events/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do evento
    * @param options Per-call overrides.
@@ -294,6 +307,7 @@ export class CommunityCalendarResource extends Resource {
    * visão inicial da agenda e duração padrão de um evento novo.
    *
    * `GET /v1/community/preferences`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -312,6 +326,7 @@ export class CommunityCalendarResource extends Resource {
    * `mode`, `partial` (contrato anterior).
    *
    * `POST /v1/community/calendars/{id}/import`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do calendario em que quem pede escreve
    * @param body Request body.
@@ -331,6 +346,7 @@ export class CommunityCalendarResource extends Resource {
    * compartilhados de outros. Paginada por cursor (`page_size`, `page_token`).
    *
    * `GET /v1/community/calendars`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -357,6 +373,7 @@ export class CommunityCalendarResource extends Resource {
    * calendários que quem pede não vê só vêm com `include_invitations`.
    *
    * `GET /v1/community/occurrences`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -375,6 +392,7 @@ export class CommunityCalendarResource extends Resource {
    * mais antigo.
    *
    * `GET /v1/community/trash`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -399,6 +417,7 @@ export class CommunityCalendarResource extends Resource {
    * "ocupado". O token só sai nesta resposta; o serviço guarda o hash.
    *
    * `POST /v1/community/calendars/{id}/feed`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do calendario
    * @param options Per-call overrides.
@@ -414,6 +433,7 @@ export class CommunityCalendarResource extends Resource {
    * sem fuso.
    *
    * `PUT /v1/community/preferences`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -429,6 +449,7 @@ export class CommunityCalendarResource extends Resource {
    * o da exceção. Quem não é convidado recebe 412.
    *
    * `POST /v1/community/events/{id}/response`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do evento (a excecao, numa ocorrencia movida)
    * @param body Request body.
@@ -446,6 +467,7 @@ export class CommunityCalendarResource extends Resource {
    * `calendar_limit`.
    *
    * `POST /v1/community/calendars/{id}/restore`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do calendario na lixeira
    * @param options Per-call overrides.
@@ -462,6 +484,7 @@ export class CommunityCalendarResource extends Resource {
    * novo. Calendário ainda na lixeira: 409 `calendar_in_trash`.
    *
    * `POST /v1/community/events/{id}/restore`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do evento (unico ou serie) na lixeira
    * @param options Per-call overrides.
@@ -478,6 +501,7 @@ export class CommunityCalendarResource extends Resource {
    * o id e o nome.
    *
    * `GET /v1/community/audiences`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -494,6 +518,7 @@ export class CommunityCalendarResource extends Resource {
    * ele só vê como "ocupado" não entra. Paginação por cursor.
    *
    * `GET /v1/community/events/search`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -519,6 +544,7 @@ export class CommunityCalendarResource extends Resource {
    * dono decide.
    *
    * `PUT /v1/community/calendars/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do calendario
    * @param body Request body.
@@ -538,6 +564,7 @@ export class CommunityCalendarResource extends Resource {
    * evento alterado depois de lido responde 412 com `code = stale_version`.
    *
    * `PUT /v1/community/events/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do evento
    * @param body Request body.
@@ -680,6 +707,7 @@ export class CommunityChatResource extends Resource {
    * administra. Respeita o teto de participantes do tipo.
    *
    * `POST /v1/community/chat/conversations/{id}/members`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -696,6 +724,7 @@ export class CommunityChatResource extends Resource {
    * `reaction.added` so quando mudou.
    *
    * `PUT /v1/community/chat/messages/{id}/reactions/{emoji}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem
    * @param emoji O emoji, codificado no caminho (ate 32 bytes)
@@ -711,6 +740,7 @@ export class CommunityChatResource extends Resource {
    * Responde a uma pergunta sobre a conversa e cita as mensagens usadas.
    *
    * `POST /v1/community/chat/assist/conversations/{id}/ask`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -726,6 +756,7 @@ export class CommunityChatResource extends Resource {
    * Sugere um rascunho de resposta. Quem envia e a pessoa, depois de revisar.
    *
    * `POST /v1/community/chat/assist/conversations/{id}/reply`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -741,6 +772,7 @@ export class CommunityChatResource extends Resource {
    * Reescreve o rascunho de quem pede no tom escolhido.
    *
    * `POST /v1/community/chat/assist/rewrite`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -756,6 +788,7 @@ export class CommunityChatResource extends Resource {
    * mensagens achadas.
    *
    * `POST /v1/community/chat/assist/search`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -771,6 +804,7 @@ export class CommunityChatResource extends Resource {
    * enviado nem gravado.
    *
    * `POST /v1/community/chat/assist/conversations/{id}/summary`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -787,6 +821,7 @@ export class CommunityChatResource extends Resource {
    * entrou, com busca literal no titulo. Exige organizacao na sessao.
    *
    * `GET /v1/community/chat/channels/browse`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -802,6 +837,7 @@ export class CommunityChatResource extends Resource {
    * agendada.
    *
    * `DELETE /v1/community/chat/scheduled/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da agendada
    * @param options Per-call overrides.
@@ -819,6 +855,7 @@ export class CommunityChatResource extends Resource {
    * receberam e quantos leram.
    *
    * `POST /v1/community/chat/broadcasts`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -834,6 +871,7 @@ export class CommunityChatResource extends Resource {
    * como admin. Exige `community.chat.manage`.
    *
    * `POST /v1/community/chat/channels`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -849,6 +887,7 @@ export class CommunityChatResource extends Resource {
    * total). Grupo nao pertence a organizacao.
    *
    * `POST /v1/community/chat/groups`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -864,6 +903,7 @@ export class CommunityChatResource extends Resource {
    * Ate 50 por organizacao.
    *
    * `POST /v1/community/chat/sections`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -879,6 +919,7 @@ export class CommunityChatResource extends Resource {
    * anexos somem; o lugar na conversa fica.
    *
    * `DELETE /v1/community/chat/messages/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem
    * @param options Per-call overrides.
@@ -893,6 +934,7 @@ export class CommunityChatResource extends Resource {
    * Apaga o agrupamento e solta os canais dele. Nenhum canal e apagado.
    *
    * `DELETE /v1/community/chat/sections/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do agrupamento
    * @param options Per-call overrides.
@@ -908,6 +950,7 @@ export class CommunityChatResource extends Resource {
    * `inline`; o resto como `attachment`, sempre com `nosniff`.
    *
    * `GET /v1/community/chat/attachments/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do anexo
    * @param options Per-call overrides.
@@ -923,6 +966,7 @@ export class CommunityChatResource extends Resource {
    * substituem as anteriores). Mensagem apagada nao se edita.
    *
    * `PATCH /v1/community/chat/messages/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem
    * @param body Request body.
@@ -939,6 +983,7 @@ export class CommunityChatResource extends Resource {
    * seguem sozinhos.
    *
    * `PUT /v1/community/chat/messages/{id}/follow`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem raiz
    * @param options Per-call overrides.
@@ -954,6 +999,7 @@ export class CommunityChatResource extends Resource {
    * Canal aberto da organizacao se le sem ter entrado.
    *
    * `GET /v1/community/chat/conversations/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param options Per-call overrides.
@@ -970,6 +1016,7 @@ export class CommunityChatResource extends Resource {
    * guardada; a proxima leitura nao busca de novo.
    *
    * `GET /v1/community/chat/messages/{id}/link-preview`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem
    * @param options Per-call overrides.
@@ -985,6 +1032,7 @@ export class CommunityChatResource extends Resource {
    * pede: a releitura depois de um aviso `reaction.*` ou `pin.*` do stream.
    *
    * `GET /v1/community/chat/messages/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem
    * @param options Per-call overrides.
@@ -1000,6 +1048,7 @@ export class CommunityChatResource extends Resource {
    * resposta. Offline depois de 150 s sem sinal.
    *
    * `GET /v1/community/chat/presence`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1014,6 +1063,7 @@ export class CommunityChatResource extends Resource {
    * Entra num canal aberto da organizacao. A pessoa entra sem historico de nao lidas.
    *
    * `POST /v1/community/chat/conversations/{id}/join`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do canal
    * @param options Per-call overrides.
@@ -1029,6 +1079,7 @@ export class CommunityChatResource extends Resource {
    * o papel a quem entrou primeiro. Direta nao tem saida.
    *
    * `POST /v1/community/chat/conversations/{id}/leave`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param options Per-call overrides.
@@ -1045,6 +1096,7 @@ export class CommunityChatResource extends Resource {
    * Filtra por tipo e por arquivadas; pagina por cursor.
    *
    * `GET /v1/community/chat/conversations`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1062,6 +1114,7 @@ export class CommunityChatResource extends Resource {
    * seguintes, e com `around` a janela em volta de uma mensagem.
    *
    * `GET /v1/community/chat/conversations/{id}/messages`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param query Query string parameters.
@@ -1077,6 +1130,7 @@ export class CommunityChatResource extends Resource {
    * Mensagem apagada sai da lista.
    *
    * `GET /v1/community/chat/conversations/{id}/pins`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param query Query string parameters.
@@ -1092,6 +1146,7 @@ export class CommunityChatResource extends Resource {
    * Quem reagiu com um emoji, paginado pelo contrato unico.
    *
    * `GET /v1/community/chat/messages/{id}/reactions`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem
    * @param query Query string parameters.
@@ -1109,6 +1164,7 @@ export class CommunityChatResource extends Resource {
    * anteriores. A thread inteira é seguir o cursor até ele faltar.
    *
    * `GET /v1/community/chat/messages/{id}/replies`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem raiz
    * @param query Query string parameters.
@@ -1125,6 +1181,7 @@ export class CommunityChatResource extends Resource {
    * ficam de fora.
    *
    * `GET /v1/community/chat/saved`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1139,6 +1196,7 @@ export class CommunityChatResource extends Resource {
    * Filtro opcional por situacao.
    *
    * `GET /v1/community/chat/scheduled`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1155,6 +1213,7 @@ export class CommunityChatResource extends Resource {
    * (`section_id`, `section_position`).
    *
    * `GET /v1/community/chat/sections`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1168,6 +1227,7 @@ export class CommunityChatResource extends Resource {
    * So as das conversas de que quem pede participa agora.
    *
    * `GET /v1/community/chat/threads`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1182,6 +1242,7 @@ export class CommunityChatResource extends Resource {
    * Avanca a ultima lida de quem pede ate a mensagem indicada. Nunca volta para tras.
    *
    * `POST /v1/community/chat/conversations/{id}/read`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -1198,6 +1259,7 @@ export class CommunityChatResource extends Resource {
    * contando na lista.
    *
    * `PUT /v1/community/chat/conversations/{id}/mute`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -1214,6 +1276,7 @@ export class CommunityChatResource extends Resource {
    * existe: o par e unico, qualquer que seja quem abriu.
    *
    * `POST /v1/community/chat/directs`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1229,6 +1292,7 @@ export class CommunityChatResource extends Resource {
    * atual e recusada com 409, e a tela recarrega.
    *
    * `PUT /v1/community/chat/sections/order`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1244,6 +1308,7 @@ export class CommunityChatResource extends Resource {
    * `pin.added` a todos da conversa.
    *
    * `PUT /v1/community/chat/messages/{id}/pin`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem
    * @param options Per-call overrides.
@@ -1259,6 +1324,7 @@ export class CommunityChatResource extends Resource {
    * tela manda a lista inteira do destino depois de arrastar. Tudo ou nada.
    *
    * `PUT /v1/community/chat/sections/channels`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1273,6 +1339,7 @@ export class CommunityChatResource extends Resource {
    * Tira uma pessoa da conversa. So quem administra.
    *
    * `DELETE /v1/community/chat/conversations/{id}/members/{user_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param userId Usuario a tirar
@@ -1289,6 +1356,7 @@ export class CommunityChatResource extends Resource {
    * mudou.
    *
    * `DELETE /v1/community/chat/messages/{id}/reactions/{emoji}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem
    * @param emoji O emoji, codificado no caminho
@@ -1305,6 +1373,7 @@ export class CommunityChatResource extends Resource {
    * e apagada.
    *
    * `PUT /v1/community/chat/messages/{id}/saved`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem
    * @param options Per-call overrides.
@@ -1321,6 +1390,7 @@ export class CommunityChatResource extends Resource {
    * `refused` com o motivo.
    *
    * `POST /v1/community/chat/conversations/{id}/scheduled`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -1338,6 +1408,7 @@ export class CommunityChatResource extends Resource {
    * caixa, pedaco de palavra vale.
    *
    * `GET /v1/community/chat/search`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1354,6 +1425,7 @@ export class CommunityChatResource extends Resource {
    * mesma mensagem com 200 em vez de 201.
    *
    * `POST /v1/community/chat/conversations/{id}/messages`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -1371,6 +1443,7 @@ export class CommunityChatResource extends Resource {
    * sem outro.
    *
    * `POST /v1/community/chat/conversations/{id}/typing`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -1389,6 +1462,7 @@ export class CommunityChatResource extends Resource {
    * stream de quem divide conversa com ela.
    *
    * `PUT /v1/community/chat/presence`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1409,6 +1483,7 @@ export class CommunityChatResource extends Resource {
    * normal.
    *
    * `GET /v1/community/chat/stream`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `Last-Event-ID`.
    */
@@ -1422,6 +1497,7 @@ export class CommunityChatResource extends Resource {
    * A thread sai de "Threads" e da conta de nao lidas de la.
    *
    * `DELETE /v1/community/chat/messages/{id}/follow`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem raiz
    * @param options Per-call overrides.
@@ -1436,6 +1512,7 @@ export class CommunityChatResource extends Resource {
    * Tira o silencio de quem pede.
    *
    * `DELETE /v1/community/chat/conversations/{id}/mute`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param options Per-call overrides.
@@ -1450,6 +1527,7 @@ export class CommunityChatResource extends Resource {
    * Quem escreve na conversa desafixa. O stream avisa `pin.removed`.
    *
    * `DELETE /v1/community/chat/messages/{id}/pin`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem
    * @param options Per-call overrides.
@@ -1464,6 +1542,7 @@ export class CommunityChatResource extends Resource {
    * Tira a mensagem da lista pessoal de quem pede.
    *
    * `DELETE /v1/community/chat/messages/{id}/saved`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da mensagem
    * @param options Per-call overrides.
@@ -1480,6 +1559,7 @@ export class CommunityChatResource extends Resource {
    * como esta.
    *
    * `PATCH /v1/community/chat/conversations/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -1495,6 +1575,7 @@ export class CommunityChatResource extends Resource {
    * Texto, mencoes (a lista substitui a antiga) e horario, com a versao lida.
    *
    * `PATCH /v1/community/chat/scheduled/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da agendada
    * @param body Request body.
@@ -1510,6 +1591,7 @@ export class CommunityChatResource extends Resource {
    * Troca o titulo do agrupamento da organizacao da sessao.
    *
    * `PATCH /v1/community/chat/sections/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do agrupamento
    * @param body Request body.
@@ -1527,6 +1609,7 @@ export class CommunityChatResource extends Resource {
    * Teto de 64 MiB.
    *
    * `POST /v1/community/chat/conversations/{id}/attachments`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da conversa
    * @param body Request body.
@@ -1659,6 +1742,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `GET /v1/community/mail/me/mailboxes/{id}/messages/{folder}/{uid}/attachments/{index}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Pasta: papel ou número
@@ -1676,6 +1760,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `GET /v1/community/mail/me/by-address`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1690,6 +1775,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `POST /v1/community/mail/me/mailboxes`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1704,6 +1790,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `POST /v1/community/mail/me/mailboxes/{id}/folders`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param body Request body.
@@ -1719,6 +1806,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `DELETE /v1/community/mail/me/mailboxes/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param options Per-call overrides.
@@ -1733,6 +1821,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `DELETE /v1/community/mail/me/mailboxes/{id}/folders/{folder}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Número da pasta
@@ -1748,6 +1837,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `POST /v1/community/mail/me/mailboxes/{id}/folders/{folder}/read`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Pasta: papel ou número
@@ -1763,6 +1853,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `GET /v1/community/mail/me/mailboxes/{id}/folders`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param options Per-call overrides.
@@ -1777,6 +1868,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `GET /v1/community/mail/me/mailboxes`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1790,6 +1882,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `GET /v1/community/mail/me/mailboxes/{id}/messages`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param query Query string parameters.
@@ -1814,6 +1907,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `POST /v1/community/mail/me/mailboxes/{id}/messages/{folder}/{uid}/move`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Pasta: papel ou número
@@ -1831,6 +1925,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `POST /v1/community/mail/me/oauth/finish`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1845,6 +1940,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `POST /v1/community/mail/me/oauth/start`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1859,6 +1955,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `GET /v1/community/mail/me/mailboxes/{id}/messages/{folder}/{uid}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Pasta: papel ou número
@@ -1875,6 +1972,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `POST /v1/community/mail/me/mailboxes/{id}/outgoing/{oid}/cancel`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -1891,6 +1989,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `POST /v1/community/mail/me/mailboxes/{id}/outgoing`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param body Request body.
@@ -1906,6 +2005,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `DELETE /v1/community/mail/me/mailboxes/{id}/outgoing/{oid}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -1921,6 +2021,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `GET /v1/community/mail/me/mailboxes/{id}/outgoing/{oid}/files/{file_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -1937,6 +2038,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `DELETE /v1/community/mail/me/mailboxes/{id}/outgoing/{oid}/files/{file_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -1953,6 +2055,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `GET /v1/community/mail/me/mailboxes/{id}/outgoing/{oid}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -1968,6 +2071,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `GET /v1/community/mail/me/mailboxes/{id}/outgoing`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param query Query string parameters.
@@ -1983,6 +2087,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `POST /v1/community/mail/me/mailboxes/{id}/outgoing/{oid}/schedule`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -1999,6 +2104,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `PUT /v1/community/mail/me/mailboxes/{id}/outgoing/{oid}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -2015,6 +2121,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `POST /v1/community/mail/me/mailboxes/{id}/outgoing/{oid}/files`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -2032,6 +2139,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `PATCH /v1/community/mail/me/mailboxes/{id}/folders/{folder}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Número da pasta
@@ -2048,6 +2156,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `GET /v1/community/mail/me/mailboxes/{id}/search`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param query Query string parameters.
@@ -2063,6 +2172,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `POST /v1/community/mail/me/mailboxes/{id}/send`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param body Request body.
@@ -2078,6 +2188,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `PUT /v1/community/mail/me/mailboxes/{id}/settings`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param body Request body.
@@ -2093,6 +2204,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `POST /v1/community/mail/me/mailboxes/{id}/sync`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param options Per-call overrides.
@@ -2107,6 +2219,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `POST /v1/community/mail/me/test`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2121,6 +2234,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `PATCH /v1/community/mail/me/mailboxes/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param body Request body.
@@ -2136,6 +2250,7 @@ export class CommunityMailResource extends Resource {
    * Caixas pessoais de quem pede (`community.mail.read`).
    *
    * `PATCH /v1/community/mail/me/mailboxes/{id}/messages/{folder}/{uid}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Pasta: papel ou número
@@ -2156,6 +2271,7 @@ export class CommunityMailResource extends Resource {
    * desfecho bom é o bilhete que a tela entrega, com sessão, ao `finish`.
    *
    * `GET /v1/community/mail/oauth/callback` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2170,6 +2286,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `GET /v1/community/mail/shared/mailboxes/{id}/messages/{folder}/{uid}/attachments/{index}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Pasta: papel ou número
@@ -2187,6 +2304,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `GET /v1/community/mail/shared/by-address`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2201,6 +2319,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `POST /v1/community/mail/shared/mailboxes`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2215,6 +2334,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `POST /v1/community/mail/shared/mailboxes/{id}/folders`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param body Request body.
@@ -2230,6 +2350,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `DELETE /v1/community/mail/shared/mailboxes/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param options Per-call overrides.
@@ -2244,6 +2365,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `DELETE /v1/community/mail/shared/mailboxes/{id}/folders/{folder}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Número da pasta
@@ -2259,6 +2381,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `POST /v1/community/mail/shared/mailboxes/{id}/folders/{folder}/read`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Pasta: papel ou número
@@ -2274,6 +2397,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `GET /v1/community/mail/shared/mailboxes/{id}/folders`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param options Per-call overrides.
@@ -2288,6 +2412,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `GET /v1/community/mail/shared/mailboxes`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -2301,6 +2426,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `GET /v1/community/mail/shared/mailboxes/{id}/messages`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param query Query string parameters.
@@ -2325,6 +2451,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `POST /v1/community/mail/shared/mailboxes/{id}/messages/{folder}/{uid}/move`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Pasta: papel ou número
@@ -2342,6 +2469,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `POST /v1/community/mail/shared/oauth/finish`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2356,6 +2484,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `POST /v1/community/mail/shared/oauth/start`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2370,6 +2499,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `GET /v1/community/mail/shared/mailboxes/{id}/messages/{folder}/{uid}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Pasta: papel ou número
@@ -2386,6 +2516,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `POST /v1/community/mail/shared/mailboxes/{id}/outgoing/{oid}/cancel`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -2402,6 +2533,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `POST /v1/community/mail/shared/mailboxes/{id}/outgoing`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param body Request body.
@@ -2417,6 +2549,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `DELETE /v1/community/mail/shared/mailboxes/{id}/outgoing/{oid}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -2432,6 +2565,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `GET /v1/community/mail/shared/mailboxes/{id}/outgoing/{oid}/files/{file_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -2448,6 +2582,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `DELETE /v1/community/mail/shared/mailboxes/{id}/outgoing/{oid}/files/{file_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -2464,6 +2599,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `GET /v1/community/mail/shared/mailboxes/{id}/outgoing/{oid}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -2479,6 +2615,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `GET /v1/community/mail/shared/mailboxes/{id}/outgoing`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param query Query string parameters.
@@ -2494,6 +2631,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `POST /v1/community/mail/shared/mailboxes/{id}/outgoing/{oid}/schedule`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -2510,6 +2648,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `PUT /v1/community/mail/shared/mailboxes/{id}/outgoing/{oid}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -2526,6 +2665,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `POST /v1/community/mail/shared/mailboxes/{id}/outgoing/{oid}/files`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param oid Id da mensagem escrita aqui
@@ -2543,6 +2683,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `PATCH /v1/community/mail/shared/mailboxes/{id}/folders/{folder}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Número da pasta
@@ -2559,6 +2700,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `GET /v1/community/mail/shared/mailboxes/{id}/search`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param query Query string parameters.
@@ -2574,6 +2716,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `POST /v1/community/mail/shared/mailboxes/{id}/send`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param body Request body.
@@ -2589,6 +2732,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `PUT /v1/community/mail/shared/mailboxes/{id}/settings`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param body Request body.
@@ -2604,6 +2748,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `POST /v1/community/mail/shared/mailboxes/{id}/sync`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param options Per-call overrides.
@@ -2618,6 +2763,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `POST /v1/community/mail/shared/test`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2632,6 +2778,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `PATCH /v1/community/mail/shared/mailboxes/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param body Request body.
@@ -2647,6 +2794,7 @@ export class CommunityMailResource extends Resource {
    * Caixas compartilhadas da organização da sessão.
    *
    * `PATCH /v1/community/mail/shared/mailboxes/{id}/messages/{folder}/{uid}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id da caixa
    * @param folder Pasta: papel ou número
@@ -2743,6 +2891,7 @@ export class CommunityMeetingsResource extends Resource {
    * Admite todos os que esperam, de uma vez, se a `approval_policy` deixa quem pede aprovar. Com a reunião trancada é recusado.
    *
    * `POST /v1/community/meetings/{code}/lobby/admit-all`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -2757,6 +2906,7 @@ export class CommunityMeetingsResource extends Resource {
    * Admite um pedido que espera; ele tem 15 min para entrar. Só quem a `approval_policy` deixa aprovar.
    *
    * `POST /v1/community/meetings/{code}/lobby/{request_id}/admit`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param requestId O pedido
@@ -2772,6 +2922,7 @@ export class CommunityMeetingsResource extends Resource {
    * Exige o par `challenge_id`/`nonce` de um desafio de `POST.../challenges` resolvido, e só vale com o link público ligado. Devolve o `guest_token`, que não volta em nenhuma outra resposta: vai no cabeçalho `X-Meeting-Guest-Token` das chamadas seguintes. Quem aprova vê o pedido em `lobby.waiting`.
    *
    * `POST /v1/community/public/meetings/{code}/lobby` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -2789,6 +2940,7 @@ export class CommunityMeetingsResource extends Resource {
    * `join` normalmente (tem 15 min).
    *
    * `POST /v1/community/meetings/{code}/lobby`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -2803,6 +2955,7 @@ export class CommunityMeetingsResource extends Resource {
    * Só um pedido: o servidor nunca liga nada sozinho, a pessoa decide.
    *
    * `POST /v1/community/meetings/{code}/participants/{participant_id}/ask`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param participantId Qualquer lugar vivo da pessoa
@@ -2819,6 +2972,7 @@ export class CommunityMeetingsResource extends Resource {
    * Quem espera desiste do pedido; quem aprova recebe `lobby.canceled`.
    *
    * `DELETE /v1/community/meetings/{code}/lobby/me`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -2833,6 +2987,7 @@ export class CommunityMeetingsResource extends Resource {
    * O que o cliente pede ao receber `meeting.ringing` no stream do chat.
    *
    * `GET /v1/community/chat/conversations/{id}/meeting`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id A conversa
    * @param options Per-call overrides.
@@ -2848,6 +3003,7 @@ export class CommunityMeetingsResource extends Resource {
    * transcrição e o resumo saem junto; repetir a exclusão é sucesso.
    *
    * `DELETE /v1/community/meetings/{code}/recordings/{recording_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param recordingId Id da gravação
@@ -2863,6 +3019,7 @@ export class CommunityMeetingsResource extends Resource {
    * Recusa um pedido que espera; quem foi recusado só pede de novo depois de 10 min.
    *
    * `POST /v1/community/meetings/{code}/lobby/{request_id}/deny`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param requestId O pedido
@@ -2879,6 +3036,7 @@ export class CommunityMeetingsResource extends Resource {
    * sessão gravada. Vem `inline`, sempre com `nosniff`.
    *
    * `GET /v1/community/meetings/{code}/recordings/{recording_id}/parts/{track}/{seq}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param recordingId Id da gravação
@@ -2898,6 +3056,7 @@ export class CommunityMeetingsResource extends Resource {
    * evento segue valendo).
    *
    * `POST /v1/community/meetings/{code}/end`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -2913,6 +3072,7 @@ export class CommunityMeetingsResource extends Resource {
    * ou administra, o detalhe (organizador, política, se está no ar).
    *
    * `GET /v1/community/meetings/{code}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -2929,6 +3089,7 @@ export class CommunityMeetingsResource extends Resource {
    * para o player tocar em sequência.
    *
    * `GET /v1/community/meetings/{code}/recordings/{recording_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param recordingId Id da gravação
@@ -2945,6 +3106,7 @@ export class CommunityMeetingsResource extends Resource {
    * cada uma, para quem assiste a gravação. Sem resumo ainda, `204`.
    *
    * `GET /v1/community/meetings/{code}/recordings/{recording_id}/summary`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param recordingId Id da gravação
@@ -2961,6 +3123,7 @@ export class CommunityMeetingsResource extends Resource {
    * gravou mandou, não de reconhecimento de voz.
    *
    * `GET /v1/community/meetings/{code}/recordings/{recording_id}/transcript`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param recordingId Id da gravação
@@ -2977,6 +3140,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/lobby/admit-all` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -2991,6 +3155,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/lobby/{request_id}/admit` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param requestId O pedido
@@ -3006,6 +3171,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `DELETE /v1/community/public/meetings/{code}/lobby/me` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -3020,6 +3186,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido no cabeçalho `X-Meeting-Guest-Token`. Contrato único de página (`cursor`, `newer`, `around`).
    *
    * `GET /v1/community/public/meetings/{code}/chat/messages` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param query Query string parameters.
@@ -3035,6 +3202,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/lobby/{request_id}/deny` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param requestId O pedido
@@ -3050,6 +3218,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/heartbeat` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3065,6 +3234,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/join` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3080,6 +3250,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/leave` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3095,6 +3266,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `GET /v1/community/public/meetings/{code}/lobby` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -3109,6 +3281,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `GET /v1/community/public/meetings/{code}/lobby/me/stream` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -3123,6 +3296,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido no cabeçalho `X-Meeting-Guest-Token`. O convidado lê e escreve só enquanto está na sala (admitido e ainda entrando, ou com lugar vivo).
    *
    * `GET /v1/community/public/meetings/{code}/chat` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -3137,6 +3311,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `GET /v1/community/public/meetings/{code}/lobby/me` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -3151,6 +3326,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/connections/{connection_id}/negotiate` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão
@@ -3167,6 +3343,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/connections` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3182,6 +3359,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `GET /v1/community/public/meetings/{code}/participants` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -3196,6 +3374,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/connections/{connection_id}/pause` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão
@@ -3212,6 +3391,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/connections/{connection_id}/tracks` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão
@@ -3228,6 +3408,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/connections/{connection_id}/quality` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão
@@ -3244,6 +3425,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/hand` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3259,6 +3441,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/reactions` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3274,6 +3457,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/keys` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3289,6 +3473,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/connections/{connection_id}/ice` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão
@@ -3304,6 +3489,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/keys/request` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3319,6 +3505,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome. A mensagem sai com o nome que o convidado digitou no pedido (`author.guest = true`); ele não vira conta nem participante da conversa.
    *
    * `POST /v1/community/public/meetings/{code}/chat/messages` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3334,6 +3521,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `GET /v1/community/public/meetings/{code}/stream` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param query Query string parameters.
@@ -3349,6 +3537,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/connections/{connection_id}/subscriptions` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão
@@ -3365,6 +3554,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `DELETE /v1/community/public/meetings/{code}/connections/{connection_id}/tracks/{track_id}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão
@@ -3381,6 +3571,7 @@ export class CommunityMeetingsResource extends Resource {
    * Rota do convidado sem login: a mesma da rota autenticada de mesmo nome, com o token do pedido aprovado no cabeçalho `X-Meeting-Guest-Token` no lugar da sessão. O convidado nunca organiza; o que ele pode é decidido no serviço.
    *
    * `POST /v1/community/public/meetings/{code}/connections/{connection_id}/unsubscribe` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão
@@ -3398,6 +3589,7 @@ export class CommunityMeetingsResource extends Resource {
    * `timeout`. A cada 30 s leva as medidas do cliente.
    *
    * `POST /v1/community/meetings/{code}/heartbeat`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3411,6 +3603,7 @@ export class CommunityMeetingsResource extends Resource {
    * O nó busca os comandos. **Sem sessão.**
    *
    * `POST /v1/community/public/meet-hosts/{id}/commands` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id O host_id
    * @param body Request body.
@@ -3424,6 +3617,7 @@ export class CommunityMeetingsResource extends Resource {
    * O nó responde um comando. **Sem sessão.**
    *
    * `POST /v1/community/public/meet-hosts/{id}/replies` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id O host_id
    * @param body Request body.
@@ -3440,6 +3634,7 @@ export class CommunityMeetingsResource extends Resource {
    * com `difficulty` bits zero e manda o par no pedido de entrada.
    *
    * `POST /v1/community/public/meetings/challenges` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -3456,6 +3651,7 @@ export class CommunityMeetingsResource extends Resource {
    * `transfer`); sem ele, 409 `already_in_meeting` com os aparelhos vivos.
    *
    * `POST /v1/community/meetings/{code}/join`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3472,6 +3668,7 @@ export class CommunityMeetingsResource extends Resource {
    * aparelhos da pessoa ficam. O stream avisa `participant.left`.
    *
    * `POST /v1/community/meetings/{code}/leave`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3489,6 +3686,7 @@ export class CommunityMeetingsResource extends Resource {
    * e é da organização) ou `anyone` (também qualquer um que está dentro).
    *
    * `GET /v1/community/meetings/{code}/lobby`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -3504,6 +3702,7 @@ export class CommunityMeetingsResource extends Resource {
    * entrar ou ao reconectar o stream. Quem está dentro ou administra.
    *
    * `GET /v1/community/meetings/{code}/participants`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -3519,6 +3718,7 @@ export class CommunityMeetingsResource extends Resource {
    * gravações de todas as vezes em que ela esteve no ar.
    *
    * `GET /v1/community/meetings/{code}/recordings`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param query Query string parameters.
@@ -3534,6 +3734,7 @@ export class CommunityMeetingsResource extends Resource {
    * SSE de quem espera: só os avisos do próprio pedido (`lobby.admitted`, `lobby.denied`, `lobby.canceled`, `lobby.expired`) e `meeting.locked`/`meeting.ended`, sem nomes nem faixas. Fecha na decisão.
    *
    * `GET /v1/community/meetings/{code}/lobby/me/stream`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -3548,6 +3749,7 @@ export class CommunityMeetingsResource extends Resource {
    * O chat da reunião para quem a reunião admitiu, sem `community.chat.*`: lê quem está na sala e, entre ocorrências, quem é da série; escreve só quem está na sala (`can_write`).
    *
    * `GET /v1/community/meetings/{code}/chat`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -3562,6 +3764,7 @@ export class CommunityMeetingsResource extends Resource {
    * Contrato único de página, como no chat da equipe: sem cursor as mais recentes, com o `older_cursor` as anteriores, com o `newer_cursor` e `newer=true` as seguintes, com `around` a janela em volta de uma mensagem. A mensagem do convidado sem login vem com `author.guest = true`.
    *
    * `GET /v1/community/meetings/{code}/chat/messages`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param query Query string parameters.
@@ -3580,6 +3783,7 @@ export class CommunityMeetingsResource extends Resource {
    * quem pede grava.
    *
    * `GET /v1/community/meeting-defaults`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -3594,6 +3798,7 @@ export class CommunityMeetingsResource extends Resource {
    * áudio na mesma ação.
    *
    * `POST /v1/community/meetings/{code}/mute-all`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3610,6 +3815,7 @@ export class CommunityMeetingsResource extends Resource {
    * voltar, menos com o áudio travado) ou encerra a tela que ela compartilha.
    *
    * `POST /v1/community/meetings/{code}/participants/{participant_id}/mute`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param participantId Qualquer lugar vivo da pessoa
@@ -3626,6 +3832,7 @@ export class CommunityMeetingsResource extends Resource {
    * O pedido mais recente de quem pede nesta reunião, com o estado lido agora (o vencimento de 15 min vale sem laço).
    *
    * `GET /v1/community/meetings/{code}/lobby/me`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -3641,6 +3848,7 @@ export class CommunityMeetingsResource extends Resource {
    * sem ser aberto. Uma negociação por vez por conexão.
    *
    * `POST /v1/community/meetings/{code}/connections/{connection_id}/negotiate`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão de mídia
@@ -3660,6 +3868,7 @@ export class CommunityMeetingsResource extends Resource {
    * ligado ao da empresa por ponte.
    *
    * `POST /v1/community/meetings/{code}/connections`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3676,6 +3885,7 @@ export class CommunityMeetingsResource extends Resource {
    * reunião, a da série do evento. Repetir a chave não publica de novo.
    *
    * `POST /v1/community/meetings/{code}/recordings/{recording_id}/summary/post`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param recordingId Id da gravação
@@ -3692,6 +3902,7 @@ export class CommunityMeetingsResource extends Resource {
    * Diz se o link aceita convidado sem login (`public_link`), se está trancada e no ar, e o título do evento só quando o link é público. Nunca devolve tenant nem organização.
    *
    * `GET /v1/community/public/meetings/{code}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param options Per-call overrides.
@@ -3706,6 +3917,7 @@ export class CommunityMeetingsResource extends Resource {
    * Microfone, câmera ou tela, com as camadas do simulcast no vídeo.
    *
    * `POST /v1/community/meetings/{code}/connections/{connection_id}/tracks`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão de mídia
@@ -3723,6 +3935,7 @@ export class CommunityMeetingsResource extends Resource {
    * modera baixa a mão dos outros.
    *
    * `POST /v1/community/meetings/{code}/hand`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3738,6 +3951,7 @@ export class CommunityMeetingsResource extends Resource {
    * Um conjunto fechado, nunca texto livre; uma por segundo por lugar.
    *
    * `POST /v1/community/meetings/{code}/reactions`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3755,6 +3969,7 @@ export class CommunityMeetingsResource extends Resource {
    * comandos do nó; vale 24 h.
    *
    * `POST /v1/community/meet/hosts`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -3770,6 +3985,7 @@ export class CommunityMeetingsResource extends Resource {
    * servidor só entrega cada envelope no stream do aparelho destino.
    *
    * `POST /v1/community/meetings/{code}/keys`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3787,6 +4003,7 @@ export class CommunityMeetingsResource extends Resource {
    * não entra de novo na mesma sessão.
    *
    * `DELETE /v1/community/meetings/{code}/participants/{participant_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param participantId Qualquer lugar (aparelho) vivo da pessoa
@@ -3804,6 +4021,7 @@ export class CommunityMeetingsResource extends Resource {
    * conexão e as faixas seguem as mesmas.
    *
    * `POST /v1/community/meetings/{code}/connections/{connection_id}/ice`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão de mídia
@@ -3819,6 +4037,7 @@ export class CommunityMeetingsResource extends Resource {
    * Quem chegou sem a chave da sala (ou perdeu a época) pede de novo: os outros lugares recebem `key.requested` e um deles repassa por `/keys`. O servidor não guarda nada.
    *
    * `POST /v1/community/meetings/{code}/keys/request`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3835,6 +4054,7 @@ export class CommunityMeetingsResource extends Resource {
    * rede, e a troca efetiva não gera aviso no stream da reunião.
    *
    * `POST /v1/community/meetings/{code}/connections/{connection_id}/quality`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão de mídia
@@ -3852,6 +4072,7 @@ export class CommunityMeetingsResource extends Resource {
    * reuniões que estavam no nó migram inteiras para a plataforma.
    *
    * `DELETE /v1/community/meet/hosts/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id O host_id
    * @param options Per-call overrides.
@@ -3866,6 +4087,7 @@ export class CommunityMeetingsResource extends Resource {
    * Texto na linha principal, sem thread, menção nem anexo. O `client_id` torna o envio idempotente: repetido, devolve a mesma mensagem com 200 em vez de 201.
    *
    * `POST /v1/community/meetings/{code}/chat/messages`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3882,6 +4104,7 @@ export class CommunityMeetingsResource extends Resource {
    * publicar ou retomar o microfone.
    *
    * `PUT /v1/community/meetings/{code}/audio-lock`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3898,6 +4121,7 @@ export class CommunityMeetingsResource extends Resource {
    * própria (parar de receber um vídeo fora da tela).
    *
    * `POST /v1/community/meetings/{code}/connections/{connection_id}/pause`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão de mídia
@@ -3915,6 +4139,7 @@ export class CommunityMeetingsResource extends Resource {
    * áudio travado, o microfone pausa.
    *
    * `PUT /v1/community/meetings/{code}/participants/{participant_id}/presenter`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param participantId Qualquer lugar vivo da pessoa
@@ -3932,6 +4157,7 @@ export class CommunityMeetingsResource extends Resource {
    * sair da sala sai também da lista.
    *
    * `PUT /v1/community/meetings/{code}/spotlight`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3949,6 +4175,7 @@ export class CommunityMeetingsResource extends Resource {
    * quando a sala acaba.
    *
    * `POST /v1/community/chat/conversations/{id}/meeting`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id A conversa
    * @param options Per-call overrides.
@@ -3965,6 +4192,7 @@ export class CommunityMeetingsResource extends Resource {
    * sozinha quando esse lugar sai ou a sessão acaba.
    *
    * `POST /v1/community/meetings/{code}/recordings`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -3981,6 +4209,7 @@ export class CommunityMeetingsResource extends Resource {
    * 30 minutos depois de parar.
    *
    * `POST /v1/community/meetings/{code}/recordings/{recording_id}/stop`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param recordingId Id da gravação
@@ -3999,6 +4228,7 @@ export class CommunityMeetingsResource extends Resource {
    * participantes.
    *
    * `GET /v1/community/meetings/{code}/stream`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param query Query string parameters.
@@ -4015,6 +4245,7 @@ export class CommunityMeetingsResource extends Resource {
    * `negotiate`; só então a mídia corre.
    *
    * `POST /v1/community/meetings/{code}/connections/{connection_id}/subscriptions`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão de mídia
@@ -4033,6 +4264,7 @@ export class CommunityMeetingsResource extends Resource {
    * assistente do chat.
    *
    * `POST /v1/community/meetings/{code}/recordings/{recording_id}/summary`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param recordingId Id da gravação
@@ -4050,6 +4282,7 @@ export class CommunityMeetingsResource extends Resource {
    * `track.unpublished` no stream. Repetir (a faixa já acabou) é sucesso.
    *
    * `DELETE /v1/community/meetings/{code}/connections/{connection_id}/tracks/{track_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão de mídia
@@ -4067,6 +4300,7 @@ export class CommunityMeetingsResource extends Resource {
    * responder pelo `negotiate`; sem mudança de mídia, a resposta vem sem ela.
    *
    * `POST /v1/community/meetings/{code}/connections/{connection_id}/unsubscribe`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param connectionId A conexão de mídia
@@ -4084,6 +4318,7 @@ export class CommunityMeetingsResource extends Resource {
    * coorganizador ou quem administra as reuniões da organização.
    *
    * `PATCH /v1/community/meetings/{code}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param body Request body.
@@ -4100,6 +4335,7 @@ export class CommunityMeetingsResource extends Resource {
    * para todas as gravações da organização.
    *
    * `PUT /v1/community/meeting-defaults`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -4116,6 +4352,7 @@ export class CommunityMeetingsResource extends Resource {
    * Repetir a mesma posição é sucesso e devolve a parte que já estava.
    *
    * `PUT /v1/community/meetings/{code}/recordings/{recording_id}/parts/{track}/{seq}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param code O código do link da reunião
    * @param recordingId Id da gravação
@@ -4139,6 +4376,7 @@ export class CommunityPublicResource extends Resource {
    * convidado na lista de participantes.
    *
    * `GET /v1/community/public/invite/ics` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `x-community-invite-token` (required).
    */
@@ -4154,6 +4392,7 @@ export class CommunityPublicResource extends Resource {
    * desfecho negativo é `404`.
    *
    * `GET /v1/community/public/invite` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `x-community-invite-token` (required).
    */
@@ -4168,6 +4407,7 @@ export class CommunityPublicResource extends Resource {
    * segredo de 256 bits, guardado só em hash, girável e revogável pelo dono.
    *
    * `GET /v1/community/public/feeds/{token}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token da assinatura (com ou sem o.ics no fim)
    * @param options Per-call overrides.
@@ -4184,6 +4424,7 @@ export class CommunityPublicResource extends Resource {
    * evento cancelado responde 409 `invite_canceled` e token ruim, 404 opaco.
    *
    * `POST /v1/community/public/invite/respond` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-community-invite-token` (required).
@@ -4203,6 +4444,7 @@ export class CommunitySettingsResource extends Resource {
    * qualquer e-mail (`anyone`), opcionalmente limitado a uma lista de domínios.
    *
    * `GET /v1/community/settings`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -4218,6 +4460,7 @@ export class CommunitySettingsResource extends Resource {
    * esses domínios.
    *
    * `PUT /v1/community/settings`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
