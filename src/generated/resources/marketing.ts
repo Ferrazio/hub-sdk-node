@@ -26,6 +26,7 @@ export class MarketingBlocklistResource extends Resource {
    * quem foi bloqueado. Bloquear para as inscrições em curso do identificador.
    *
    * `POST /v1/marketing/blocklist`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -40,6 +41,7 @@ export class MarketingBlocklistResource extends Resource {
    * Filtra por texto no identificador e pelo tipo (`phone`, `instagram`, `email`).
    *
    * `GET /v1/marketing/blocklist`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -64,6 +66,7 @@ export class MarketingBlocklistResource extends Resource {
    * explícita de quem opera.
    *
    * `DELETE /v1/marketing/blocklist/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da entrada do bloqueio
    * @param options Per-call overrides.
@@ -137,6 +140,7 @@ export class MarketingCampaignsResource extends Resource {
    * O lote em andamento devolve a reserva; o que já foi julgado fica.
    *
    * `POST /v1/marketing/campaigns/{id}/classification-runs/{run_id}/cancel`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param runId ID da rodada (Snowflake)
@@ -153,6 +157,7 @@ export class MarketingCampaignsResource extends Resource {
    * de WhatsApp).
    *
    * `POST /v1/marketing/campaigns`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -168,6 +173,7 @@ export class MarketingCampaignsResource extends Resource {
    * inscrição ativa, e o que já foi enviado fica. Vale sobre a decisão da I.A.
    *
    * `POST /v1/marketing/campaigns/{id}/candidates/decide`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param body Request body.
@@ -184,6 +190,7 @@ export class MarketingCampaignsResource extends Resource {
    * os envios feitos continuarem com dono.
    *
    * `DELETE /v1/marketing/campaigns/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param options Per-call overrides.
@@ -198,6 +205,7 @@ export class MarketingCampaignsResource extends Resource {
    * O lead novo volta a entrar direto como inscrição.
    *
    * `DELETE /v1/marketing/campaigns/{id}/classifier`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param options Per-call overrides.
@@ -213,6 +221,7 @@ export class MarketingCampaignsResource extends Resource {
    * `already_enrolled`, nunca inscrito duas vezes.
    *
    * `POST /v1/marketing/campaigns/{id}/enroll`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param body Request body.
@@ -230,6 +239,7 @@ export class MarketingCampaignsResource extends Resource {
    * existe, e o pedido da rodada é recusado com 412.
    *
    * `POST /v1/marketing/campaigns/{id}/classification-runs/estimate`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param body Request body.
@@ -245,6 +255,7 @@ export class MarketingCampaignsResource extends Resource {
    * ⚠️ Irreversível: as inscrições ativas viram `stopped`.
    *
    * `POST /v1/marketing/campaigns/{id}/finish`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param options Per-call overrides.
@@ -259,6 +270,7 @@ export class MarketingCampaignsResource extends Resource {
    * Configuração, situação e os números (inscritos, enviados, recusados).
    *
    * `GET /v1/marketing/campaigns/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param options Per-call overrides.
@@ -275,6 +287,7 @@ export class MarketingCampaignsResource extends Resource {
    * `expected_version`. Campanha sem classificador responde 404.
    *
    * `GET /v1/marketing/campaigns/{id}/classifier`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param options Per-call overrides.
@@ -290,6 +303,7 @@ export class MarketingCampaignsResource extends Resource {
    * foi gasto e por que parou, quando parou.
    *
    * `GET /v1/marketing/campaigns/{id}/classification-runs/{run_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param runId ID da rodada (Snowflake)
@@ -305,6 +319,7 @@ export class MarketingCampaignsResource extends Resource {
    * Filtra por situação, repetindo `status` na query.
    *
    * `GET /v1/marketing/campaigns`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -330,6 +345,7 @@ export class MarketingCampaignsResource extends Resource {
    * para a decisão à mão.
    *
    * `GET /v1/marketing/campaigns/{id}/candidates`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param query Query string parameters.
@@ -355,6 +371,7 @@ export class MarketingCampaignsResource extends Resource {
    * os contadores e o gasto de cada uma.
    *
    * `GET /v1/marketing/campaigns/{id}/classification-runs`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param query Query string parameters.
@@ -379,6 +396,7 @@ export class MarketingCampaignsResource extends Resource {
    * Cada inscrição traz o passo seguinte, quando ele sai e a conexão fixada.
    *
    * `GET /v1/marketing/campaigns/{id}/enrollments`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param query Query string parameters.
@@ -403,6 +421,7 @@ export class MarketingCampaignsResource extends Resource {
    * Do mais novo para o mais antigo, com o texto que saiu e o motivo da recusa.
    *
    * `GET /v1/marketing/campaigns/{id}/touches`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param query Query string parameters.
@@ -427,6 +446,7 @@ export class MarketingCampaignsResource extends Resource {
    * O que já foi reivindicado termina; nada novo sai.
    *
    * `POST /v1/marketing/campaigns/{id}/pause`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param options Per-call overrides.
@@ -442,6 +462,7 @@ export class MarketingCampaignsResource extends Resource {
    * texto é escrito, e não toca em campanha gravada nenhuma.
    *
    * `POST /v1/marketing/preview`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -457,6 +478,7 @@ export class MarketingCampaignsResource extends Resource {
    * aceito vira inscrição.
    *
    * `PUT /v1/marketing/campaigns/{id}/classifier`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param body Request body.
@@ -472,6 +494,7 @@ export class MarketingCampaignsResource extends Resource {
    * Para a rodada pausada por falta de saldo, depois da recarga.
    *
    * `POST /v1/marketing/campaigns/{id}/classification-runs/{run_id}/resume`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param runId ID da rodada (Snowflake)
@@ -487,6 +510,7 @@ export class MarketingCampaignsResource extends Resource {
    * Exige ao menos um passo e uma conexão; sem eles o serviço recusa com `412`.
    *
    * `POST /v1/marketing/campaigns/{id}/start`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param options Per-call overrides.
@@ -502,6 +526,7 @@ export class MarketingCampaignsResource extends Resource {
    * lote reserva o saldo antes e acerta pelo gasto real depois.
    *
    * `POST /v1/marketing/campaigns/{id}/classification-runs`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param body Request body.
@@ -518,6 +543,7 @@ export class MarketingCampaignsResource extends Resource {
    * seguem.
    *
    * `POST /v1/marketing/campaigns/{id}/enrollments/{enrollment_id}/stop`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param enrollmentId ID da inscricao (Snowflake)
@@ -534,6 +560,7 @@ export class MarketingCampaignsResource extends Resource {
    * mensagem no meio da cadência de quem já está nela.
    *
    * `PUT /v1/marketing/campaigns/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da campanha (Snowflake)
    * @param body Request body.
@@ -594,6 +621,7 @@ export class MarketingInstagramResource extends Resource {
    * procurar; parada por outro motivo é `412`.
    *
    * `POST /v1/marketing/instagram/captures/{id}/seeds`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da captacao
    * @param body Request body.
@@ -610,6 +638,7 @@ export class MarketingInstagramResource extends Resource {
    * entram logo depois.
    *
    * `POST /v1/marketing/instagram/seeds`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -625,6 +654,7 @@ export class MarketingInstagramResource extends Resource {
    * A captação ainda cobrando o pacote para sem cobrar.
    *
    * `POST /v1/marketing/instagram/captures/{id}/cancel`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da captacao
    * @param options Per-call overrides.
@@ -643,6 +673,7 @@ export class MarketingInstagramResource extends Resource {
    * Instagram conectado é `412 instagram_account_required`.
    *
    * `POST /v1/marketing/instagram/captures`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -659,6 +690,7 @@ export class MarketingInstagramResource extends Resource {
    * perfis lidos por último. Outro tenant que não a casa recebe 404.
    *
    * `GET /v1/marketing/instagram/activity`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -675,6 +707,7 @@ export class MarketingInstagramResource extends Resource {
    * `404`.
    *
    * `GET /v1/marketing/instagram/captures/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id da captacao
    * @param options Per-call overrides.
@@ -694,6 +727,7 @@ export class MarketingInstagramResource extends Resource {
    * e exibe. `412` quando o preço ainda não foi definido.
    *
    * `GET /v1/marketing/instagram/captures/terms`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -708,6 +742,7 @@ export class MarketingInstagramResource extends Resource {
    * primeiro, até 50), com as contagens. O telefone não sai: só `has_phone`.
    *
    * `GET /v1/marketing/instagram/profiles/{username}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param username O @, sem a arroba
    * @param options Per-call overrides.
@@ -723,6 +758,7 @@ export class MarketingInstagramResource extends Resource {
    * esta chamada responder. O efeito é idempotente.
    *
    * `GET /v1/marketing/instagram/purchases/{purchase_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param purchaseId Id da compra devolvido pela rota de compra
    * @param options Per-call overrides.
@@ -739,6 +775,7 @@ export class MarketingInstagramResource extends Resource {
    * de uma área. A base é comum e só a casa opera: outro tenant recebe 404.
    *
    * `GET /v1/marketing/instagram/stats`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -753,6 +790,7 @@ export class MarketingInstagramResource extends Resource {
    * Entrega o que a base já tem em lotes e o resto conforme a coleta qualifica.
    *
    * `POST /v1/marketing/instagram/grants`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -769,6 +807,7 @@ export class MarketingInstagramResource extends Resource {
    * nomes: quantos perfis há em cada área não sai para o cliente.
    *
    * `GET /v1/marketing/instagram/areas`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -783,6 +822,7 @@ export class MarketingInstagramResource extends Resource {
    * tempo que falta e os números.
    *
    * `GET /v1/marketing/instagram/captures`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -808,6 +848,7 @@ export class MarketingInstagramResource extends Resource {
    * saldo) ou `stopped`, e se dá para parar (`can_stop`).
    *
    * `GET /v1/marketing/instagram/grants`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -833,6 +874,7 @@ export class MarketingInstagramResource extends Resource {
    * "continuar" (6 meses depois da última compra). Mais recente primeiro.
    *
    * `GET /v1/marketing/instagram/searches`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -862,6 +904,7 @@ export class MarketingInstagramResource extends Resource {
    * clique devolve a MESMA compra.
    *
    * `POST /v1/marketing/instagram/purchases`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -878,6 +921,7 @@ export class MarketingInstagramResource extends Resource {
    * pedido como está.
    *
    * `POST /v1/marketing/instagram/grants/{id}/stop`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do pedido de leads
    * @param options Per-call overrides.
@@ -973,6 +1017,7 @@ export class MarketingIntelResource extends Resource {
    * Enfileira a primeira rodada na hora.
    *
    * `POST /v1/marketing/intel/terms`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -987,6 +1032,7 @@ export class MarketingIntelResource extends Resource {
    * Os anúncios e anunciantes já lidos continuam.
    *
    * `DELETE /v1/marketing/intel/terms/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do termo (Snowflake)
    * @param options Per-call overrides.
@@ -1002,6 +1048,7 @@ export class MarketingIntelResource extends Resource {
    * devolvida com cache privado. O tipo é filtrado por `safe_media_type`.
    *
    * `GET /v1/marketing/intel/media/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da midia (o `id` de `media` no anuncio)
    * @param options Per-call overrides.
@@ -1016,6 +1063,7 @@ export class MarketingIntelResource extends Resource {
    * Os anúncios vêm do mais novo para o mais antigo.
    *
    * `GET /v1/marketing/intel/advertisers/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do anunciante (Snowflake)
    * @param options Per-call overrides.
@@ -1031,6 +1079,7 @@ export class MarketingIntelResource extends Resource {
    * Organização sem perfil recebe o perfil vazio, com os ângulos padrão.
    *
    * `GET /v1/marketing/intel/profile`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1046,6 +1095,7 @@ export class MarketingIntelResource extends Resource {
    * privado. 404 quando a página não tem captura ou não é da organização.
    *
    * `GET /v1/marketing/intel/landing-pages/{id}/screenshot`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da pagina de destino (Snowflake)
    * @param options Per-call overrides.
@@ -1060,6 +1110,7 @@ export class MarketingIntelResource extends Resource {
    * Os números saem do serviço; a borda só traduz.
    *
    * `GET /v1/marketing/intel/insights`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1074,6 +1125,7 @@ export class MarketingIntelResource extends Resource {
    * Filtra por termo, anunciante, classe, dias no ar, ameaça e favorito.
    *
    * `GET /v1/marketing/intel/ads`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1097,6 +1149,7 @@ export class MarketingIntelResource extends Resource {
    * Traz a contagem por classe para as abas da tela.
    *
    * `GET /v1/marketing/intel/advertisers`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1120,6 +1173,7 @@ export class MarketingIntelResource extends Resource {
    * Cada um traz o rendimento e a rodada em curso, quando há.
    *
    * `GET /v1/marketing/intel/terms`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1136,6 +1190,7 @@ export class MarketingIntelResource extends Resource {
    * rastreadores) e quantos anúncios mandam para ela.
    *
    * `GET /v1/marketing/intel/landing-pages`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1159,6 +1214,7 @@ export class MarketingIntelResource extends Resource {
    * Campo ausente fica como está.
    *
    * `POST /v1/marketing/intel/ads/{id}/mark`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do anuncio (Snowflake)
    * @param body Request body.
@@ -1175,6 +1231,7 @@ export class MarketingIntelResource extends Resource {
    * de novo. Sem `class`, o anunciante volta à regra automática.
    *
    * `POST /v1/marketing/intel/advertisers/{id}/mark`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do anunciante (Snowflake)
    * @param body Request body.
@@ -1192,6 +1249,7 @@ export class MarketingIntelResource extends Resource {
    * anterior (e a captura) fica até a nova chegar.
    *
    * `POST /v1/marketing/intel/landing-pages/{id}/retry`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da pagina de destino (Snowflake)
    * @param options Per-call overrides.
@@ -1206,6 +1264,7 @@ export class MarketingIntelResource extends Resource {
    * Idempotente: com rodada na fila ou rodando, devolve a mesma.
    *
    * `POST /v1/marketing/intel/terms/{id}/run`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do termo (Snowflake)
    * @param options Per-call overrides.
@@ -1221,6 +1280,7 @@ export class MarketingIntelResource extends Resource {
    * pelo serviço.
    *
    * `PUT /v1/marketing/intel/profile`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1235,6 +1295,7 @@ export class MarketingIntelResource extends Resource {
    * O que o termo já achou passa a contar no grupo novo.
    *
    * `PATCH /v1/marketing/intel/terms/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do termo (Snowflake)
    * @param body Request body.
@@ -1273,6 +1334,7 @@ export class MarketingLeadPacksResource extends Resource {
    * pacotes já comprados não mudam.
    *
    * `DELETE /v1/marketing/niches/{slug}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param slug Chave do nicho (`caminhao-de-mudanca`)
    * @param options Per-call overrides.
@@ -1287,6 +1349,7 @@ export class MarketingLeadPacksResource extends Resource {
    * É o que a tela consulta enquanto o pacote espera a coleta.
    *
    * `GET /v1/marketing/lead-packs/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do pacote (Snowflake)
    * @param options Per-call overrides.
@@ -1299,6 +1362,7 @@ export class MarketingLeadPacksResource extends Resource {
    * A cobertura de cada par.
    *
    * `GET /v1/marketing/lead-packs/coverage`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1315,6 +1379,7 @@ export class MarketingLeadPacksResource extends Resource {
    * frente e quantos estão coletando agora. Os escolhidos vêm primeiro.
    *
    * `GET /v1/marketing/lead-packs/queue`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1328,6 +1393,7 @@ export class MarketingLeadPacksResource extends Resource {
    * Cada pacote traz a coleta do par, com os contadores de andamento.
    *
    * `GET /v1/marketing/lead-packs`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1352,6 +1418,7 @@ export class MarketingLeadPacksResource extends Resource {
    * Não tem preço: o preço do pacote é do billing.
    *
    * `GET /v1/marketing/niches`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1367,6 +1434,7 @@ export class MarketingLeadPacksResource extends Resource {
    * paga um par novo qualquer pelo resgate.
    *
    * `GET /v1/marketing/lead-packs/credits`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1383,6 +1451,7 @@ export class MarketingLeadPacksResource extends Resource {
    * passa na frente de um pacote pago. Idempotente.
    *
    * `PUT /v1/marketing/lead-packs/queue/{slug}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param slug Chave do nicho (`dentistas`)
    * @param body Request body.
@@ -1400,6 +1469,7 @@ export class MarketingLeadPacksResource extends Resource {
    * todos os pares, nenhum pacote nasce.
    *
    * `POST /v1/marketing/lead-packs/redeem`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1415,6 +1485,7 @@ export class MarketingLeadPacksResource extends Resource {
    * fora da vitrine, buscado como foi escrito.
    *
    * `POST /v1/marketing/niches/resolve`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1690,6 +1761,23 @@ export interface MarketingLeadsReorderStagesQuery {
 /** Routes tagged `marketing · leads`. */
 export class MarketingLeadsResource extends Resource {
   /**
+   * Põe o lead num funil.
+   *
+   * Sem `stage_id`, o cartão nasce na etapa de entrada do funil. Se o lead já
+   * está no funil, devolve 200 com o cartão como está.
+   *
+   * `POST /v1/marketing/leads/{id}/cards`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `merge`, owner `hub` (`localityOf`).
+   *
+   * @param id ID do lead (Snowflake)
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  addLeadCard(id: string, body: S.MarketingLeadCardInput, options?: RequestOptions): Promise<S.MarketingFunnelCard> {
+    return this._http.request({ method: 'POST', path: `/v1/marketing/leads/${seg(id)}/cards`, body, options });
+  }
+
+  /**
    * Ligação, reunião, visita ou
    * e-mail que aconteceu fora do sistema, com o canal e a data.
    *
@@ -1697,6 +1785,7 @@ export class MarketingLeadsResource extends Resource {
    * Com `Idempotency-Key`, a repetição devolve a mesma interação.
    *
    * `POST /v1/marketing/leads/{id}/interactions`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do lead (Snowflake)
    * @param body Request body.
@@ -1713,6 +1802,7 @@ export class MarketingLeadsResource extends Resource {
    * `Idempotency-Key`, o clique repetido devolve a mesma nota.
    *
    * `POST /v1/marketing/leads/{id}/notes`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do lead (Snowflake)
    * @param body Request body.
@@ -1730,6 +1820,7 @@ export class MarketingLeadsResource extends Resource {
    * `marketing.blocklist.write` e não a escrita de lead.
    *
    * `POST /v1/marketing/leads/block`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1746,6 +1837,7 @@ export class MarketingLeadsResource extends Resource {
    * tempo.
    *
    * `POST /v1/marketing/leads/bulk`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1761,6 +1853,7 @@ export class MarketingLeadsResource extends Resource {
    * com quantos deles têm telefone.
    *
    * `GET /v1/marketing/leads/count`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1778,6 +1871,7 @@ export class MarketingLeadsResource extends Resource {
    * a segunda linha dobraria o CAC na medição.
    *
    * `POST /v1/marketing/costs`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -1793,6 +1887,7 @@ export class MarketingLeadsResource extends Resource {
    * tipo, gatilho, prazo de parado, probabilidade e tarefa ao entrar).
    *
    * `POST /v1/marketing/funnels`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1809,6 +1904,7 @@ export class MarketingLeadsResource extends Resource {
    * existe.
    *
    * `POST /v1/marketing/leads`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1825,6 +1921,7 @@ export class MarketingLeadsResource extends Resource {
    * organização.
    *
    * `POST /v1/marketing/forms`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1840,6 +1937,7 @@ export class MarketingLeadsResource extends Resource {
    * o tira de quem o tinha: cada fato de contato leva a um lugar só.
    *
    * `POST /v1/marketing/stages`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param query Query string parameters.
@@ -1855,6 +1953,7 @@ export class MarketingLeadsResource extends Resource {
    * A medição recalcula na próxima leitura; os leads não mudam.
    *
    * `DELETE /v1/marketing/costs/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param id ID do gasto
    * @param options Per-call overrides.
@@ -1870,6 +1969,7 @@ export class MarketingLeadsResource extends Resource {
    * das telas.
    *
    * `DELETE /v1/marketing/funnels/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do funil (Snowflake)
    * @param options Per-call overrides.
@@ -1885,6 +1985,7 @@ export class MarketingLeadsResource extends Resource {
    * por identificador e sobrevive a uma reimportação.
    *
    * `DELETE /v1/marketing/leads/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param id ID do lead (Snowflake)
    * @param options Per-call overrides.
@@ -1900,6 +2001,7 @@ export class MarketingLeadsResource extends Resource {
    * continuam.
    *
    * `DELETE /v1/marketing/forms/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do formulario
    * @param options Per-call overrides.
@@ -1915,6 +2017,7 @@ export class MarketingLeadsResource extends Resource {
    * O destino vem na query: corpo em `DELETE` não passa por todo proxy.
    *
    * `DELETE /v1/marketing/stages/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da etapa (Snowflake)
    * @param query Query string parameters.
@@ -1930,6 +2033,7 @@ export class MarketingLeadsResource extends Resource {
    * O par descartado não volta a ser sugerido. Responde 204.
    *
    * `POST /v1/marketing/leads/duplicates/dismiss`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1946,6 +2050,7 @@ export class MarketingLeadsResource extends Resource {
    * (origem, etapa, status, motivo de perda, valor, nota, responsável, datas).
    *
    * `POST /v1/marketing/data-subjects/erase`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1962,6 +2067,7 @@ export class MarketingLeadsResource extends Resource {
    * `SUBJECT_ACCESS_EXPORTED` antes do primeiro byte, e o corpo vem em fluxo.
    *
    * `POST /v1/marketing/data-subjects/export`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1979,6 +2085,7 @@ export class MarketingLeadsResource extends Resource {
    * cabeçalho, que é quando o teto de 100 mil linhas já foi conferido.
    *
    * `GET /v1/marketing/leads/export`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1996,6 +2103,7 @@ export class MarketingLeadsResource extends Resource {
    * na hora, período de até 366 dias.
    *
    * `GET /v1/marketing/metrics/costs`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2016,6 +2124,7 @@ export class MarketingLeadsResource extends Resource {
    * fila: o período vai até 366 dias.
    *
    * `GET /v1/marketing/metrics/funnel`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2030,6 +2139,7 @@ export class MarketingLeadsResource extends Resource {
    * Traz se o telefone, o @ ou o e-mail está no bloqueio.
    *
    * `GET /v1/marketing/leads/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do lead (Snowflake)
    * @param options Per-call overrides.
@@ -2046,6 +2156,7 @@ export class MarketingLeadsResource extends Resource {
    * roda e quando recebeu o último.
    *
    * `GET /v1/marketing/distribution`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -2060,6 +2171,7 @@ export class MarketingLeadsResource extends Resource {
    * existiu.
    *
    * `GET /v1/marketing/forms/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do formulario
    * @param options Per-call overrides.
@@ -2075,6 +2187,7 @@ export class MarketingLeadsResource extends Resource {
    * `assessment` é `null` enquanto nenhum teste foi registrado.
    *
    * `GET /v1/marketing/privacy`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -2090,6 +2203,7 @@ export class MarketingLeadsResource extends Resource {
    * módulo marketing pleno responde 404.
    *
    * `GET /v1/marketing/public/forms/{token}` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco do formulario
    * @param options Per-call overrides.
@@ -2106,6 +2220,7 @@ export class MarketingLeadsResource extends Resource {
    * resposta e os vetos de inválido e bloqueado; morno 40, quente 70).
    *
    * `GET /v1/marketing/scoring`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -2120,6 +2235,7 @@ export class MarketingLeadsResource extends Resource {
    * Tudo ou nada: uma linha ruim recusa o arquivo inteiro.
    *
    * `POST /v1/marketing/costs/import`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2142,6 +2258,7 @@ export class MarketingLeadsResource extends Resource {
    * chave de API.
    *
    * `POST /v1/marketing/leads/import`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2157,6 +2274,7 @@ export class MarketingLeadsResource extends Resource {
    * tela serem escolha e não digitação.
    *
    * `GET /v1/marketing/leads/facets`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -2171,6 +2289,7 @@ export class MarketingLeadsResource extends Resource {
    * período e valor em decimal como texto.
    *
    * `GET /v1/marketing/costs`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2195,6 +2314,7 @@ export class MarketingLeadsResource extends Resource {
    * até 50, sem os descartados. `keep` é sempre a ficha que fica na mescla.
    *
    * `GET /v1/marketing/leads/duplicates`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -2208,6 +2328,7 @@ export class MarketingLeadsResource extends Resource {
    * Na primeira leitura o serviço semeia o funil padrão.
    *
    * `GET /v1/marketing/funnels`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -2221,6 +2342,7 @@ export class MarketingLeadsResource extends Resource {
    * Status, anotações, responsável, bloqueio, entrega de pacote e toques.
    *
    * `GET /v1/marketing/leads/{id}/activities`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do lead (Snowflake)
    * @param query Query string parameters.
@@ -2247,6 +2369,7 @@ export class MarketingLeadsResource extends Resource {
    * trazem a campanha que pôs o lead lá, quando foi uma.
    *
    * `GET /v1/marketing/leads/{id}/cards`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do lead (Snowflake)
    * @param options Per-call overrides.
@@ -2262,6 +2385,7 @@ export class MarketingLeadsResource extends Resource {
    * envios aceitos recebeu e quando foi o último.
    *
    * `GET /v1/marketing/forms`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2286,6 +2410,7 @@ export class MarketingLeadsResource extends Resource {
    * rótulo do momento do envio), a mensagem e a origem da campanha.
    *
    * `GET /v1/marketing/leads/{id}/form-answers`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do lead
    * @param options Per-call overrides.
@@ -2301,6 +2426,7 @@ export class MarketingLeadsResource extends Resource {
    * bloqueio se consulta com `only_blocked=true`.
    *
    * `GET /v1/marketing/leads`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2326,6 +2452,7 @@ export class MarketingLeadsResource extends Resource {
    * ficam como prova do que valia quando cada campanha rodou.
    *
    * `GET /v1/marketing/privacy/legitimate-interest`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2350,6 +2477,7 @@ export class MarketingLeadsResource extends Resource {
    * outro, Sem interesse, Fora do perfil, Sem resposta, Outro).
    *
    * `GET /v1/marketing/loss-reasons`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -2365,6 +2493,7 @@ export class MarketingLeadsResource extends Resource {
    * Conversa, Diagnóstico entregue, Proposta, Ganho, Perdido).
    *
    * `GET /v1/marketing/stages`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -2381,6 +2510,7 @@ export class MarketingLeadsResource extends Resource {
    * estão nos Bloqueios. É a contagem que a confirmação mostra antes de eliminar.
    *
    * `POST /v1/marketing/data-subjects/lookup`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2395,6 +2525,7 @@ export class MarketingLeadsResource extends Resource {
    * A ficha mais antiga fica, qualquer que seja a ordem do pedido.
    *
    * `POST /v1/marketing/leads/merge`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2414,6 +2545,7 @@ export class MarketingLeadsResource extends Resource {
    * permissão de quem cria orçamento (`sales.create`).
    *
    * `POST /v1/marketing/leads/{id}/quote`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do lead (Snowflake)
    * @param options Per-call overrides.
@@ -2430,6 +2562,7 @@ export class MarketingLeadsResource extends Resource {
    * campanha rodou.
    *
    * `POST /v1/marketing/privacy/legitimate-interest`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2439,12 +2572,30 @@ export class MarketingLeadsResource extends Resource {
   }
 
   /**
+   * Tira o lead de um funil.
+   *
+   * Cartão ausente é 204, como se tivesse saído agora; o último cartão do lead
+   * é 412, porque lead sem funil nenhum some das telas.
+   *
+   * `DELETE /v1/marketing/leads/{id}/cards/{funnel_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `merge`, owner `hub` (`localityOf`).
+   *
+   * @param id ID do lead (Snowflake)
+   * @param funnelId ID do funil (Snowflake)
+   * @param options Per-call overrides.
+   */
+  removeLeadCard(id: string, funnelId: string, options?: RequestOptions): Promise<void> {
+    return this._http.request({ method: 'DELETE', path: `/v1/marketing/leads/${seg(id)}/cards/${seg(funnelId)}`, responseType: 'void', options });
+  }
+
+  /**
    * Renomeia um funil.
    *
    * O nome segue único sem caixa entre os funis vivos da organização; o
    * padrão também se renomeia, mas segue sendo o padrão.
    *
    * `PUT /v1/marketing/funnels/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do funil (Snowflake)
    * @param body Request body.
@@ -2461,6 +2612,7 @@ export class MarketingLeadsResource extends Resource {
    * em andamento na ordem nova passa a ser a entrada dos leads novos.
    *
    * `PUT /v1/marketing/stages/order`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param query Query string parameters.
@@ -2479,6 +2631,7 @@ export class MarketingLeadsResource extends Resource {
    * as tentativas, a ficha mostra `handoff_status = dead` e oferece esta rota.
    *
    * `POST /v1/marketing/leads/{id}/handoff/retry`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do lead (Snowflake)
    * @param options Per-call overrides.
@@ -2496,6 +2649,7 @@ export class MarketingLeadsResource extends Resource {
    * que ela entregou.
    *
    * `POST /v1/marketing/forms/{id}/rotate`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do formulario
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -2513,6 +2667,7 @@ export class MarketingLeadsResource extends Resource {
    * fora, e cada membro precisa de vínculo ativo na organização.
    *
    * `PUT /v1/marketing/distribution`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2528,6 +2683,7 @@ export class MarketingLeadsResource extends Resource {
    * lead que a tem continua com ela).
    *
    * `PUT /v1/marketing/loss-reasons`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2543,6 +2699,7 @@ export class MarketingLeadsResource extends Resource {
    * a tela relê.
    *
    * `PUT /v1/marketing/privacy`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2558,6 +2715,7 @@ export class MarketingLeadsResource extends Resource {
    * `marketing.lead.qualified`.
    *
    * `PUT /v1/marketing/scoring`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -2574,6 +2732,7 @@ export class MarketingLeadsResource extends Resource {
    * campo a corrigir; 429 traz Retry-After.
    *
    * `POST /v1/marketing/public/forms/{token}/submit` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param token Token opaco do formulario
    * @param body Request body.
@@ -2589,6 +2748,7 @@ export class MarketingLeadsResource extends Resource {
    * ⚠️ É o estado desejado: o que vier vazio é apagado.
    *
    * `PUT /v1/marketing/leads/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `merge`, owner `hub` (`localityOf`).
    *
    * @param id ID do lead (Snowflake)
    * @param body Request body.
@@ -2605,6 +2765,7 @@ export class MarketingLeadsResource extends Resource {
    * seguintes: o lead guarda o texto que aceitou.
    *
    * `PUT /v1/marketing/forms/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do formulario
    * @param body Request body.
@@ -2620,6 +2781,7 @@ export class MarketingLeadsResource extends Resource {
    * Sair do tipo `lost` apaga o motivo de perda dos leads da etapa.
    *
    * `PUT /v1/marketing/stages/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da etapa (Snowflake)
    * @param body Request body.

@@ -25,6 +25,7 @@ export class VaultFilesResource extends Resource {
    * `VAULT_FILE_BODY_LIMIT_BYTES`.
    *
    * `POST /v1/vault/vaults/{id}/files/check`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param body Request body.
@@ -40,6 +41,7 @@ export class VaultFilesResource extends Resource {
    * Exige papel `admin` no cofre do arquivo.
    *
    * `DELETE /v1/vault/files/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo (Snowflake)
    * @param options Per-call overrides.
@@ -54,6 +56,7 @@ export class VaultFilesResource extends Resource {
    * Só metadados: nenhuma rota devolve os bytes.
    *
    * `GET /v1/vault/files`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -75,6 +78,7 @@ export class VaultFilesResource extends Resource {
    * Troca o arquivo por uma versão nova.
    *
    * `PUT /v1/vault/files/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do arquivo (Snowflake)
    * @param body Request body.
@@ -91,6 +95,7 @@ export class VaultFilesResource extends Resource {
    * `VAULT_FILE_BODY_LIMIT_BYTES`.
    *
    * `POST /v1/vault/vaults/{id}/files`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param body Request body.
@@ -112,6 +117,7 @@ export class VaultMembersResource extends Resource {
    * até alguém autorizar. Exige papel `admin`.
    *
    * `POST /v1/vault/vaults/{id}/authorizations`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param body Request body.
@@ -127,6 +133,7 @@ export class VaultMembersResource extends Resource {
    * Exige papel `admin`. Tirar o último admin é recusado com 412 `last_admin`.
    *
    * `DELETE /v1/vault/vaults/{id}/members/{user_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param userId ID do usuario (Snowflake)
@@ -144,6 +151,7 @@ export class VaultMembersResource extends Resource {
    * o serviço.
    *
    * `DELETE /v1/vault/vaults/{id}/authorizations/{tool}/{consumer_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param tool flow, hooks, mailer, fiscal, etl ou iam
@@ -162,6 +170,7 @@ export class VaultMembersResource extends Resource {
    * deixaria o cofre sem nenhum admin é recusada com 412 `last_admin`.
    *
    * `PUT /v1/vault/vaults/{id}/members/{user_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param userId ID do usuario (Snowflake)
@@ -184,6 +193,7 @@ export class VaultValuesResource extends Resource {
    * arquivos dá 412).
    *
    * `POST /v1/vault/vaults/{id}/values`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param body Request body.
@@ -199,6 +209,7 @@ export class VaultValuesResource extends Resource {
    * Vale para variável e segredo. Exige papel `admin` no cofre.
    *
    * `DELETE /v1/vault/values/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do valor (Snowflake)
    * @param options Per-call overrides.
@@ -217,6 +228,7 @@ export class VaultValuesResource extends Resource {
    * 409 `concurrent_rotation` em vez de empilhar outra versão.
    *
    * `POST /v1/vault/values/{id}/rotate`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do valor (Snowflake)
    * @param body Request body.
@@ -234,6 +246,7 @@ export class VaultValuesResource extends Resource {
    * Exige papel `admin`.
    *
    * `POST /v1/vault/values/{id}/seal`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do valor (Snowflake)
    * @param options Per-call overrides.
@@ -250,6 +263,7 @@ export class VaultValuesResource extends Resource {
    * `expected_updated_at`, a troca só grava se ninguém mexeu depois da leitura.
    *
    * `PATCH /v1/vault/values/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do valor (Snowflake)
    * @param body Request body.
@@ -279,6 +293,7 @@ export class VaultVaultsResource extends Resource {
    * tabela de rotas: sem ela é `403` antes de tocar o serviço.
    *
    * `POST /v1/vault/vaults`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -295,6 +310,7 @@ export class VaultVaultsResource extends Resource {
    * falta a condição (desligue o uso antes).
    *
    * `DELETE /v1/vault/vaults/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param options Per-call overrides.
@@ -309,6 +325,7 @@ export class VaultVaultsResource extends Resource {
    * No valor fechado, `value` vem sempre vazio: o segredo não sai pela borda.
    *
    * `GET /v1/vault/vaults/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param options Per-call overrides.
@@ -324,6 +341,7 @@ export class VaultVaultsResource extends Resource {
    * de outra pessoa.
    *
    * `GET /v1/vault/vaults`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -350,6 +368,7 @@ export class VaultVaultsResource extends Resource {
    * chega depois dá 409 `concurrent_update`.
    *
    * `PATCH /v1/vault/vaults/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param body Request body.

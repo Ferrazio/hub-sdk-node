@@ -22,6 +22,7 @@ export class SignBatchesResource extends Resource {
    * ficam como estão; cada um se cancela pela própria tela.
    *
    * `POST /v1/sign/batches/{id}/cancel`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do lote (Snowflake)
    * @param options Per-call overrides.
@@ -40,6 +41,7 @@ export class SignBatchesResource extends Resource {
    * Exige `sign.send`.
    *
    * `POST /v1/sign/batches`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -55,6 +57,7 @@ export class SignBatchesResource extends Resource {
    * de outra organização responde como inexistente.
    *
    * `GET /v1/sign/batches/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do lote (Snowflake)
    * @param options Per-call overrides.
@@ -69,6 +72,7 @@ export class SignBatchesResource extends Resource {
    * Sem `sign.manage` a pessoa vê só os lotes que ela criou.
    *
    * `GET /v1/sign/batches`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -133,6 +137,7 @@ export class SignEnvelopesResource extends Resource {
    * cadeia de eventos. Envelope concluído não cancela. Cancelado não cobra.
    *
    * `POST /v1/sign/envelopes/{id}/cancel`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do envelope (Snowflake)
    * @param body Request body.
@@ -157,6 +162,7 @@ export class SignEnvelopesResource extends Resource {
    * Exige organização na sessão e `sign.send`. Teto de 25 MiB.
    *
    * `POST /v1/sign/envelopes`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -174,6 +180,7 @@ export class SignEnvelopesResource extends Resource {
    * Exige `sign.send`.
    *
    * `POST /v1/sign/envelopes/from-template`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -191,6 +198,7 @@ export class SignEnvelopesResource extends Resource {
    * depois do fim da guarda. Exige `sign.manage`.
    *
    * `POST /v1/sign/envelopes/{id}/discard`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do envelope (Snowflake)
    * @param body Request body.
@@ -210,6 +218,7 @@ export class SignEnvelopesResource extends Resource {
    * Sai como `attachment`, com `nosniff`.
    *
    * `GET /v1/sign/envelopes/{id}/document`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do envelope (Snowflake)
    * @param query Query string parameters.
@@ -227,6 +236,7 @@ export class SignEnvelopesResource extends Resource {
    * existe depois de o envelope concluir e ser selado.
    *
    * `GET /v1/sign/envelopes/{id}/package`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do envelope (Snowflake)
    * @param options Per-call overrides.
@@ -243,6 +253,7 @@ export class SignEnvelopesResource extends Resource {
    * link novo, salvo quem recebeu um há menos de uma hora ou já recebeu dez.
    *
    * `POST /v1/sign/envelopes/{id}/extend`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do envelope (Snowflake)
    * @param body Request body.
@@ -260,6 +271,7 @@ export class SignEnvelopesResource extends Resource {
    * organização responde `404`.
    *
    * `GET /v1/sign/envelopes/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do envelope (Snowflake)
    * @param options Per-call overrides.
@@ -276,6 +288,7 @@ export class SignEnvelopesResource extends Resource {
    * a chamada com `page_token = next_page_token` até ele voltar vazio.
    *
    * `GET /v1/sign/envelopes`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -300,6 +313,7 @@ export class SignEnvelopesResource extends Resource {
    * fator; a entrada e a saída ficam no histórico de cada cofre.
    *
    * `POST /v1/sign/envelopes/{id}/move`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do envelope (Snowflake)
    * @param body Request body.
@@ -318,6 +332,7 @@ export class SignEnvelopesResource extends Resource {
    * serviço limita a uma por hora e dez por signatário.
    *
    * `POST /v1/sign/envelopes/{id}/signers/{signer_id}/copy`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do envelope (Snowflake)
    * @param signerId ID do signatario (Snowflake)
@@ -334,6 +349,7 @@ export class SignEnvelopesResource extends Resource {
    * limita a um por hora e dez por signatário.
    *
    * `POST /v1/sign/envelopes/{id}/signers/{signer_id}/remind`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do envelope (Snowflake)
    * @param signerId ID do signatario (Snowflake)
@@ -352,6 +368,7 @@ export class SignEnvelopesResource extends Resource {
    * PDF da criação de envelope. Exige `sign.send`.
    *
    * `POST /v1/sign/pages`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -367,6 +384,7 @@ export class SignEnvelopesResource extends Resource {
    * `sequential` só o primeiro recebe agora; os demais, quando chegar a vez.
    *
    * `POST /v1/sign/envelopes/{id}/send`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do envelope (Snowflake)
    * @param options Per-call overrides.
@@ -405,6 +423,7 @@ export class SignFormsResource extends Resource {
    * não o usa não pode pôr caixa dele. Libera o nome. Exige `sign.manage`.
    *
    * `POST /v1/sign/fields/{id}/archive`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do campo (Snowflake)
    * @param options Per-call overrides.
@@ -420,6 +439,7 @@ export class SignFormsResource extends Resource {
    * ele criou não mudam. Exige `sign.manage`.
    *
    * `POST /v1/sign/forms/{id}/archive`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do formulario (Snowflake)
    * @param options Per-call overrides.
@@ -438,6 +458,7 @@ export class SignFormsResource extends Resource {
    * `sign.send`.
    *
    * `POST /v1/sign/forms/{id}/envelopes`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do formulario (Snowflake)
    * @param body Request body.
@@ -454,6 +475,7 @@ export class SignFormsResource extends Resource {
    * pessoas que o preenche sozinho e as regras do valor. Exige `sign.manage`.
    *
    * `POST /v1/sign/fields`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -470,6 +492,7 @@ export class SignFormsResource extends Resource {
    * Exige `sign.manage`.
    *
    * `POST /v1/sign/forms`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -485,6 +508,7 @@ export class SignFormsResource extends Resource {
    * mostra para pôr as caixas e para preencher.
    *
    * `GET /v1/sign/forms/{id}/document`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do formulario (Snowflake)
    * @param options Per-call overrides.
@@ -500,6 +524,7 @@ export class SignFormsResource extends Resource {
    * montar o preenchimento sem outra chamada. Exige `sign.send`.
    *
    * `GET /v1/sign/forms/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do formulario (Snowflake)
    * @param options Per-call overrides.
@@ -515,6 +540,7 @@ export class SignFormsResource extends Resource {
    * preenche os campos.
    *
    * `GET /v1/sign/fields`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -538,6 +564,7 @@ export class SignFormsResource extends Resource {
    * Os arquivados só vêm com `archived=true`. Exige `sign.send`.
    *
    * `GET /v1/sign/forms`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -562,6 +589,7 @@ export class SignFormsResource extends Resource {
    * preenchidos. Exige `sign.manage`.
    *
    * `PUT /v1/sign/fields/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do campo (Snowflake)
    * @param body Request body.
@@ -578,6 +606,7 @@ export class SignFormsResource extends Resource {
    * `sign.manage`.
    *
    * `PUT /v1/sign/forms/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do formulario (Snowflake)
    * @param body Request body.
@@ -633,6 +662,7 @@ export class SignPublicResource extends Resource {
    * 15/10/2026: uma assinatura por pessoa.
    *
    * `POST /v1/sign/public/invite/marks` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-sign-token` (required).
@@ -649,6 +679,7 @@ export class SignPublicResource extends Resource {
    * o anterior.
    *
    * `POST /v1/sign/public/invite/icp/agent` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `x-sign-token` (required).
    */
@@ -666,6 +697,7 @@ export class SignPublicResource extends Resource {
    * manda a asserção, o `ceremony_id` e o `nonce` ao assinar.
    *
    * `POST /v1/sign/public/invite/passkey` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `x-sign-token` (required).
    */
@@ -681,6 +713,7 @@ export class SignPublicResource extends Resource {
    * cobra.
    *
    * `POST /v1/sign/public/invite/decline` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-sign-token` (required).
@@ -698,6 +731,7 @@ export class SignPublicResource extends Resource {
    * `?complete=true`, o completo, com o certificado no fim.
    *
    * `GET /v1/sign/public/invite/document` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides. Headers of this route: `x-sign-token` (required).
@@ -713,6 +747,7 @@ export class SignPublicResource extends Resource {
    * concluir, o mesmo link dá a cada signatário a própria cópia do pacote.
    *
    * `GET /v1/sign/public/invite/package` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `x-sign-token` (required).
    */
@@ -729,6 +764,7 @@ export class SignPublicResource extends Resource {
    * responde como inexistente.
    *
    * `POST /v1/sign/public/invite/icp/agent/status` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-sign-token` (required).
@@ -749,6 +785,7 @@ export class SignPublicResource extends Resource {
    * página segue o contrato único de paginação.
    *
    * `GET /v1/sign/public/days` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -775,6 +812,7 @@ export class SignPublicResource extends Resource {
    * vem em `compromised`, com a data a partir da qual não vale.
    *
    * `GET /v1/sign/public/keys` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -791,6 +829,7 @@ export class SignPublicResource extends Resource {
    * encerra.
    *
    * `POST /v1/sign/public/agent/next` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `x-sign-agent-token` (required).
    */
@@ -806,6 +845,7 @@ export class SignPublicResource extends Resource {
    * certificados são públicos; a chave fica no token ou cartão.
    *
    * `POST /v1/sign/public/agent/certificates` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-sign-agent-token` (required).
@@ -823,6 +863,7 @@ export class SignPublicResource extends Resource {
    * `POST` porque registra esse evento. Todo desfecho negativo é `404`.
    *
    * `POST /v1/sign/public/invite/open` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `x-sign-token` (required).
    */
@@ -837,6 +878,7 @@ export class SignPublicResource extends Resource {
    * caracteres é a credencial, e o teto por origem é o mais baixo do produto.
    *
    * `POST /v1/sign/public/agent/pair` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -855,6 +897,7 @@ export class SignPublicResource extends Resource {
    * navegador. A assinatura volta em `icp` ao assinar.
    *
    * `POST /v1/sign/public/invite/icp/prepare` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-sign-token` (required).
@@ -874,6 +917,7 @@ export class SignPublicResource extends Resource {
    * automático a mais). Marca fora do formato nem sai da borda.
    *
    * `POST /v1/sign/public/mail/opened` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -893,6 +937,7 @@ export class SignPublicResource extends Resource {
    * `first`, com o lado maior em até 1024 px.
    *
    * `GET /v1/sign/public/invite/pages` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides. Headers of this route: `x-sign-token` (required).
@@ -909,6 +954,7 @@ export class SignPublicResource extends Resource {
    * borda soma um teto por origem, porque cada pedido faz sair um e-mail.
    *
    * `POST /v1/sign/public/invite/code` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides. Headers of this route: `x-sign-token` (required).
    */
@@ -927,6 +973,7 @@ export class SignPublicResource extends Resource {
    * endereço do signatário. Nada do envelope volta por aqui.
    *
    * `POST /v1/sign/public/verify` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -943,6 +990,7 @@ export class SignPublicResource extends Resource {
    * que eles são daquele documento e daquele certificado antes de pedir o PIN.
    *
    * `POST /v1/sign/public/invite/icp/agent/request` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-sign-token` (required).
@@ -960,6 +1008,7 @@ export class SignPublicResource extends Resource {
    * recusada.
    *
    * `POST /v1/sign/public/agent/signature` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-sign-agent-token` (required).
@@ -981,6 +1030,7 @@ export class SignPublicResource extends Resource {
    * em `stamp`.
    *
    * `POST /v1/sign/public/invite/sign` (public route, sent without credentials)
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `x-sign-token` (required).
@@ -1034,6 +1084,7 @@ export class SignReceivedResource extends Resource {
    * trilha de auditoria da organização que recebeu.
    *
    * `GET /v1/sign/received/{id}/document`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da copia recebida (Snowflake)
    * @param query Query string parameters.
@@ -1050,6 +1101,7 @@ export class SignReceivedResource extends Resource {
    * depender da plataforma.
    *
    * `GET /v1/sign/received/{id}/package`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da copia recebida (Snowflake)
    * @param options Per-call overrides.
@@ -1065,6 +1117,7 @@ export class SignReceivedResource extends Resource {
    * rota cancela, lembra, reemite ou descarta pela cópia.
    *
    * `GET /v1/sign/received/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da copia recebida (Snowflake)
    * @param options Per-call overrides.
@@ -1083,6 +1136,7 @@ export class SignReceivedResource extends Resource {
    * não guarda nada.
    *
    * `POST /v1/sign/received`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides. Headers of this route: `X-Sign-Token` (required).
@@ -1098,6 +1152,7 @@ export class SignReceivedResource extends Resource {
    * guardaram. A página segue o contrato único de paginação.
    *
    * `GET /v1/sign/received`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1125,6 +1180,7 @@ export class SignSettingsResource extends Resource {
    * Organização que nunca mexeu recebe os padrões do serviço.
    *
    * `GET /v1/sign/settings`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1139,6 +1195,7 @@ export class SignSettingsResource extends Resource {
    * mantém a política e o prazo com que nasceu. Exige `sign.manage`.
    *
    * `PUT /v1/sign/settings`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1167,6 +1224,7 @@ export class SignTemplatesResource extends Resource {
    * ele já gerou não mudam. Exige `sign.manage`.
    *
    * `POST /v1/sign/templates/{id}/archive`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do modelo (Snowflake)
    * @param options Per-call overrides.
@@ -1183,6 +1241,7 @@ export class SignTemplatesResource extends Resource {
    * o que vai ao documento. Exige `sign.manage`.
    *
    * `POST /v1/sign/templates`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1198,6 +1257,7 @@ export class SignTemplatesResource extends Resource {
    * organização responde como inexistente.
    *
    * `GET /v1/sign/templates/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do modelo (Snowflake)
    * @param options Per-call overrides.
@@ -1213,6 +1273,7 @@ export class SignTemplatesResource extends Resource {
    * escolhe o modelo.
    *
    * `GET /v1/sign/templates`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1237,6 +1298,7 @@ export class SignTemplatesResource extends Resource {
    * mesmas pessoas e no mesmo dia, os bytes são os do envelope.
    *
    * `POST /v1/sign/templates/{id}/preview`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do modelo (Snowflake)
    * @param body Request body.
@@ -1253,6 +1315,7 @@ export class SignTemplatesResource extends Resource {
    * `sign.manage`.
    *
    * `POST /v1/sign/templates/preview`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1268,6 +1331,7 @@ export class SignTemplatesResource extends Resource {
    * apontando para o texto exato de que saíram. Exige `sign.manage`.
    *
    * `PUT /v1/sign/templates/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do modelo (Snowflake)
    * @param body Request body.
@@ -1308,6 +1372,7 @@ export class SignVaultsResource extends Resource {
    * liga o segundo fator tem o autenticador, e a resposta já traz a abertura.
    *
    * `POST /v1/sign/vaults`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -1322,6 +1387,7 @@ export class SignVaultsResource extends Resource {
    * Só quem administra o cofre apaga; sai também o arquivo do Files.
    *
    * `DELETE /v1/sign/imports/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do documento importado (Snowflake)
    * @param options Per-call overrides.
@@ -1337,6 +1403,7 @@ export class SignVaultsResource extends Resource {
    * (`sign_vault_default`, `sign_vault_not_empty`).
    *
    * `DELETE /v1/sign/vaults/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param options Per-call overrides.
@@ -1352,6 +1419,7 @@ export class SignVaultsResource extends Resource {
    * download fica na trilha de auditoria.
    *
    * `GET /v1/sign/imports/{id}/document`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do documento importado (Snowflake)
    * @param options Per-call overrides.
@@ -1368,6 +1436,7 @@ export class SignVaultsResource extends Resource {
    * com código do autenticador pede o cofre aberto.
    *
    * `GET /v1/sign/imports/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do documento importado (Snowflake)
    * @param options Per-call overrides.
@@ -1383,6 +1452,7 @@ export class SignVaultsResource extends Resource {
    * Cofre com segundo fator trancado responde `412 sign_vault_locked`.
    *
    * `GET /v1/sign/vaults/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param options Per-call overrides.
@@ -1401,6 +1471,7 @@ export class SignVaultsResource extends Resource {
    * (editor, ou o público `organization` para quem só vê o que cria).
    *
    * `POST /v1/sign/imports`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -1416,6 +1487,7 @@ export class SignVaultsResource extends Resource {
    * importou. Repita com `page_token = next_page_token` até ele voltar vazio.
    *
    * `GET /v1/sign/imports`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1441,6 +1513,7 @@ export class SignVaultsResource extends Resource {
    * em que a pessoa não está não vem.
    *
    * `GET /v1/sign/vaults`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -1455,6 +1528,7 @@ export class SignVaultsResource extends Resource {
    * bilhete segue valendo para os outros cofres abertos com ele.
    *
    * `POST /v1/sign/vaults/{id}/lock`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param options Per-call overrides.
@@ -1470,6 +1544,7 @@ export class SignVaultsResource extends Resource {
    * a mudança fica no rastro do cofre e na auditoria.
    *
    * `POST /v1/sign/imports/{id}/move`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do documento importado (Snowflake)
    * @param body Request body.
@@ -1486,6 +1561,7 @@ export class SignVaultsResource extends Resource {
    * administradora (`sign_vault_last_admin`).
    *
    * `PUT /v1/sign/vaults/{id}/members`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param body Request body.
@@ -1502,6 +1578,7 @@ export class SignVaultsResource extends Resource {
    * recusado (`sign_vault_last_admin`).
    *
    * `DELETE /v1/sign/vaults/{id}/members/{kind}/{subject_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param kind member, group, team ou unit
@@ -1519,6 +1596,7 @@ export class SignVaultsResource extends Resource {
    * um; as pessoas vêm de `/v1/members/detailed`.
    *
    * `GET /v1/sign/vaults/audiences`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -1534,6 +1612,7 @@ export class SignVaultsResource extends Resource {
    * toda rota do Assinador; o mesmo bilhete abre vários cofres.
    *
    * `POST /v1/sign/vaults/{id}/unlock`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param body Request body.
@@ -1549,6 +1628,7 @@ export class SignVaultsResource extends Resource {
    * Ligar o segundo fator pede o código; desligar encerra as aberturas.
    *
    * `PUT /v1/sign/vaults/{id}`
+   * Locality: `remote_only`, offline write `queue`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do cofre (Snowflake)
    * @param body Request body.

@@ -27,6 +27,7 @@ export class WorkProjectsResource extends Resource {
    * são a base do orçado contra aprovado do resumo.
    *
    * `POST /v1/work/projects`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -41,6 +42,7 @@ export class WorkProjectsResource extends Resource {
    * Projeto de outra organização responde 404, como se não existisse.
    *
    * `GET /v1/work/projects/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do projeto (Snowflake)
    * @param options Per-call overrides.
@@ -57,6 +59,7 @@ export class WorkProjectsResource extends Resource {
    * saem do resumo, em `GET /v1/work/projects/{id}/summary`.
    *
    * `GET /v1/work/projects`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -83,6 +86,7 @@ export class WorkProjectsResource extends Resource {
    * recebe horas.
    *
    * `POST /v1/work/projects/{id}/status`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do projeto (Snowflake)
    * @param body Request body.
@@ -100,6 +104,7 @@ export class WorkProjectsResource extends Resource {
    * abertas e concluídas, para a tela comparar orçado contra aprovado.
    *
    * `GET /v1/work/projects/{id}/summary`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID do projeto (Snowflake)
    * @param options Per-call overrides.
@@ -115,6 +120,7 @@ export class WorkProjectsResource extends Resource {
    * Projeto cancelado não aceita edição.
    *
    * `PUT /v1/work/projects/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do projeto (Snowflake)
    * @param body Request body.
@@ -154,6 +160,7 @@ export class WorkServiceOrdersResource extends Resource {
    * abrem outra.
    *
    * `POST /v1/work/service-orders`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -172,6 +179,7 @@ export class WorkServiceOrdersResource extends Resource {
    * e os módulos `sales` e `services`.
    *
    * `POST /v1/sales/orders/{id}/service-order`
+   * Locality: `local_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `store` (`localityOf`).
    *
    * @param id ID do orcamento ou do pedido de venda (Snowflake)
    * @param body Request body.
@@ -187,6 +195,7 @@ export class WorkServiceOrdersResource extends Resource {
    * Ordem de outra organização responde 404, como se não existisse.
    *
    * `GET /v1/work/service-orders/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da ordem (Snowflake)
    * @param options Per-call overrides.
@@ -202,6 +211,7 @@ export class WorkServiceOrdersResource extends Resource {
    * minutos apontados nela, todos e os aprovados.
    *
    * `GET /v1/work/service-orders`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -229,6 +239,7 @@ export class WorkServiceOrdersResource extends Resource {
    * módulos `services` e `sales`.
    *
    * `POST /v1/work/service-orders/{id}/quote`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da ordem (Snowflake)
    * @param body Request body.
@@ -247,6 +258,7 @@ export class WorkServiceOrdersResource extends Resource {
    * resolução, e cancelada é final.
    *
    * `POST /v1/work/service-orders/{id}/status`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da ordem (Snowflake)
    * @param body Request body.
@@ -263,6 +275,7 @@ export class WorkServiceOrdersResource extends Resource {
    * `work.service_orders.manage`.
    *
    * `PUT /v1/work/service-orders/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da ordem (Snowflake)
    * @param body Request body.
@@ -320,6 +333,7 @@ export class WorkTasksResource extends Resource {
    * duplo em "Salvar" não cria duas ligações para o mesmo lead.
    *
    * `POST /v1/work/tasks`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -334,6 +348,7 @@ export class WorkTasksResource extends Resource {
    * Tudo ou nada: um item recusado recusa o lote inteiro.
    *
    * `POST /v1/work/tasks/batch`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -350,6 +365,7 @@ export class WorkTasksResource extends Resource {
    * nesta organização.
    *
    * `GET /v1/work/tasks/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id ID da tarefa (Snowflake)
    * @param options Per-call overrides.
@@ -367,6 +383,7 @@ export class WorkTasksResource extends Resource {
    * lead mostra o que a equipe combinou com ele.
    *
    * `GET /v1/work/tasks`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -391,6 +408,7 @@ export class WorkTasksResource extends Resource {
    * novo para o dono do registro. Concluir entra na linha do tempo do registro.
    *
    * `POST /v1/work/tasks/{id}/status`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da tarefa (Snowflake)
    * @param body Request body.
@@ -408,6 +426,7 @@ export class WorkTasksResource extends Resource {
    * pergunta, e o servidor não sabe qual é.
    *
    * `GET /v1/work/tasks/summary`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -422,6 +441,7 @@ export class WorkTasksResource extends Resource {
    * Mexe quem tem a tarefa, quem a criou, ou quem tem `work.tasks.manage`.
    *
    * `PUT /v1/work/tasks/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da tarefa (Snowflake)
    * @param body Request body.
@@ -469,6 +489,7 @@ export class WorkTimesheetResource extends Resource {
    * mesmo lançamento, sem somar a hora de novo.
    *
    * `POST /v1/work/time-entries`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -484,6 +505,7 @@ export class WorkTimesheetResource extends Resource {
    * junto para o serviço conferir de novo.
    *
    * `POST /v1/work/time-entries/decisions`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -499,6 +521,7 @@ export class WorkTimesheetResource extends Resource {
    * `work.timesheet.approve`.
    *
    * `DELETE /v1/work/time-entries/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do apontamento (Snowflake)
    * @param options Per-call overrides.
@@ -514,6 +537,7 @@ export class WorkTimesheetResource extends Resource {
    * é `403`, e não uma lista que parece vazia.
    *
    * `GET /v1/work/time-entries`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -539,6 +563,7 @@ export class WorkTimesheetResource extends Resource {
    * teto do dia.
    *
    * `PUT /v1/work/time-entries/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID do apontamento (Snowflake)
    * @param body Request body.
@@ -568,6 +593,7 @@ export class WorkViewsResource extends Resource {
    * `work.views.manage`; nome repetido na mesma lista é `409`.
    *
    * `POST /v1/work/views`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -582,6 +608,7 @@ export class WorkViewsResource extends Resource {
    * Apagar a que já não existe é `204`: o segundo clique não vira erro.
    *
    * `DELETE /v1/work/views/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da visao (Snowflake)
    * @param options Per-call overrides.
@@ -597,6 +624,7 @@ export class WorkViewsResource extends Resource {
    * trocar e apagar.
    *
    * `GET /v1/work/views`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -620,6 +648,7 @@ export class WorkViewsResource extends Resource {
    * Troca quem a salvou; a da organização pede `work.views.manage`.
    *
    * `PUT /v1/work/views/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id ID da visao (Snowflake)
    * @param body Request body.

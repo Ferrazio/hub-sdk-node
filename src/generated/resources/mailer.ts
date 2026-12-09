@@ -39,6 +39,7 @@ export class MailerDeliveriesResource extends Resource {
    * data fora do formato, período invertido) é recusado com `422`, nunca ignorado.
    *
    * `GET /v1/mailer/deliveries`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -78,6 +79,7 @@ export class MailerEmailsResource extends Resource {
    * remetente além disso.
    *
    * `GET /v1/mailer/emails/readiness`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -105,6 +107,7 @@ export class MailerEmailsResource extends Resource {
    * resposta perdida ou `503` devolve o mesmo `id` em vez de enviar de novo.
    *
    * `POST /v1/mailer/emails`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -124,6 +127,7 @@ export class MailerSenderConfigResource extends Resource {
    * e depois pelo `no_reply`. Permissão `mailer.configuracoes.remetente.manage`.
    *
    * `DELETE /v1/mailer/senders/{sender_key}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param senderKey `contact`, `no_reply` ou uma chave do cliente
    * @param options Per-call overrides.
@@ -140,6 +144,7 @@ export class MailerSenderConfigResource extends Resource {
    * `mailer.configuracoes.remetente.manage` aplicada na borda.
    *
    * `DELETE /v1/mailer/sender-config`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -156,6 +161,7 @@ export class MailerSenderConfigResource extends Resource {
    * `mailer.configuracoes.remetente.read`.
    *
    * `GET /v1/mailer/senders/{sender_key}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param senderKey `contact`, `no_reply` ou uma chave do cliente (minúsculas, dígitos e `_`, até 32)
    * @param options Per-call overrides.
@@ -174,6 +180,7 @@ export class MailerSenderConfigResource extends Resource {
    * `mailer.configuracoes.remetente.read` aplicada na borda.
    *
    * `GET /v1/mailer/sender-config`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -189,6 +196,7 @@ export class MailerSenderConfigResource extends Resource {
    * `mailer.configuracoes.remetente.read`.
    *
    * `GET /v1/mailer/senders`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -205,6 +213,7 @@ export class MailerSenderConfigResource extends Resource {
    * `mailer.configuracoes.remetente.manage` aplicada na borda.
    *
    * `PUT /v1/mailer/sender-config`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -222,6 +231,7 @@ export class MailerSenderConfigResource extends Resource {
    * remetentes. Permissão `mailer.configuracoes.remetente.manage`.
    *
    * `PUT /v1/mailer/senders/{sender_key}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param senderKey `contact`, `no_reply` ou uma chave do cliente (minúsculas, dígitos e `_`, até 32)
    * @param body Request body.
@@ -250,6 +260,7 @@ export class MailerSuppressionsResource extends Resource {
    * Permissão `mailer.disparos.supressao.manage`.
    *
    * `POST /v1/mailer/suppressions`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -266,6 +277,7 @@ export class MailerSuppressionsResource extends Resource {
    * `mailer.disparos.supressao.read`.
    *
    * `GET /v1/mailer/suppressions`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -291,6 +303,7 @@ export class MailerSuppressionsResource extends Resource {
    * Permissão `mailer.disparos.supressao.manage`.
    *
    * `DELETE /v1/mailer/suppressions/{email}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param email Endereço a tirar da lista
    * @param options Per-call overrides.
@@ -321,6 +334,7 @@ export class MailerTemplatesResource extends Resource {
    * via `RequestContext` - nunca vem do body.
    *
    * `POST /v1/mailer/templates`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -339,6 +353,7 @@ export class MailerTemplatesResource extends Resource {
    * uso é a forma mais silenciosa de desligar uma notificação.
    *
    * `DELETE /v1/mailer/templates/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Template
    * @param options Per-call overrides.
@@ -353,6 +368,7 @@ export class MailerTemplatesResource extends Resource {
    * Devolve um template pelo id, com o corpo e as variáveis que ele espera.
    *
    * `GET /v1/mailer/templates/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Template
    * @param options Per-call overrides.
@@ -370,6 +386,7 @@ export class MailerTemplatesResource extends Resource {
    * nomes e chaves, sem trazer o HTML de cada template.
    *
    * `GET /v1/mailer/templates`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -399,6 +416,7 @@ export class MailerTemplatesResource extends Resource {
    * a valer no lugar do embutido.
    *
    * `GET /v1/mailer/account-templates`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -416,6 +434,7 @@ export class MailerTemplatesResource extends Resource {
    * linha no texto, antes de salvar.
    *
    * `POST /v1/mailer/templates/preview`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -431,6 +450,7 @@ export class MailerTemplatesResource extends Resource {
    * `template_key`, renderiza e entrega. Retorna `202 Accepted` (assíncrono).
    *
    * `POST /v1/mailer/templates/{key}/test`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `append_only`, owner `hub` (`localityOf`).
    *
    * @param key template_key do template a testar
    * @param body Request body.
@@ -449,6 +469,7 @@ export class MailerTemplatesResource extends Resource {
    * disparo. Editar aqui só afeta o que for enviado daqui em diante.
    *
    * `PUT /v1/mailer/templates/{id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Template
    * @param body Request body.

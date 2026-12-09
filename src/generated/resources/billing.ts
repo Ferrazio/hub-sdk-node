@@ -31,9 +31,29 @@ export interface BillingGetReportsUsageQuery {
   page_token?: string;
 }
 
+/** Query of `GET /v1/billing/extra-charges`. */
+export interface BillingListExtraChargesQuery {
+  /** Itens por página (clamp no núcleo financeiro) */
+  page_size?: number;
+  /** Cursor opaco da página anterior */
+  page_token?: string;
+}
+
 /** Query of `GET /v1/billing/invoices`. */
 export interface BillingListInvoicesQuery {
   /** Itens por página (clamp no serviço: padrão 12, teto 60) */
+  page_size?: number;
+  /** Cursor opaco da página anterior */
+  page_token?: string;
+}
+
+/** Query of `GET /v1/billing/support-requests`. */
+export interface BillingListInvoiceSupportQuery {
+  /** `invoice` ou `extra_charge` */
+  target_kind?: string;
+  /** Com `target_kind`: só os pedidos deste alvo */
+  target_id?: string;
+  /** Itens por página (padrão 20, teto 100) */
   page_size?: number;
   /** Cursor opaco da página anterior */
   page_token?: string;
@@ -92,6 +112,7 @@ export class BillingResource extends Resource {
    * o acesso ainda não confirmado". A cura é repetir esta mesma chamada.
    *
    * `POST /v1/billing/modules/{module_key}/activate`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param moduleKey Chave do módulo, ex.: pay, stock
    * @param options Per-call overrides.
@@ -108,6 +129,7 @@ export class BillingResource extends Resource {
    * `billing.licenses.assign`.
    *
    * `PUT /v1/billing/licenses/holders/{person_id}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param personId A pessoa
    * @param body Request body.
@@ -125,6 +147,7 @@ export class BillingResource extends Resource {
    * entra em somente leitura por um ano.
    *
    * `POST /v1/billing/modules/{module_key}/deactivate`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param moduleKey Chave do módulo, ex.: pay, stock
    * @param options Per-call overrides.
@@ -145,6 +168,7 @@ export class BillingResource extends Resource {
    * volta a ter acesso, sem esperar a varredura.
    *
    * `GET /v1/billing/account`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -163,6 +187,7 @@ export class BillingResource extends Resource {
    * módulo ainda vê o que gastou.
    *
    * `GET /v1/billing/ai-usage`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -189,6 +214,7 @@ export class BillingResource extends Resource {
    * da **Ferrazio** (o que o tenant usa para pagar a plataforma).
    *
    * `GET /v1/billing/card-key`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -203,6 +229,7 @@ export class BillingResource extends Resource {
    * módulo é o entitlement (`GET /v1/modules`), não esta rota.
    *
    * `GET /v1/billing/catalog`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -219,11 +246,29 @@ export class BillingResource extends Resource {
    * precisa saber por que não entra, e o que volta é só o estado do teste.
    *
    * `GET /v1/billing/enterprise-trial`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
   getEnterpriseTrial(options?: RequestOptions): Promise<S.EnterpriseTrialDto> {
     return this._http.request({ method: 'GET', path: `/v1/billing/enterprise-trial`, options });
+  }
+
+  /**
+   * Uma cobrança adicional com todas as parcelas.
+   *
+   * Cada parcela traz vencimento, valor, quanto foi pago e quanto falta, a
+   * situação, os instrumentos ainda pagáveis (boleto, Pix), o token do link de
+   * pagamento e as baixas. Cobrança de outra pessoa responde 404.
+   *
+   * `GET /v1/billing/extra-charges/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param id Id da cobrança adicional
+   * @param options Per-call overrides.
+   */
+  getExtraCharge(id: string, options?: RequestOptions): Promise<S.ExtraChargeDetailDto> {
+    return this._http.request({ method: 'GET', path: `/v1/billing/extra-charges/${seg(id)}`, options });
   }
 
   /**
@@ -234,6 +279,7 @@ export class BillingResource extends Resource {
    * de outra conta (outro tenant ou outra organização) responde 404.
    *
    * `GET /v1/billing/invoices/{invoice_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param invoiceId Id da fatura
    * @param options Per-call overrides.
@@ -243,12 +289,30 @@ export class BillingResource extends Resource {
   }
 
   /**
+   * Um pedido de suporte sobre fatura, com protocolo e estado.
+   *
+   * O estado é relido do atendimento a cada chamada; se o atendimento não
+   * responder, volta o último estado conhecido. Pedido de outra organização
+   * responde `404`.
+   *
+   * `GET /v1/billing/support-requests/{id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param id Id do pedido
+   * @param options Per-call overrides.
+   */
+  getInvoiceSupport(id: string, options?: RequestOptions): Promise<S.InvoiceSupportRequestDto> {
+    return this._http.request({ method: 'GET', path: `/v1/billing/support-requests/${seg(id)}`, options });
+  }
+
+  /**
    * Estado de uma compra de pacotes.
    *
    * ⚠️ **Não é só leitura**: se a cobrança pagou, os pacotes são entregues antes
    * de esta chamada responder. O efeito é idempotente.
    *
    * `GET /v1/billing/lead-packs/purchases/{purchase_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param purchaseId Id da compra devolvido pela rota de compra
    * @param options Per-call overrides.
@@ -264,6 +328,7 @@ export class BillingResource extends Resource {
    * esta chamada responder. O efeito é idempotente.
    *
    * `GET /v1/billing/licenses/purchases/{purchase_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param purchaseId Id da compra devolvido pela rota de compra
    * @param options Per-call overrides.
@@ -281,6 +346,7 @@ export class BillingResource extends Resource {
    * 5 grátis do tenant.
    *
    * `GET /v1/billing/licenses`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -297,6 +363,7 @@ export class BillingResource extends Resource {
    * cliente perder o acesso que acabou de comprar. O efeito é idempotente.
    *
    * `GET /v1/billing/purchases/{purchase_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param purchaseId Id da compra devolvido pela rota de compra
    * @param options Per-call overrides.
@@ -315,6 +382,7 @@ export class BillingResource extends Resource {
    * mês cobra o uso do mês anterior. Paginada por cursor.
    *
    * `GET /v1/billing/usage/reports`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -339,6 +407,7 @@ export class BillingResource extends Resource {
    * uma cobrança por compra. Leitura pura: não cria a conta.
    *
    * `GET /v1/billing/wallet`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -354,6 +423,7 @@ export class BillingResource extends Resource {
    * de esta chamada responder. O efeito é idempotente.
    *
    * `GET /v1/billing/wallet/top-ups/{top_up_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param topUpId Id da recarga devolvido pela rota de recarga
    * @param options Per-call overrides.
@@ -371,11 +441,38 @@ export class BillingResource extends Resource {
    * aparece aqui com `entitlement_synced_at` vazio, e ainda assim não abre nada.
    *
    * `GET /v1/billing/modules`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
   listContracts(options?: RequestOptions): Promise<S.ModuleContractsDto> {
     return this._http.request({ method: 'GET', path: `/v1/billing/modules`, options });
+  }
+
+  /**
+   * Cobranças adicionais da Ferrazio para a organização da sessão, da mais nova para a mais antiga.
+   *
+   * São os serviços cobrados fora do sistema, separados da fatura mensal: um
+   * parcelamento aparece uma vez, com a parcela corrente. Nunca suspendem a
+   * conta. Sem organização na sessão ou sem cliente vinculado: página vazia.
+   *
+   * `GET /v1/billing/extra-charges`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param query Query string parameters.
+   * @param options Per-call overrides.
+   */
+  listExtraCharges(query?: BillingListExtraChargesQuery, options?: RequestOptions): Promise<S.ExtraChargePageDto> {
+    return this._http.request({ method: 'GET', path: `/v1/billing/extra-charges`, query, options });
+  }
+
+  /**
+   * Iterates every item of `listExtraCharges`, following `next_page_token` page after page.
+   *
+   * `GET /v1/billing/extra-charges`
+   */
+  listExtraChargesAll(query?: BillingListExtraChargesQuery, options?: RequestOptions): Paginator<NonNullable<S.ExtraChargePageDto["items"]>[number], S.ExtraChargePageDto> {
+    return new Paginator((page_token) => this.listExtraCharges({ ...query, page_token } as BillingListExtraChargesQuery, options), "items", query?.page_token ?? undefined);
   }
 
   /**
@@ -385,6 +482,7 @@ export class BillingResource extends Resource {
    * o uso medido no fechamento (usuários ativos e disco).
    *
    * `GET /v1/billing/invoices`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -403,6 +501,31 @@ export class BillingResource extends Resource {
   }
 
   /**
+   * Lista os pedidos de suporte sobre fatura da organização da sessão.
+   *
+   * Do mais novo para o mais antigo, com o último estado conhecido do
+   * atendimento. `target_kind` com `target_id` restringe a lista a um alvo.
+   *
+   * `GET /v1/billing/support-requests`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param query Query string parameters.
+   * @param options Per-call overrides.
+   */
+  listInvoiceSupport(query?: BillingListInvoiceSupportQuery, options?: RequestOptions): Promise<S.InvoiceSupportPageDto> {
+    return this._http.request({ method: 'GET', path: `/v1/billing/support-requests`, query, options });
+  }
+
+  /**
+   * Iterates every item of `listInvoiceSupport`, following `next_page_token` page after page.
+   *
+   * `GET /v1/billing/support-requests`
+   */
+  listInvoiceSupportAll(query?: BillingListInvoiceSupportQuery, options?: RequestOptions): Paginator<NonNullable<S.InvoiceSupportPageDto["items"]>[number], S.InvoiceSupportPageDto> {
+    return new Paginator((page_token) => this.listInvoiceSupport({ ...query, page_token } as BillingListInvoiceSupportQuery, options), "items", query?.page_token ?? undefined);
+  }
+
+  /**
    * Detalhe da cobrança por ativação.
    *
    * Toda licença (usuário da plataforma, Comunidade, Marketing) é cobrada na
@@ -411,6 +534,7 @@ export class BillingResource extends Resource {
    * desativou, para justificar o valor. Paginada por cursor.
    *
    * `GET /v1/billing/licenses/activations`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -436,6 +560,7 @@ export class BillingResource extends Resource {
    * quando houver. Paginada por cursor.
    *
    * `GET /v1/billing/licenses/holders`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -461,6 +586,7 @@ export class BillingResource extends Resource {
    * e o que o plano inclui. O uso corrente vem em `GET /v1/billing/modules`.
    *
    * `GET /v1/billing/plan-policies`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -482,6 +608,7 @@ export class BillingResource extends Resource {
    * hora.
    *
    * `GET /v1/billing/purchases`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -509,6 +636,7 @@ export class BillingResource extends Resource {
    * do tenant e da organização da sessão.
    *
    * `GET /v1/billing/wallet/entries`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -527,6 +655,45 @@ export class BillingResource extends Resource {
   }
 
   /**
+   * Abre um "Suporte sobre fatura" (.2): um pedido sobre a fatura
+   * do sistema ou sobre uma parcela de cobrança adicional, com os detalhes e o
+   * comprovante.
+   *
+   * O valor e o vencimento são lidos da fatura ou da parcela, nunca do corpo.
+   * O pedido chega ao atendimento da plataforma com o comprovante, e o cliente
+   * acompanha protocolo e estado aqui. Um pedido aberto por fatura ou parcela:
+   * com um aberto, este devolve o que já existe.
+   *
+   * `POST /v1/billing/support-requests`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param body Request body.
+   * @param options Per-call overrides. Headers of this route: `Idempotency-Key` (required).
+   */
+  openInvoiceSupport(body: S.OpenInvoiceSupportBody, options: RequestOptions & { headers: { "Idempotency-Key": string } }): Promise<S.InvoiceSupportOpenedDto> {
+    return this._http.request({ method: 'POST', path: `/v1/billing/support-requests`, body, options });
+  }
+
+  /**
+   * Paga com o saldo pré-pago o que falta de uma parcela de cobrança adicional.
+   *
+   * O valor sai do saldo (o bônus primeiro) e a parcela é baixada como paga,
+   * mesmo com boleto ou Pix ainda aberto: se o cliente pagar esse boleto ou
+   * Pix depois, o valor volta ao saldo desta conta. Nunca suspende nem libera
+   * a conta.
+   *
+   * `POST /v1/billing/extra-charges/{id}/installments/{installment_id}/pay-with-balance`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param id Id da cobrança adicional
+   * @param installmentId Id da parcela, como em `installments[].id`
+   * @param options Per-call overrides. Headers of this route: `Idempotency-Key` (required).
+   */
+  payExtraChargeWithBalance(id: string, installmentId: string, options: RequestOptions & { headers: { "Idempotency-Key": string } }): Promise<S.ExtraChargeBalancePaymentDto> {
+    return this._http.request({ method: 'POST', path: `/v1/billing/extra-charges/${seg(id)}/installments/${seg(installmentId)}/pay-with-balance`, options });
+  }
+
+  /**
    * Gera o Pix ou o boleto de uma fatura em aberto.
    *
    * Idempotente enquanto houver cobrança viva: o segundo clique devolve o mesmo
@@ -534,6 +701,7 @@ export class BillingResource extends Resource {
    * é recusado (422). Fatura já paga volta como está, sem cobrança nova.
    *
    * `POST /v1/billing/invoices/{invoice_id}/pay`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param invoiceId Id da fatura
    * @param body Request body.
@@ -561,6 +729,7 @@ export class BillingResource extends Resource {
    * recarregada no cartão guardado da conta antes do desconto.
    *
    * `POST /v1/billing/lead-packs/purchases`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -583,6 +752,7 @@ export class BillingResource extends Resource {
    * debita de novo.
    *
    * `POST /v1/billing/licenses/purchases`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -607,6 +777,7 @@ export class BillingResource extends Resource {
    * qualquer estado: a resposta perdida depois do cartão não cobra de novo.
    *
    * `POST /v1/billing/modules/{module_key}/purchase`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param moduleKey Chave do módulo, ex.: pay, stock
    * @param body Request body.
@@ -629,8 +800,9 @@ export class BillingResource extends Resource {
    * `GET /v1/billing/purchases/{purchase_id}`.
    *
    * `POST /v1/billing/packages/{package_key}/purchase`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
-   * @param packageKey Chave do pacote no catálogo, ex.: checkout_completo
+   * @param packageKey Chave do pacote no catálogo, ex.: mei
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
    */
@@ -646,6 +818,7 @@ export class BillingResource extends Resource {
    * devolve o mesmo pedido (`200`), sem fila duplicada.
    *
    * `POST /v1/billing/quotes`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -666,6 +839,7 @@ export class BillingResource extends Resource {
    * guardou o cartão devolve a conta em vez de falhar no cofre.
    *
    * `PUT /v1/billing/account/payment-method`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -683,6 +857,7 @@ export class BillingResource extends Resource {
    * `billing.purchases.write`.
    *
    * `PUT /v1/billing/plan-policies/{module_key}/{metric}`
+   * Locality: `remote_only`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param moduleKey Módulo contratado
    * @param metric Métrica do plano
@@ -704,8 +879,9 @@ export class BillingResource extends Resource {
    * A recusa é a mesma frase em todos esses casos.
    *
    * `POST /v1/billing/packages/{package_key}/trial`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
-   * @param packageKey Chave do pacote no catálogo, ex.: checkout_completo
+   * @param packageKey Chave do pacote no catálogo, ex.: mei
    * @param body Request body.
    * @param options Per-call overrides.
    */
@@ -727,6 +903,7 @@ export class BillingResource extends Resource {
    * Conta com fatura vencida pode recarregar, mas não gastar.
    *
    * `POST /v1/billing/wallet/top-ups`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.

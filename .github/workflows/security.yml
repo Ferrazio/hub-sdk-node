@@ -50,7 +50,7 @@ jobs:
 
   codeql:
     name: codeql
-    if: github.repository == 'Ferrazio/sdk-node'
+    if: github.repository == 'Ferrazio/hub-sdk-node'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

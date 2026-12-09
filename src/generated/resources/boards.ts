@@ -76,6 +76,7 @@ export class BoardsResource extends Resource {
    * leitura, com tudo dentro.
    *
    * `POST /v1/boards/{id}/archive`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param options Per-call overrides.
@@ -90,6 +91,7 @@ export class BoardsResource extends Resource {
    * Quem fez, quando, de que coluna e quadro para qual, e o que mudou.
    *
    * `GET /v1/boards/cards/{card_id}/history`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param cardId Id do cartão
    * @param query Query string parameters.
@@ -116,6 +118,7 @@ export class BoardsResource extends Resource {
    * do 503 do prazo.
    *
    * `POST /v1/boards`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides. Headers of this route: `Idempotency-Key`.
@@ -131,6 +134,7 @@ export class BoardsResource extends Resource {
    * A `Idempotency-Key` protege a repetição depois do 503 do prazo.
    *
    * `POST /v1/boards/{id}/cards`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param body Request body.
@@ -146,6 +150,7 @@ export class BoardsResource extends Resource {
    * A organização tem até 50 tipos, com nome único entre os vivos.
    *
    * `POST /v1/boards/card-types`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -160,6 +165,7 @@ export class BoardsResource extends Resource {
    * As regras de coluna (teto, ao menos uma aberta) são as de the platform rules.
    *
    * `POST /v1/boards/{id}/columns`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param body Request body.
@@ -176,6 +182,7 @@ export class BoardsResource extends Resource {
    * opção; número pode levar unidade.
    *
    * `POST /v1/boards/fields`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -192,6 +199,7 @@ export class BoardsResource extends Resource {
    * repetido dá 409 e o teto de processos da organização dá 412.
    *
    * `POST /v1/boards/processes`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -206,6 +214,7 @@ export class BoardsResource extends Resource {
    * Vão junto as colunas e os cartões. Fica restaurável por 15 dias.
    *
    * `DELETE /v1/boards/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param options Per-call overrides.
@@ -220,6 +229,7 @@ export class BoardsResource extends Resource {
    * Fica restaurável por 15 dias. Cartão que já está na lixeira responde `404`.
    *
    * `DELETE /v1/boards/cards/{card_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param cardId Id do cartão
    * @param options Per-call overrides.
@@ -234,6 +244,7 @@ export class BoardsResource extends Resource {
    * Só tipo sem cartão vivo; com cartão, aposente.
    *
    * `DELETE /v1/boards/card-types/{type_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param typeId Id do tipo
    * @param options Per-call overrides.
@@ -249,6 +260,7 @@ export class BoardsResource extends Resource {
    * a coluna vai para a lixeira por 15 dias.
    *
    * `DELETE /v1/boards/{id}/columns/{column_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param columnId Id da coluna
@@ -266,6 +278,7 @@ export class BoardsResource extends Resource {
    * recibo diz até quando o campo pode ser restaurado.
    *
    * `DELETE /v1/boards/fields/{field_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param fieldId Id do campo
    * @param options Per-call overrides.
@@ -280,6 +293,7 @@ export class BoardsResource extends Resource {
    * Apagar é definitivo: só vale para o processo que nenhum quadro usa.
    *
    * `DELETE /v1/boards/processes/{process_id}`
+   * Locality: `remote_first`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param processId Id do processo
    * @param options Per-call overrides.
@@ -295,6 +309,7 @@ export class BoardsResource extends Resource {
    * some com ele. Não tem volta.
    *
    * `POST /v1/boards/trash/empty`
+   * Locality: `remote_first`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param body Request body.
    * @param options Per-call overrides.
@@ -309,6 +324,7 @@ export class BoardsResource extends Resource {
    * Quadro fora do alcance responde `404`, como se não existisse.
    *
    * `GET /v1/boards/{id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param options Per-call overrides.
@@ -323,6 +339,7 @@ export class BoardsResource extends Resource {
    * O link do aviso abre aqui; o quadro do cartão decide quem vê.
    *
    * `GET /v1/boards/cards/{card_id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param cardId Id do cartão
    * @param options Per-call overrides.
@@ -338,6 +355,7 @@ export class BoardsResource extends Resource {
    * permitidas entre status, como o editor de processos precisa.
    *
    * `GET /v1/boards/processes/{process_id}`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param processId Id do processo
    * @param options Per-call overrides.
@@ -354,6 +372,7 @@ export class BoardsResource extends Resource {
    * exige estar na lista de membros.
    *
    * `GET /v1/boards`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -377,6 +396,7 @@ export class BoardsResource extends Resource {
    * O Kanban lê coluna por coluna com `column_id`; sem ele, o quadro inteiro.
    *
    * `GET /v1/boards/{id}/cards`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param query Query string parameters.
@@ -401,6 +421,7 @@ export class BoardsResource extends Resource {
    * Na primeira leitura a organização ganha Tarefa, Bug, História e Épico.
    *
    * `GET /v1/boards/card-types`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -416,6 +437,7 @@ export class BoardsResource extends Resource {
    * na lixeira ficam de fora.
    *
    * `GET /v1/boards/fields`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -429,6 +451,7 @@ export class BoardsResource extends Resource {
    * No quadro privado, só eles veem o quadro; o papel diz o que cada um faz.
    *
    * `GET /v1/boards/{id}/members`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param options Per-call overrides.
@@ -444,6 +467,7 @@ export class BoardsResource extends Resource {
    * progresso, Bloqueado e Finalizado), semeado na primeira leitura.
    *
    * `GET /v1/boards/processes`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -457,6 +481,7 @@ export class BoardsResource extends Resource {
    * Catálogo fixo no código: cada modelo diz as colunas com que o quadro nasce.
    *
    * `GET /v1/boards/templates`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -471,6 +496,7 @@ export class BoardsResource extends Resource {
    * no alcance dela e o que estava dentro deles.
    *
    * `GET /v1/boards/trash`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param query Query string parameters.
    * @param options Per-call overrides.
@@ -495,6 +521,7 @@ export class BoardsResource extends Resource {
    * obrigatórios.
    *
    * `GET /v1/boards/card-types/fields`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param options Per-call overrides.
    */
@@ -509,6 +536,7 @@ export class BoardsResource extends Resource {
    * Mover um cartão que já está na lixeira responde o cartão sem mudar nada.
    *
    * `POST /v1/boards/cards/{card_id}/move`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param cardId Id do cartão
    * @param body Request body.
@@ -526,6 +554,7 @@ export class BoardsResource extends Resource {
    * junto colunas e cartões dele. Não tem volta.
    *
    * `DELETE /v1/boards/trash/{kind}/{id}`
+   * Locality: `remote_first`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
    *
    * @param kind O que é: `board`, `column`, `card`, `card_type` ou `field`
    * @param id Id do item
@@ -541,6 +570,7 @@ export class BoardsResource extends Resource {
    * Manda todas as colunas vivas, cada uma uma vez.
    *
    * `PUT /v1/boards/{id}/columns/order`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param body Request body.
@@ -557,6 +587,7 @@ export class BoardsResource extends Resource {
    * na lixeira antes continua lá.
    *
    * `POST /v1/boards/{id}/restore`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param options Per-call overrides.
@@ -572,6 +603,7 @@ export class BoardsResource extends Resource {
    * primeira aberta.
    *
    * `POST /v1/boards/cards/{card_id}/restore`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param cardId Id do cartão
    * @param options Per-call overrides.
@@ -586,6 +618,7 @@ export class BoardsResource extends Resource {
    * Volta com o mesmo nome, desde que nenhum tipo vivo o tenha tomado.
    *
    * `POST /v1/boards/card-types/{type_id}/restore`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param typeId Id do tipo
    * @param options Per-call overrides.
@@ -600,6 +633,7 @@ export class BoardsResource extends Resource {
    * Volta vazia e no fim da ordem: os cartões dela já foram para outra coluna.
    *
    * `POST /v1/boards/{id}/columns/{column_id}/restore`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param columnId Id da coluna
@@ -616,6 +650,7 @@ export class BoardsResource extends Resource {
    * outro antes de restaurar.
    *
    * `POST /v1/boards/fields/{field_id}/restore`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param fieldId Id do campo
    * @param options Per-call overrides.
@@ -632,6 +667,7 @@ export class BoardsResource extends Resource {
    * status apagado com cartão pede `destinations`.
    *
    * `PUT /v1/boards/processes/{process_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param processId Id do processo
    * @param body Request body.
@@ -648,6 +684,7 @@ export class BoardsResource extends Resource {
    * outro. Só um por organização: o anterior deixa de ser padrão.
    *
    * `POST /v1/boards/processes/{process_id}/default`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param processId Id do processo
    * @param options Per-call overrides.
@@ -663,6 +700,7 @@ export class BoardsResource extends Resource {
    * é recusada.
    *
    * `PUT /v1/boards/{id}/members`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param body Request body.
@@ -679,6 +717,7 @@ export class BoardsResource extends Resource {
    * mas o valor gravado nos cartões continua guardado.
    *
    * `PUT /v1/boards/card-types/{type_id}/fields`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param typeId Id do tipo
    * @param body Request body.
@@ -695,6 +734,7 @@ export class BoardsResource extends Resource {
    * o resto para o primeiro status aberto. Cada cartão movido ganha histórico.
    *
    * `PUT /v1/boards/{id}/process`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param body Request body.
@@ -711,6 +751,7 @@ export class BoardsResource extends Resource {
    * origem e escrever no de destino.
    *
    * `POST /v1/boards/cards/{card_id}/transfer`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param cardId Id do cartão
    * @param body Request body.
@@ -726,6 +767,7 @@ export class BoardsResource extends Resource {
    * O quadro volta à lista padrão e aceita mudança de novo.
    *
    * `POST /v1/boards/{id}/unarchive`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param options Per-call overrides.
@@ -740,6 +782,7 @@ export class BoardsResource extends Resource {
    * Mudar a unidade leva junto os cartões que estavam na unidade antiga.
    *
    * `PATCH /v1/boards/{id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param body Request body.
@@ -755,6 +798,7 @@ export class BoardsResource extends Resource {
    * Cada campo mudado vira uma linha no histórico do cartão.
    *
    * `PATCH /v1/boards/cards/{card_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param cardId Id do cartão
    * @param body Request body.
@@ -771,6 +815,7 @@ export class BoardsResource extends Resource {
    * continuam com ele.
    *
    * `PATCH /v1/boards/card-types/{type_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param typeId Id do tipo
    * @param body Request body.
@@ -787,6 +832,7 @@ export class BoardsResource extends Resource {
    * processo, nome, tipo e cor são do processo e só aceitam o valor atual.
    *
    * `PATCH /v1/boards/{id}/columns/{column_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param columnId Id da coluna
@@ -804,6 +850,7 @@ export class BoardsResource extends Resource {
    * campo. Nome repetido dá 409.
    *
    * `PATCH /v1/boards/fields/{field_id}`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param fieldId Id do campo
    * @param body Request body.
@@ -821,6 +868,7 @@ export class BoardsResource extends Resource {
    * cartão fechado sai do quadro.
    *
    * `PATCH /v1/boards/{id}/settings`
+   * Locality: `remote_first`, offline write `queue`, sync `up`, conflict `hub_wins`, owner `hub` (`localityOf`).
    *
    * @param id Id do quadro
    * @param body Request body.
