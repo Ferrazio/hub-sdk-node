@@ -1,7 +1,8 @@
 name: Publish
 
-# Publica no npm quando a tag vX.Y.Z chega ao hub-sdk-node. O token fica no
-# environment Production (secret NPM_TOKEN), liberado só para tags v*.
+# Publica no npm quando a tag vX.Y.Z chega ao hub-sdk-node, por trusted
+# publishing (OIDC): sem token guardado. O npmjs só aceita este arquivo, deste
+# repositório, no environment Production (liberado só para tags v*).
 
 on:
   push:
@@ -58,8 +59,15 @@ jobs:
             echo "skip=1" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: npm com trusted publishing (>= 11.5.1)
+        if: steps.check.outputs.skip != '1'
+        run: |
+          v="$(npm --version)"
+          if [ "$(printf '%s\n' 11.5.1 "$v" | sort -V | head -1)" != 11.5.1 ]; then
+            echo "npm $v não publica por OIDC; precisa de 11.5.1 ou mais." >&2
+            exit 1
+          fi
+
       - name: Publicar
         if: steps.check.outputs.skip != '1'
         run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
