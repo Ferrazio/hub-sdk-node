@@ -4567,6 +4567,10 @@ export interface PayPayablesListQuery {
   page_size?: number;
   /** Cursor opaco da página anterior */
   page_token?: string;
+  /** Filtro pela pessoa dona do título (Snowflake decimal) */
+  iam_person_id?: string;
+  /** Filtro pela série de parcelas (Snowflake decimal) */
+  installment_group_id?: string;
 }
 
 /** Query of `GET /v1/pay/payables/{id}/attachments`. */
@@ -4581,6 +4585,8 @@ export interface PayPayablesListAttachmentsQuery {
 export interface PayPayablesSummaryQuery {
   /** Filtro */
   organization_id?: string;
+  /** Filtro pela pessoa dona do título (Snowflake decimal) */
+  iam_person_id?: string;
 }
 
 /** Routes tagged `pay · payables`. */
@@ -5735,6 +5741,10 @@ export interface PayReceivablesListQuery {
   page_token?: string;
   /** Filtro pelo seu identificador de cliente final (casa exato) */
   external_client_id?: string;
+  /** Filtro pela pessoa dona do título (Snowflake decimal) */
+  iam_person_id?: string;
+  /** Filtro pela série de parcelas (Snowflake decimal) */
+  installment_group_id?: string;
 }
 
 /** Query of `GET /v1/pay/receivables/{id}/attachments`. */
@@ -5751,6 +5761,8 @@ export interface PayReceivablesSummaryQuery {
   organization_id?: string;
   /** Filtro pelo seu identificador de cliente final (casa exato) */
   external_client_id?: string;
+  /** Filtro pela pessoa dona do título (Snowflake decimal) */
+  iam_person_id?: string;
 }
 
 /** Routes tagged `pay · receivables`. */
@@ -6340,6 +6352,8 @@ export interface PayRecorrenciaListSubscriptionsQuery {
   page_size?: number;
   /** Cursor da página seguinte */
   page_token?: string;
+  /** Filtro pela pessoa assinante (Snowflake decimal) */
+  iam_person_id?: string;
 }
 
 /** Routes tagged `pay · recorrência`. */

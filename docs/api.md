@@ -1,7 +1,7 @@
 # Referência da API
 
 Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`).
-2379 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
+2385 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
 
 ## fz.archive
 
@@ -1547,6 +1547,17 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `listAllOrganizations` | `GET /v1/organizations/all` | Lista TODAS as organizações do tenant. |
 | `subtree` | `GET /v1/organizations/{organization_id}/subtree` | Resolve IDs da sub-árvore. |
 | `update` | `PATCH /v1/organizations/{organization_id}` | Atualiza uma organização. |
+
+## fz.iam.parceiros
+
+| Método | Rota | O que faz |
+|---|---|---|
+| `checkVerification` | `POST /v1/partner/verifications/{id}/check` (pública) | Confere o codigo. |
+| `createOrganization` | `POST /v1/partner/organizations` (pública) | Cria organizacao raiz no tenant do parceiro, com dono e convite de acesso. |
+| `getOrganization` | `GET /v1/partner/organizations/{id}` (pública) | Estado da organizacao: login do dono, instalacao e modulos. |
+| `grantModules` | `PUT /v1/partner/organizations/{id}/modules` (pública) | Liga modulos na organizacao, patrocinados pelo tenant do parceiro. So acrescenta, nunca desliga; repetir e inofensivo. |
+| `preinstall` | `POST /v1/partner/organizations/{id}/installation` (pública) | Preinstala o aplicativo do parceiro sem consentimento. Repetir emite outro par e revoga a familia de renovacao anterior. |
+| `sendVerification` | `POST /v1/partner/verifications` (pública) | Envia um codigo de 6 digitos (vale 10 minutos, 5 tentativas, uso unico) com a marca do tenant do parceiro. |
 
 ## fz.iam.roles
 

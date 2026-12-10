@@ -1,6 +1,6 @@
 {
   "name": "@ferrazio/sdk",
-  "version": "2.12.3",
+  "version": "2.13.0",
   "description": "Official Node.js SDK for the Ferrazio API",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
