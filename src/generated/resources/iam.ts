@@ -2840,6 +2840,94 @@ export class IamOrganizationsResource extends Resource {
   }
 }
 
+/** Routes tagged `iam · parceiros`. */
+export class IamParceirosResource extends Resource {
+  /**
+   * Confere o codigo.
+   *
+   * `POST /v1/partner/verifications/{id}/check` (public route, sent without credentials)
+   *
+   * @param id Verificacao enviada pelo parceiro
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  checkVerification(id: string, body: S.PartnerCheckVerificationDto, options?: RequestOptions): Promise<S.PartnerVerificationCheckedDto> {
+    return this._http.request({ method: 'POST', path: `/v1/partner/verifications/${seg(id)}/check`, body, auth: false, options });
+  }
+
+  /**
+   * Cria organizacao raiz no tenant do
+   * parceiro, com dono e convite de acesso.
+   *
+   * Idempotente por `external_ref`: o mesmo corpo devolve `200` sem novo
+   * e-mail; outro corpo com a mesma referencia, `409`.
+   *
+   * `POST /v1/partner/organizations` (public route, sent without credentials)
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  createOrganization(body: S.PartnerCreateOrganizationDto, options?: RequestOptions): Promise<S.PartnerCreatedOrganizationDto> {
+    return this._http.request({ method: 'POST', path: `/v1/partner/organizations`, body, auth: false, options });
+  }
+
+  /**
+   * Estado da organizacao: login do
+   * dono, instalacao e modulos.
+   *
+   * `GET /v1/partner/organizations/{id}` (public route, sent without credentials)
+   *
+   * @param id Organizacao criada pelo parceiro
+   * @param options Per-call overrides.
+   */
+  getOrganization(id: string, options?: RequestOptions): Promise<S.PartnerOrganizationDto> {
+    return this._http.request({ method: 'GET', path: `/v1/partner/organizations/${seg(id)}`, auth: false, options });
+  }
+
+  /**
+   * Liga modulos na
+   * organizacao, patrocinados pelo tenant do parceiro. So
+   * acrescenta, nunca desliga; repetir e inofensivo.
+   *
+   * `PUT /v1/partner/organizations/{id}/modules` (public route, sent without credentials)
+   *
+   * @param id Organizacao criada pelo parceiro
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  grantModules(id: string, body: S.PartnerGrantModulesDto, options?: RequestOptions): Promise<S.PartnerModulesDto> {
+    return this._http.request({ method: 'PUT', path: `/v1/partner/organizations/${seg(id)}/modules`, body, auth: false, options });
+  }
+
+  /**
+   * Preinstala o
+   * aplicativo do parceiro sem consentimento. Repetir emite outro par e
+   * revoga a familia de renovacao anterior.
+   *
+   * `POST /v1/partner/organizations/{id}/installation` (public route, sent without credentials)
+   *
+   * @param id Organizacao criada pelo parceiro
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  preinstall(id: string, body: S.PartnerPreinstallDto, options?: RequestOptions): Promise<S.PartnerTokenDto> {
+    return this._http.request({ method: 'POST', path: `/v1/partner/organizations/${seg(id)}/installation`, body, auth: false, options });
+  }
+
+  /**
+   * Envia um codigo de 6 digitos (vale
+   * 10 minutos, 5 tentativas, uso unico) com a marca do tenant do parceiro.
+   *
+   * `POST /v1/partner/verifications` (public route, sent without credentials)
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  sendVerification(body: S.PartnerSendVerificationDto, options?: RequestOptions): Promise<S.PartnerVerificationSentDto> {
+    return this._http.request({ method: 'POST', path: `/v1/partner/verifications`, body, auth: false, options });
+  }
+}
+
 /** Query of `GET /v1/permissions`. */
 export interface IamRolesCatalogQuery {
   /** ID Snowflake da organização que dá escopo à autorização role.read */
@@ -3345,6 +3433,7 @@ export class IamResource extends Resource {
   readonly locations = new IamLocationsResource(this._http);
   readonly members = new IamMembersResource(this._http);
   readonly organizations = new IamOrganizationsResource(this._http);
+  readonly parceiros = new IamParceirosResource(this._http);
   readonly roles = new IamRolesResource(this._http);
   readonly teams = new IamTeamsResource(this._http);
   readonly units = new IamUnitsResource(this._http);

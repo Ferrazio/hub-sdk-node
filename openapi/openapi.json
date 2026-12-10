@@ -87085,7 +87085,7 @@
      "fiscal · nfs-e"
     ],
     "summary": "Emite uma NFS-e Nacional (aceita e enfileira; acompanhe por `GET`).",
-    "description": "Confere o pedido inteiro contra o cadastro do prestador antes de gastar\nnúmero: o que o leiaute recusaria por forma volta aqui, na hora. Aceito, o\nnúmero fica reservado e a DPS vai para o Sefin Nacional fora do caminho da\nrequisição. Sem resposta conclusiva do Sefin a nota não é reenviada às\ncegas: a plataforma pergunta pela DPS antes.",
+    "description": "Permissão `fiscal.documento.emitir`, módulo pago `fiscal`. Responde 202\ncom a nota em `pending`; consulte `GET /v1/fiscal/service-invoices/{id}`\naté um estado final (`authorized` ou `rejected`), ou assine os webhooks\n`fiscal.nfse.authorized` e `fiscal.nfse.rejected`. Com o Sefin fora,\n`awaiting_authorizer` fica `true` e a nota segue sozinha quando ele voltar.\n\nConfere o pedido inteiro contra o cadastro do prestador antes de gastar\nnúmero: o que o leiaute recusaria por forma volta aqui, na hora. Aceito, o\nnúmero fica reservado e a DPS vai para o Sefin Nacional fora do caminho da\nrequisição. Sem resposta conclusiva do Sefin a nota não é reenviada às\ncegas: a plataforma pergunta pela DPS antes.",
     "operationId": "fiscal_nfs_e_issue",
     "requestBody": {
      "content": {
@@ -195773,6 +195773,837 @@
     }
    }
   },
+  "/v1/partner/organizations": {
+   "post": {
+    "tags": [
+     "iam · parceiros"
+    ],
+    "summary": "`POST /v1/partner/organizations` - cria organizacao raiz no tenant do\nparceiro, com dono e convite de acesso.",
+    "description": "Idempotente por `external_ref`: o mesmo corpo devolve `200` sem novo\ne-mail; outro corpo com a mesma referencia, `409`.",
+    "operationId": "iam_parceiros_create_organization",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PartnerCreateOrganizationDto"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Repeticao identica: nada novo, nenhum e-mail",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PartnerCreatedOrganizationDto"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Organizacao criada e convite enviado ao dono",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PartnerCreatedOrganizationDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`partner_unauthorized`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`partner_capability_missing`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`idempotency_conflict` ou `document_already_registered`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado pelo gateway ANTES de qualquer leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo. Sai o envelope canônico com o motivo `payload_too_large`, recusado pela camada ou pelo extrator.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Campo invalido, com o campo e o motivo",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite por cliente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/partner/organizations/{id}": {
+   "get": {
+    "tags": [
+     "iam · parceiros"
+    ],
+    "summary": "`GET /v1/partner/organizations/{id}` - estado da organizacao: login do\ndono, instalacao e modulos.",
+    "operationId": "iam_parceiros_get_organization",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Organizacao criada pelo parceiro",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Estado da organizacao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PartnerOrganizationDto"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`partner_unauthorized`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`organization_not_found`, inclusive de outro parceiro",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite por cliente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A leitura pode ser repetida.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/partner/organizations/{id}/installation": {
+   "post": {
+    "tags": [
+     "iam · parceiros"
+    ],
+    "summary": "`POST /v1/partner/organizations/{id}/installation` - preinstala o\naplicativo do parceiro sem consentimento. Repetir emite outro par e\nrevoga a familia de renovacao anterior.",
+    "operationId": "iam_parceiros_preinstall",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Organizacao criada pelo parceiro",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PartnerPreinstallDto"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Aplicativo instalado; tokens emitidos",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PartnerTokenDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`partner_unauthorized`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`partner_capability_missing`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`organization_not_found`, inclusive de outro parceiro",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado pelo gateway ANTES de qualquer leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo. Sai o envelope canônico com o motivo `payload_too_large`, recusado pela camada ou pelo extrator.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Escopo fora do teto ou `billing.modules.write`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite por cliente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/partner/organizations/{id}/modules": {
+   "put": {
+    "tags": [
+     "iam · parceiros"
+    ],
+    "summary": "`PUT /v1/partner/organizations/{id}/modules` - liga modulos na\norganizacao, patrocinados pelo tenant do parceiro. So\nacrescenta, nunca desliga; repetir e inofensivo.",
+    "operationId": "iam_parceiros_grant_modules",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Organizacao criada pelo parceiro",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PartnerGrantModulesDto"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Modulos ligados; devolve todos os da organizacao",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PartnerModulesDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`partner_unauthorized`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`partner_capability_missing`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`organization_not_found`, inclusive de outro parceiro",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado pelo gateway ANTES de qualquer leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo. Sai o envelope canônico com o motivo `payload_too_large`, recusado pela camada ou pelo extrator.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Modulo fora do teto da credencial",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite por cliente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/partner/verifications": {
+   "post": {
+    "tags": [
+     "iam · parceiros"
+    ],
+    "summary": "`POST /v1/partner/verifications` - envia um codigo de 6 digitos (vale\n10 minutos, 5 tentativas, uso unico) com a marca do tenant do parceiro.",
+    "operationId": "iam_parceiros_send_verification",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PartnerSendVerificationDto"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "description": "Codigo enviado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PartnerVerificationSentDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`partner_unauthorized`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`partner_capability_missing`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado pelo gateway ANTES de qualquer leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo. Sai o envelope canônico com o motivo `payload_too_large`, recusado pela camada ou pelo extrator.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`channel_unavailable` ou destino invalido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite por cliente ou por destino",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/partner/verifications/{id}/check": {
+   "post": {
+    "tags": [
+     "iam · parceiros"
+    ],
+    "summary": "`POST /v1/partner/verifications/{id}/check` - confere o codigo.",
+    "operationId": "iam_parceiros_check_verification",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "description": "Verificacao enviada pelo parceiro",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PartnerCheckVerificationDto"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Resultado; codigo errado tambem e 200",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PartnerVerificationCheckedDto"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "JSON sintaticamente malformado: envelope canônico com o motivo `malformed_json`. O detalhe do parser é omitido de propósito, para não revelar o que foi parcialmente aceito.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`partner_unauthorized`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`partner_capability_missing`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`verification_not_found`, inclusive de outro parceiro",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima do teto de payload de API, recusado pelo gateway ANTES de qualquer leitura. Não vira 422 de propósito: o servidor não desserializou nada, então não há campo a apontar. O teto de upload do cofre (`/v1/archive/files`) é outro, e maior, porque ali o corpo é o arquivo. Sai o envelope canônico com o motivo `payload_too_large`, recusado pela camada ou pelo extrator.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "415": {
+      "description": "`Content-Type: application/json` ausente ou diferente. Separado do 400 para o cliente saber o que corrigir sem ambiguidade.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Corpo desserializado mas semanticamente inválido: campo obrigatório ausente, tipo errado, campo desconhecido, ou reprovado na validação de domínio. Erros de campo vêm agregados numa mensagem só e, um por campo, em `details`.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InputErrorDto"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite por cliente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Erro interno. A mensagem é canônica por construção: detalhes da falha ficam no log do servidor, nunca na resposta. Cite o `request_id` ao falar com o suporte.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Dependência indisponível: serviço de destino ou de sessão fora do ar. A escrita pode ter sido gravada antes da falha: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     },
+     "504": {
+      "description": "O teto de tempo da borda estourou antes de a resposta ficar pronta (motivo `deadline_exceeded`). A operação pode ter sido concluída do outro lado: repita só com a mesma chave de idempotência, ou confira o estado antes.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorEnvelopeDto"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/v1/pay/accounting/balance-sheet": {
    "get": {
     "tags": [
@@ -219789,6 +220620,24 @@
       "schema": {
        "type": "string"
       }
+     },
+     {
+      "name": "iam_person_id",
+      "in": "query",
+      "description": "Filtro pela pessoa dona do título (Snowflake decimal)",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "installment_group_id",
+      "in": "query",
+      "description": "Filtro pela série de parcelas (Snowflake decimal)",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -220544,6 +221393,15 @@
       "name": "organization_id",
       "in": "query",
       "description": "Filtro",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "iam_person_id",
+      "in": "query",
+      "description": "Filtro pela pessoa dona do título (Snowflake decimal)",
       "required": false,
       "schema": {
        "type": "string"
@@ -229702,6 +230560,24 @@
       "schema": {
        "type": "string"
       }
+     },
+     {
+      "name": "iam_person_id",
+      "in": "query",
+      "description": "Filtro pela pessoa dona do título (Snowflake decimal)",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "installment_group_id",
+      "in": "query",
+      "description": "Filtro pela série de parcelas (Snowflake decimal)",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -230466,6 +231342,15 @@
       "name": "external_client_id",
       "in": "query",
       "description": "Filtro pelo seu identificador de cliente final (casa exato)",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "iam_person_id",
+      "in": "query",
+      "description": "Filtro pela pessoa dona do título (Snowflake decimal)",
       "required": false,
       "schema": {
        "type": "string"
@@ -235626,6 +236511,15 @@
       "name": "page_token",
       "in": "query",
       "description": "Cursor da página seguinte",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "iam_person_id",
+      "in": "query",
+      "description": "Filtro pela pessoa assinante (Snowflake decimal)",
       "required": false,
       "schema": {
        "type": "string"
@@ -404064,7 +404958,7 @@
    },
    "IssueServiceInvoiceBody": {
     "type": "object",
-    "description": "Corpo de `POST /v1/fiscal/service-invoices`: emite uma NFS-e Nacional.",
+    "description": "Corpo de `POST /v1/fiscal/service-invoices`: emite uma NFS-e Nacional.\n\nEmissão livre por API: valor, descrição e código do serviço vão no\npedido, sem catálogo. Use uma `idempotency_key` derivada do seu evento\n(ex.: `mesa-98231`) para que um reenvio por falha de rede não emita duas\nnotas. Guia:.",
     "required": [
      "environment",
      "series",
@@ -404097,7 +404991,29 @@
       "description": "Série da DPS (1-49999)."
      }
     },
-    "additionalProperties": false
+    "additionalProperties": false,
+    "example": {
+     "environment": "homologation",
+     "idempotency_key": "mesa-98231",
+     "payload": {
+      "approx_total": {
+       "kind": "simples_percent",
+       "percent": "6.00"
+      },
+      "issqn": {
+       "taxation": "taxable"
+      },
+      "issqn_rate": "2.00",
+      "service": {
+       "description": "Taxa de servico de intermediacao, mesa 98231",
+       "national_code": "010101",
+       "place_of_service": "3550308"
+      },
+      "service_value": "0.70",
+      "simples_apuracao": 1
+     },
+     "series": 1
+    }
    },
    "IssueSupplierReturnDocumentBody": {
     "type": "object",
@@ -428213,7 +429129,7 @@
    },
    "NfseIssuePayload": {
     "type": "object",
-    "description": "Pedido da NFS-e Nacional. Série e número não entram aqui.",
+    "description": "Pedido da NFS-e Nacional. Série e número não entram aqui.\n\nNota \"livre\": não há catálogo nem cadastro de produto. O valor, a\ndescrição e o código do serviço vão no próprio pedido, nota a nota.\nGuia de integração:.\n\nRegras conferidas antes de reservar número (recusa volta em 422):\n`service_value` maior que zero e com até 2 casas; `national_code` com 6\ndígitos; `municipal_code` com 3; `nbs` com 9; descrição de 1 a 2000\ncaracteres; `issqn_rate` até 5 e proibida para MEI, regime especial ou\nserviço não tributável; `competence` não pode ser depois de `issued_at`;\nME/EPP não usa `approx_total.kind = not_informed`; prestador fora do\nSimples manda `amounts` ou `percent`; MEI não usa `simples_percent`.",
     "required": [
      "service",
      "service_value",
@@ -428329,7 +429245,24 @@
       "description": "Retenção do ISSQN. Ausente: `not_withheld`."
      }
     },
-    "additionalProperties": false
+    "additionalProperties": false,
+    "example": {
+     "approx_total": {
+      "kind": "simples_percent",
+      "percent": "6.00"
+     },
+     "issqn": {
+      "taxation": "taxable"
+     },
+     "issqn_rate": "2.00",
+     "service": {
+      "description": "Taxa de servico de intermediacao, mesa 98231",
+      "national_code": "010101",
+      "place_of_service": "3550308"
+     },
+     "service_value": "0.70",
+     "simples_apuracao": 1
+    }
    },
    "NfseService": {
     "type": "object",
@@ -429914,6 +430847,443 @@
      }
     },
     "additionalProperties": false
+   },
+   "PartnerCheckVerificationDto": {
+    "type": "object",
+    "description": "Corpo de `POST /v1/partner/verifications/{id}/check`.",
+    "required": [
+     "code"
+    ],
+    "properties": {
+     "code": {
+      "type": "string",
+      "description": "Codigo de 6 digitos."
+     }
+    },
+    "additionalProperties": false
+   },
+   "PartnerCreateOrganizationDto": {
+    "type": "object",
+    "description": "Corpo de `POST /v1/partner/organizations`.",
+    "required": [
+     "external_ref",
+     "display_name",
+     "document",
+     "contact_mail",
+     "owner",
+     "terms"
+    ],
+    "properties": {
+     "contact_mail": {
+      "type": "string",
+      "description": "E-mail de contato da organizacao."
+     },
+     "display_name": {
+      "type": "string",
+      "description": "Nome da organizacao, 1-120."
+     },
+     "document": {
+      "type": "string",
+      "description": "CPF ou CNPJ (inclusive alfanumerico), com ou sem mascara."
+     },
+     "external_ref": {
+      "type": "string",
+      "description": "Referencia do parceiro, `[A-Za-z0-9_-]`, 1-100. Chave da idempotencia."
+     },
+     "owner": {
+      "$ref": "#/components/schemas/PartnerOwnerDto",
+      "description": "Dono."
+     },
+     "terms": {
+      "$ref": "#/components/schemas/PartnerTermsDto",
+      "description": "Aceite dos termos."
+     }
+    },
+    "additionalProperties": false
+   },
+   "PartnerCreatedOrganizationDto": {
+    "type": "object",
+    "description": "Resposta da criacao: `201` quando criou, `200` na repeticao identica.",
+    "required": [
+     "organization_id",
+     "person_id",
+     "member_id",
+     "created",
+     "login_invite_expires_in",
+     "user_id"
+    ],
+    "properties": {
+     "created": {
+      "type": "boolean",
+      "description": "`true` quando este pedido criou; `false` na repeticao."
+     },
+     "login_invite_expires_in": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64",
+      "description": "Segundos de validade do convite enviado agora; `null` quando nenhum\nconvite saiu neste pedido."
+     },
+     "member_id": {
+      "type": "string",
+      "description": "Membro do dono, com o papel de dono."
+     },
+     "organization_id": {
+      "type": "string",
+      "description": "Organizacao (Snowflake, em string)."
+     },
+     "person_id": {
+      "type": "string",
+      "description": "Pessoa do dono."
+     },
+     "user_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Login do dono; `null` se o convite nao saiu (repita o pedido)."
+     }
+    }
+   },
+   "PartnerGrantModulesDto": {
+    "type": "object",
+    "description": "Corpo de `PUT /v1/partner/organizations/{id}/modules`.",
+    "required": [
+     "modules"
+    ],
+    "properties": {
+     "modules": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Modulos a ligar, dentro do teto da credencial. So acrescenta."
+     }
+    },
+    "additionalProperties": false
+   },
+   "PartnerInstallationDto": {
+    "type": "object",
+    "description": "Instalacao do aplicativo do parceiro.",
+    "required": [
+     "installation_id",
+     "status",
+     "scopes"
+    ],
+    "properties": {
+     "installation_id": {
+      "type": "string",
+      "description": "Instalacao."
+     },
+     "scopes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Escopos concedidos."
+     },
+     "status": {
+      "type": "string",
+      "description": "`active` ou `revoked`."
+     }
+    }
+   },
+   "PartnerModuleDto": {
+    "type": "object",
+    "description": "Modulo ligado na organizacao, patrocinado pelo tenant do parceiro.",
+    "required": [
+     "module_key",
+     "status",
+     "valid_from",
+     "sponsor_tenant_id",
+     "valid_until"
+    ],
+    "properties": {
+     "module_key": {
+      "type": "string",
+      "description": "Chave do modulo."
+     },
+     "sponsor_tenant_id": {
+      "type": "string",
+      "description": "Tenant que patrocina (o do parceiro)."
+     },
+     "status": {
+      "type": "string",
+      "description": "`active`, `suspended` ou `canceled`."
+     },
+     "valid_from": {
+      "type": "string",
+      "description": "Inicio da vigencia, RFC 3339."
+     },
+     "valid_until": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Fim da vigencia, RFC 3339; `null` sem fim."
+     }
+    }
+   },
+   "PartnerModulesDto": {
+    "type": "object",
+    "description": "Modulos da organizacao depois da concessao.",
+    "required": [
+     "modules"
+    ],
+    "properties": {
+     "modules": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/PartnerModuleDto"
+      },
+      "description": "Todos os modulos da organizacao."
+     }
+    }
+   },
+   "PartnerOrganizationDto": {
+    "type": "object",
+    "description": "Estado da organizacao criada pelo parceiro.",
+    "required": [
+     "organization_id",
+     "external_ref",
+     "display_name",
+     "created_at",
+     "modules",
+     "module_grants",
+     "installation",
+     "owner_login"
+    ],
+    "properties": {
+     "created_at": {
+      "type": "string",
+      "description": "Criacao, RFC 3339."
+     },
+     "display_name": {
+      "type": "string",
+      "description": "Nome."
+     },
+     "external_ref": {
+      "type": "string",
+      "description": "Referencia do parceiro."
+     },
+     "installation": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/PartnerInstallationDto",
+        "description": "Instalacao do aplicativo do parceiro, se houver."
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "module_grants": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/PartnerModuleDto"
+      },
+      "description": "Modulos ligados, com estado, vigencia e patrocinador."
+     },
+     "modules": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Chaves dos modulos ligados pelo parceiro (as mesmas de\n`module_grants`)."
+     },
+     "organization_id": {
+      "type": "string",
+      "description": "Organizacao."
+     },
+     "owner_login": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "`pending` (convite nao aceito) ou `active`; `null` sem login."
+     }
+    }
+   },
+   "PartnerOwnerDto": {
+    "type": "object",
+    "description": "Dono da organizacao criada.",
+    "required": [
+     "name",
+     "email",
+     "phone"
+    ],
+    "properties": {
+     "email": {
+      "type": "string",
+      "description": "E-mail que recebe o convite de acesso."
+     },
+     "name": {
+      "type": "string",
+      "description": "Nome do dono."
+     },
+     "phone": {
+      "type": "string",
+      "description": "Telefone em E.164 (`+5511999998888`)."
+     }
+    },
+    "additionalProperties": false
+   },
+   "PartnerPreinstallDto": {
+    "type": "object",
+    "description": "Corpo da preinstalacao.",
+    "required": [
+     "scopes"
+    ],
+    "properties": {
+     "scopes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Escopos pedidos, dentro do teto da credencial."
+     }
+    },
+    "additionalProperties": false
+   },
+   "PartnerSendVerificationDto": {
+    "type": "object",
+    "description": "Corpo de `POST /v1/partner/verifications`.",
+    "required": [
+     "channel",
+     "destination"
+    ],
+    "properties": {
+     "channel": {
+      "type": "string",
+      "description": "`email`, `sms` ou `whatsapp`. Hoje so `email` existe; os outros\nrespondem `422` `channel_unavailable`."
+     },
+     "destination": {
+      "type": "string",
+      "description": "E-mail ou telefone em E.164."
+     },
+     "purpose": {
+      "type": "string",
+      "description": "So `signup`; vazio vale `signup`."
+     }
+    },
+    "additionalProperties": false
+   },
+   "PartnerTermsDto": {
+    "type": "object",
+    "description": "Aceite dos termos pelo dono, colhido pelo parceiro.",
+    "required": [
+     "version",
+     "accepted_at",
+     "ip"
+    ],
+    "properties": {
+     "accepted_at": {
+      "type": "string",
+      "description": "Momento do aceite, RFC 3339."
+     },
+     "ip": {
+      "type": "string",
+      "description": "IP de quem aceitou."
+     },
+     "version": {
+      "type": "string",
+      "description": "Versao dos termos aceita."
+     }
+    },
+    "additionalProperties": false
+   },
+   "PartnerTokenDto": {
+    "type": "object",
+    "description": "Tokens da preinstalacao, no formato de `/v1/oauth/token`.",
+    "required": [
+     "access_token",
+     "token_type",
+     "expires_in",
+     "refresh_token",
+     "scope",
+     "installation_id",
+     "tenant_id",
+     "organization_id"
+    ],
+    "properties": {
+     "access_token": {
+      "type": "string",
+      "description": "`fzat_...`."
+     },
+     "expires_in": {
+      "type": "integer",
+      "format": "int64",
+      "description": "Segundos de validade do `access_token`."
+     },
+     "installation_id": {
+      "type": "string",
+      "description": "Instalacao (Snowflake, em string)."
+     },
+     "organization_id": {
+      "type": "string",
+      "description": "Organizacao (Snowflake, em string)."
+     },
+     "refresh_token": {
+      "type": "string",
+      "description": "`fzrt_...`, rotativo. Uma nova preinstalacao revoga o anterior."
+     },
+     "scope": {
+      "type": "string",
+      "description": "Escopos concedidos, separados por espaco."
+     },
+     "tenant_id": {
+      "type": "string",
+      "description": "Tenant (Snowflake, em string)."
+     },
+     "token_type": {
+      "type": "string",
+      "description": "Sempre `Bearer`."
+     }
+    }
+   },
+   "PartnerVerificationCheckedDto": {
+    "type": "object",
+    "description": "Resultado da conferencia.",
+    "required": [
+     "verified",
+     "attempts_left"
+    ],
+    "properties": {
+     "attempts_left": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Tentativas que sobram; `0` depois de acertar, vencer ou esgotar."
+     },
+     "verified": {
+      "type": "boolean",
+      "description": "`true` so quando o codigo bateu agora (uso unico)."
+     }
+    }
+   },
+   "PartnerVerificationSentDto": {
+    "type": "object",
+    "description": "Verificacao enviada (`202`).",
+    "required": [
+     "verification_id",
+     "channel",
+     "expires_in"
+    ],
+    "properties": {
+     "channel": {
+      "type": "string",
+      "description": "Canal usado."
+     },
+     "expires_in": {
+      "type": "integer",
+      "format": "int64",
+      "description": "Segundos de validade do codigo (600)."
+     },
+     "verification_id": {
+      "type": "string",
+      "description": "Verificacao (Snowflake, em string)."
+     }
+    }
    },
    "PartyTermsBody": {
     "type": "object",
@@ -451204,7 +452574,7 @@
    },
    "ServiceInvoiceDto": {
     "type": "object",
-    "description": "NFS-e (resposta). Campos vazios = ausente.",
+    "description": "NFS-e (resposta). Campos vazios = ausente.\n\nCiclo: `pending` (aceita, número reservado) -> `signed` (DPS assinada,\nenviada ao Sefin) -> `authorized` (tem `access_key`) ou `rejected` (ver\n`messages`). Autorizada, pode ir a `cancelled` ou `substituted`. Estados\nfinais: `rejected`, `cancelled`, `substituted`.",
     "required": [
      "id",
      "environment",
@@ -451217,7 +452587,9 @@
      "messages",
      "created_at",
      "cancel_messages",
+     "awaiting_authorizer",
      "authorized_at",
+     "awaiting_authorizer_since",
      "cancel_blocked_reason",
      "cancellable_until",
      "cancelled_at",
@@ -451236,6 +452608,18 @@
       ],
       "format": "date-time",
       "description": "Autorização (RFC3339; `null` enquanto não autorizada)."
+     },
+     "awaiting_authorizer": {
+      "type": "boolean",
+      "description": "`true` = a nota não travou: o Sefin está fora, limitando (429) ou com\nerro (5xx, rede) e ela segue sozinha quando ele voltar, sem novo\npedido. Só aparece em `pending`/`signed`; estado final é sempre `false`."
+     },
+     "awaiting_authorizer_since": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "Desde quando a nota espera o autorizador (RFC3339; `null` se não está\nesperando)."
      },
      "cancel_blocked_reason": {
       "oneOf": [
@@ -451327,6 +452711,27 @@
       ],
       "description": "Id da NFS-e que esta substitui (`null` se nenhuma)."
      }
+    },
+    "example": {
+     "access_key": "35503082112223330001812612000000000000000000000153",
+     "authorized_at": "2026-12-07T14:03:14Z",
+     "awaiting_authorizer": false,
+     "awaiting_authorizer_since": null,
+     "cancel_blocked_reason": null,
+     "cancel_messages": [],
+     "cancellable_until": "2028-12-06T14:03:11Z",
+     "cancelled_at": null,
+     "created_at": "2026-12-07T14:03:11Z",
+     "dps_id": "DPS355030821122233300018100001000000000001532",
+     "environment": "homologation",
+     "id": "61234567890123456",
+     "messages": [],
+     "number": 1532,
+     "provider_cnpj": "11222333000181",
+     "series": 1,
+     "status": "authorized",
+     "substituted_by_id": null,
+     "substitutes_id": null
     }
    },
    "ServiceInvoicesListDto": {
@@ -479788,6 +481193,10 @@
   {
    "name": "iam · apps",
    "description": "Aplicativo instalado: consentimento OAuth, troca de token e gestão das instalações da organização"
+  },
+  {
+   "name": "iam · parceiros",
+   "description": "API de parceiro: organizacao criada pelo parceiro no proprio tenant e aplicativo preinstalado sem consentimento"
   },
   {
    "name": "iam · idps",

@@ -18842,6 +18842,66 @@
   }
  },
  {
+  "method": "POST",
+  "path": "/v1/partner/verifications/{id}/check",
+  "namespace": [
+   "iam",
+   "parceiros"
+  ],
+  "name": "checkVerification",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/partner/organizations",
+  "namespace": [
+   "iam",
+   "parceiros"
+  ],
+  "name": "createOrganization",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/partner/organizations/{id}",
+  "namespace": [
+   "iam",
+   "parceiros"
+  ],
+  "name": "getOrganization",
+  "paginated": false
+ },
+ {
+  "method": "PUT",
+  "path": "/v1/partner/organizations/{id}/modules",
+  "namespace": [
+   "iam",
+   "parceiros"
+  ],
+  "name": "grantModules",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/partner/organizations/{id}/installation",
+  "namespace": [
+   "iam",
+   "parceiros"
+  ],
+  "name": "preinstall",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/partner/verifications",
+  "namespace": [
+   "iam",
+   "parceiros"
+  ],
+  "name": "sendVerification",
+  "paginated": false
+ },
+ {
   "method": "GET",
   "path": "/v1/permissions",
   "namespace": [
