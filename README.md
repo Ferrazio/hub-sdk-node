@@ -49,7 +49,7 @@ documentação do gateway é o que você escreve e o que você recebe.
 | `token` | `FERRAZIO_TOKEN` | | Token de sessão, enviado como `Authorization: Bearer`. Tem precedência sobre a chave |
 | `accessToken` | | | Provedor do token de app OAuth (veja [App OAuth](#app-oauth-loja-conectada)). Tem precedência sobre os dois |
 | `organizationId` | `FERRAZIO_ORGANIZATION_ID` | | Organização em que os pedidos rodam (`X-Organization-Id`) |
-| `baseUrl` | `FERRAZIO_BASE_URL` | `https://gate.ferrazio.com` | Endereço do gateway. Só `https`; `http` apenas em loopback e rede privada |
+| `baseUrl` | `FERRAZIO_BASE_URL` | `https://gate.ferrazio.com` | Endereço do gateway. Só `https`; `http` apenas em loopback e rede privada. Usuário e senha na URL (`user@host`) são recusados |
 | `allowInsecureHttp` | | `false` | Aceita `http` em qualquer host. A credencial trafega sem cifra |
 | `timeout` | | `30000` | Prazo de cada tentativa, em ms. `0` desliga |
 | `maxRetries` | | `2` | Novas tentativas depois de uma falha |
@@ -66,6 +66,19 @@ await fz.pay.receivables.list(
   { timeout: 5000, maxRetries: 0, organizationId: '43791531487657985', signal: controller.signal },
 );
 ```
+
+### Chave publicável (checkout no site do cliente)
+
+As rotas públicas do checkout (`/v1/checkout/public/...`) aceitam uma chave publicável
+`pk_live_...` ou `pk_test_...` no cabeçalho `X-Fz-Publishable-Key`. Ela não é segredo:
+identifica a organização e as origens do site. Do servidor, mande pelo `defaultHeaders`:
+
+```ts
+const checkout = new Ferrazio({ env: false, defaultHeaders: { 'X-Fz-Publishable-Key': chavePublicavel } });
+```
+
+Chave malformada, revogada ou inexistente responde `401 invalid_publishable_key`; origem
+fora da lista da chave, `403 origin_not_allowed`; acima do teto por minuto, `429`.
 
 ### Organizações
 
@@ -252,6 +265,10 @@ try {
 }
 ```
 
+A adquirente tem 15 s para responder (`{ timeout }` muda; `0` desliga). Falha de rede,
+prazo estourado, `429` e `5xx` viram `connection`: o cartão não foi julgado e dá para
+tentar de novo. Só uma recusa `4xx` vira `invalid_card`.
+
 Com a chave `pk_test_mock` (dev e testes) nada sai do aparelho: o cartão final `0028`
 vira `MOCKTOKEN_REFUSE` e qualquer outro vira `MOCKTOKEN_OK`. A Stripe fica de fora de
 propósito: ela só aceita o cartão digitado dentro do Elements ou do SDK nativo dela.
@@ -432,6 +449,9 @@ conteúdo é texto e o `Response` do `fetch` quando é binário ou fluxo:
 const resposta = await fz.stock.purchasing.purchaseOrderPdf(id);
 await writeFile('pedido.pdf', Buffer.from(await resposta.arrayBuffer()));
 ```
+
+Quando o cliente entrega o `Response`, o prazo (`timeout`) e o `signal` valem até
+os cabeçalhos: a leitura do corpo fica com quem chamou.
 
 ## Inteiros de 64 bits
 

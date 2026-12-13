@@ -1,4 +1,5 @@
 import { FerrazioError } from './errors.js';
+import { parseJson } from './http.js';
 
 /** Public Ed25519 key as served by `GET /v1/hooks/signing-keys` (JWKS, OKP). */
 export interface WebhookKey {
@@ -163,6 +164,7 @@ export interface WebhookVerifierOptions {
 export class WebhookVerifier {
   private keys: readonly WebhookKey[] = [];
   private lastFetch = 0;
+  private loaded = false;
   private pending: Promise<void> | undefined;
   private readonly fetchKeys: () => Promise<readonly WebhookKey[]>;
   private readonly toleranceSeconds: number;
@@ -186,7 +188,9 @@ export class WebhookVerifier {
    */
   async verify<TPayload = unknown>(rawBody: string | Uint8Array, headers: WebhookHeaders): Promise<WebhookEvent<TPayload>> {
     const expired = this.maxKeyAgeMs !== undefined && this.now() - this.lastFetch >= this.maxKeyAgeMs;
-    if (this.keys.length === 0 || expired) await this.refresh(true);
+    // Forced only for the first load and for age: an empty key set answered by
+    // the API waits for the rate limit, so each delivery does not cost a fetch.
+    if (!this.loaded || expired) await this.refresh(true);
     let verified: { timestamp: number; keyId: string };
     try {
       verified = await this.check(rawBody, headers);
@@ -201,7 +205,7 @@ export class WebhookVerifier {
     const text = typeof rawBody === 'string' ? rawBody : new TextDecoder().decode(rawBody);
     let payload: TPayload;
     try {
-      payload = (text.trim() === '' ? undefined : JSON.parse(text)) as TPayload;
+      payload = (text.trim() === '' ? undefined : parseJson(text)) as TPayload;
     } catch {
       throw new WebhookVerificationError('invalid_payload', 'Webhook body is not valid JSON.');
     }
@@ -241,6 +245,7 @@ export class WebhookVerifier {
       try {
         this.keys = await this.fetchKeys();
         this.lastFetch = this.now();
+        this.loaded = true;
       } finally {
         this.pending = undefined;
       }

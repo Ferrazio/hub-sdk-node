@@ -18842,6 +18842,116 @@
   }
  },
  {
+  "method": "POST",
+  "path": "/v1/partner/verifications/{id}/check",
+  "namespace": [
+   "iam",
+   "parceiros"
+  ],
+  "name": "checkVerification",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/partner/organizations",
+  "namespace": [
+   "iam",
+   "parceiros"
+  ],
+  "name": "createOrganization",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/partner/organizations/{id}",
+  "namespace": [
+   "iam",
+   "parceiros"
+  ],
+  "name": "getOrganization",
+  "paginated": false
+ },
+ {
+  "method": "PUT",
+  "path": "/v1/partner/organizations/{id}/modules",
+  "namespace": [
+   "iam",
+   "parceiros"
+  ],
+  "name": "grantModules",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/partner/organizations/{id}/installation",
+  "namespace": [
+   "iam",
+   "parceiros"
+  ],
+  "name": "preinstall",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/partner/verifications",
+  "namespace": [
+   "iam",
+   "parceiros"
+  ],
+  "name": "sendVerification",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/iam/publishable-keys/{key_id}/origins",
+  "namespace": [
+   "iam",
+   "publishableKeys"
+  ],
+  "name": "addOrigin",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/iam/publishable-keys",
+  "namespace": [
+   "iam",
+   "publishableKeys"
+  ],
+  "name": "create",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/iam/publishable-keys",
+  "namespace": [
+   "iam",
+   "publishableKeys"
+  ],
+  "name": "list",
+  "paginated": false
+ },
+ {
+  "method": "DELETE",
+  "path": "/v1/iam/publishable-keys/{key_id}/origins",
+  "namespace": [
+   "iam",
+   "publishableKeys"
+  ],
+  "name": "removeOrigin",
+  "paginated": false
+ },
+ {
+  "method": "DELETE",
+  "path": "/v1/iam/publishable-keys/{key_id}",
+  "namespace": [
+   "iam",
+   "publishableKeys"
+  ],
+  "name": "revoke",
+  "paginated": false
+ },
+ {
   "method": "GET",
   "path": "/v1/permissions",
   "namespace": [

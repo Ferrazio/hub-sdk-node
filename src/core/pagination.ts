@@ -26,11 +26,14 @@ export class Paginator<TItem, TPage = unknown> implements AsyncIterable<TItem> {
   /** Yields page by page, as the API returns them. */
   async *pages(): AsyncGenerator<TPage, void, undefined> {
     let token = this.startToken || undefined;
+    // Every token already asked for: a cursor that comes back (A, B, A) ends the walk.
+    const seen = new Set<string>(token ? [token] : []);
     for (;;) {
       const page = await this.fetchPage(token);
       yield page;
       const next = (page as { next_page_token?: unknown } | null | undefined)?.next_page_token;
-      if (typeof next !== 'string' || next === '' || next === token) return;
+      if (typeof next !== 'string' || next === '' || seen.has(next)) return;
+      seen.add(next);
       token = next;
     }
   }

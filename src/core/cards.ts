@@ -42,7 +42,11 @@ export interface TokenizeCardOptions {
   fetch?: FetchLike;
   /** Aborts the request. */
   signal?: AbortSignal;
+  /** Milliseconds to wait for the acquirer. Default 15000. `0` disables it. */
+  timeout?: number;
 }
+
+const DEFAULT_TOKENIZE_TIMEOUT_MS = 15_000;
 
 const PAGARME_TOKENS_URL = 'https://api.pagar.me/core/v5/tokens';
 
@@ -72,18 +76,46 @@ export async function tokenizeCardPagarme(publicKey: string, card: CardInput, op
     },
   };
   const send = options.fetch ?? globalThis.fetch;
-  let response: Response;
+  const timeout = options.timeout ?? DEFAULT_TOKENIZE_TIMEOUT_MS;
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer =
+    timeout > 0
+      ? setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, timeout)
+      : undefined;
+  const onAbort = () => controller.abort();
+  if (options.signal?.aborted) controller.abort();
+  else options.signal?.addEventListener('abort', onAbort, { once: true });
   try {
-    response = await send(`${PAGARME_TOKENS_URL}?appId=${encodeURIComponent(publicKey)}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify(body),
-      signal: options.signal,
-    });
-  } catch (cause) {
-    throw new CardTokenizationError('connection', 'Could not reach the acquirer.', { cause });
+    let response: Response;
+    try {
+      response = await send(`${PAGARME_TOKENS_URL}?appId=${encodeURIComponent(publicKey)}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+    } catch (cause) {
+      const why = timedOut ? `The acquirer did not answer within ${timeout} ms.` : 'Could not reach the acquirer.';
+      throw new CardTokenizationError('connection', why, { cause });
+    }
+    // 429 and 5xx say nothing about the card: the acquirer is busy or down.
+    if (response.status === 429 || response.status >= 500) {
+      await response.body?.cancel().catch(() => undefined);
+      throw new CardTokenizationError('connection', `The acquirer is unavailable (HTTP ${response.status}). Try again.`);
+    }
+    if (!response.ok) throw new CardTokenizationError('invalid_card', `The acquirer refused the card (HTTP ${response.status}).`);
+    return await readCardToken(response);
+  } finally {
+    if (timer) clearTimeout(timer);
+    options.signal?.removeEventListener('abort', onAbort);
   }
-  if (!response.ok) throw new CardTokenizationError('invalid_card', `The acquirer refused the card (HTTP ${response.status}).`);
+}
+
+async function readCardToken(response: Response): Promise<string> {
   let reply: unknown;
   try {
     reply = await response.json();
