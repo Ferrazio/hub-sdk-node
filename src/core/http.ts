@@ -76,7 +76,9 @@ export interface ClientOptions {
   allowInsecureHttp?: boolean;
   /**
    * Per-attempt timeout in milliseconds, up to the end of the response body.
-   * Default 30000. `0` disables it.
+   * Default 30000. `0` disables it. When the call hands over the `Response`
+   * itself (`raw`, or `auto` on a body that is not JSON), the timeout and the
+   * caller's signal stop at the headers: reading that body is up to the caller.
    */
   timeout?: number;
   /** How many times a failed request is retried. Default 2. */
@@ -516,7 +518,7 @@ async function readErrorBody(response: Response): Promise<unknown> {
   const text = await response.text().catch(() => '');
   if (text === '') return undefined;
   try {
-    return JSON.parse(text);
+    return parseJson(text);
   } catch {
     return text;
   }
@@ -569,12 +571,17 @@ function describe(error: unknown): string {
  * network the developer does not control.
  */
 export function assertSafeBaseUrl(baseUrl: string, allowInsecureHttp: boolean): void {
-  const match = /^([a-z][a-z0-9+.-]*):\/\/(\[[^\]]+\]|[^/:?#]+)/i.exec(baseUrl);
-  if (!match) throw new FerrazioError(`Invalid baseUrl "${baseUrl}": expected an absolute https URL.`);
+  const match = /^([a-z][a-z0-9+.-]*):\/\/([^/?#]*)/i.exec(baseUrl);
+  if (!match || match[2] === '') throw new FerrazioError(`Invalid baseUrl "${baseUrl}": expected an absolute https URL.`);
+  const authority = match[2]!;
+  // An authority like `localhost:80` then `@evil.com` points at evil.com: user info would pass a remote
+  // host off as a local one, and fetch refuses credentials in the URL anyway.
+  if (authority.includes('@')) throw new FerrazioError('Invalid baseUrl: user info (`user@` or `user:password@`) is not supported in the URL.');
   const scheme = match[1]!.toLowerCase();
   if (scheme === 'https') return;
   if (scheme !== 'http') throw new FerrazioError(`Invalid baseUrl "${baseUrl}": only https (or http for local development) is supported.`);
-  if (allowInsecureHttp || isLocalHost(match[2]!.toLowerCase())) return;
+  const host = authority.startsWith('[') ? authority.slice(0, authority.indexOf(']') + 1) : authority.split(':', 1)[0]!;
+  if (allowInsecureHttp || isLocalHost(host.toLowerCase())) return;
   throw new FerrazioError(
     `Refusing plain http baseUrl "${baseUrl}": credentials would travel in clear text. Use https, or set allowInsecureHttp on a network you trust.`,
   );

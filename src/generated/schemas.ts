@@ -11073,6 +11073,23 @@ export interface CreateProductBody {
   variants?: VariantDraftBody[];
 }
 
+/** Corpo de criação de uma chave publicável. */
+export interface CreatePublishableKeyBody {
+  /** Rótulo humano da chave (ex.: "Loja virtual"). */
+  name: string;
+  /**
+   * Origens que podem usar a chave (`https://loja.exemplo.com.br`). Sem
+   * caminho, sem curinga; `http` só para `localhost` numa chave de teste.
+   * Até 20.
+   */
+  origins?: string[];
+  /**
+   * Teto de requisições por minuto da chave, somado em todas as páginas que
+   * a usam. Ausente ou `0`: 600. Aceito de 10 a 6000.
+   */
+  requests_per_minute?: number;
+}
+
 /** Corpo de `POST /v1/stock/purchase-orders`. */
 export interface CreatePurchaseOrderBody {
   /** Centro de custo do financeiro: é por ele que a alçada é resolvida. */
@@ -22786,6 +22803,7 @@ export interface InstagramLoginDto {
   session: InstagramSessionDto | null;
   /** `waiting`, `running`, `saving`, `done` ou `failed`. */
   status: SocialInstagramLoginStatus;
+  step: SocialInstagramLoginStep | null;
   /** Largura da tela, em pixels. */
   width: number;
 }
@@ -22793,16 +22811,22 @@ export interface InstagramLoginDto {
 /**
  * Uma ação da pessoa sobre a tela do navegador.
  *
- * ⚠️ `text` é a senha da conta: o `Debug` não mostra.
+ * ⚠️ `text` e `password` são a senha da conta: o `Debug` não mostra.
  */
 export interface InstagramLoginInputDto {
   /** Rolagem vertical, em pixels. */
   dy?: number | null;
   /** A tecla: `Enter`, `Backspace`, `Tab`, `Escape`, `Delete` ou uma seta. */
   key?: string | null;
-  /** `click`, `text`, `key` ou `scroll`. */
+  /**
+   * `click`, `text`, `key` ou `scroll` sobre a imagem; `credentials` (usuário
+   * em `text` e senha em `password`) ou `code` (em `text`) para o navegador
+   * preencher a página e enviar.
+   */
   kind: SocialInstagramLoginInputKind;
-  /** O texto digitado no campo com foco. */
+  /** A senha, com `credentials`. */
+  password?: string | null;
+  /** O texto digitado no campo com foco; o usuário ou o código do formulário. */
   text?: string | null;
   /** Coluna do clique, em pixels da imagem. */
   x?: number | null;
@@ -23354,7 +23378,14 @@ export interface IssueSandboxCardTokenBody {
   pan: string;
 }
 
-/** Corpo de `POST /v1/fiscal/service-invoices`: emite uma NFS-e Nacional. */
+/**
+ * Corpo de `POST /v1/fiscal/service-invoices`: emite uma NFS-e Nacional.
+ *
+ * Emissão livre por API: valor, descrição e código do serviço vão no
+ * pedido, sem catálogo. Use uma `idempotency_key` derivada do seu evento
+ * (ex.: `mesa-98231`) para que um reenvio por falha de rede não emita duas
+ * notas. Guia:.
+ */
 export interface IssueServiceInvoiceBody {
   /** Ambiente: `production` | `homologation` (produção restrita do Sefin). */
   environment: string;
@@ -32912,7 +32943,21 @@ export type NfseIssqn = {
   taxation: "non_incidence";
 };
 
-/** Pedido da NFS-e Nacional. Série e número não entram aqui. */
+/**
+ * Pedido da NFS-e Nacional. Série e número não entram aqui.
+ *
+ * Nota "livre": não há catálogo nem cadastro de produto. O valor, a
+ * descrição e o código do serviço vão no próprio pedido, nota a nota.
+ * Guia de integração:.
+ *
+ * Regras conferidas antes de reservar número (recusa volta em 422):
+ * `service_value` maior que zero e com até 2 casas; `national_code` com 6
+ * dígitos; `municipal_code` com 3; `nbs` com 9; descrição de 1 a 2000
+ * caracteres; `issqn_rate` até 5 e proibida para MEI, regime especial ou
+ * serviço não tributável; `competence` não pode ser depois de `issued_at`;
+ * ME/EPP não usa `approx_total.kind = not_informed`; prestador fora do
+ * Simples manda `amounts` ou `percent`; MEI não usa `simples_percent`.
+ */
 export interface NfseIssuePayload {
   /** Total aproximado dos tributos; `kind` escolhe a variante. */
   approx_total: NfseApproxTotal;
@@ -33666,6 +33711,182 @@ export interface PackagingBody {
   is_purchase_default?: boolean;
   /** Unidade sugerida na venda. */
   is_sale_default?: boolean;
+}
+
+/** Corpo de `POST /v1/partner/verifications/{id}/check`. */
+export interface PartnerCheckVerificationDto {
+  /** Codigo de 6 digitos. */
+  code: string;
+}
+
+/** Corpo de `POST /v1/partner/organizations`. */
+export interface PartnerCreateOrganizationDto {
+  /** E-mail de contato da organizacao. */
+  contact_mail: string;
+  /** Nome da organizacao, 1-120. */
+  display_name: string;
+  /** CPF ou CNPJ (inclusive alfanumerico), com ou sem mascara. */
+  document: string;
+  /** Referencia do parceiro, `[A-Za-z0-9_-]`, 1-100. Chave da idempotencia. */
+  external_ref: string;
+  /** Dono. */
+  owner: PartnerOwnerDto;
+  /** Aceite dos termos. */
+  terms: PartnerTermsDto;
+}
+
+/** Resposta da criacao: `201` quando criou, `200` na repeticao identica. */
+export interface PartnerCreatedOrganizationDto {
+  /** `true` quando este pedido criou; `false` na repeticao. */
+  created: boolean;
+  /**
+   * Segundos de validade do convite enviado agora; `null` quando nenhum
+   * convite saiu neste pedido.
+   */
+  login_invite_expires_in: number | null;
+  /** Membro do dono, com o papel de dono. */
+  member_id: string;
+  /** Organizacao (Snowflake, em string). */
+  organization_id: string;
+  /** Pessoa do dono. */
+  person_id: string;
+  /** Login do dono; `null` se o convite nao saiu (repita o pedido). */
+  user_id: string | null;
+}
+
+/** Corpo de `PUT /v1/partner/organizations/{id}/modules`. */
+export interface PartnerGrantModulesDto {
+  /** Modulos a ligar, dentro do teto da credencial. So acrescenta. */
+  modules: string[];
+}
+
+/** Instalacao do aplicativo do parceiro. */
+export interface PartnerInstallationDto {
+  /** Instalacao. */
+  installation_id: string;
+  /** Escopos concedidos. */
+  scopes: string[];
+  /** `active` ou `revoked`. */
+  status: string;
+}
+
+/** Modulo ligado na organizacao, patrocinado pelo tenant do parceiro. */
+export interface PartnerModuleDto {
+  /** Chave do modulo. */
+  module_key: string;
+  /** Tenant que patrocina (o do parceiro). */
+  sponsor_tenant_id: string;
+  /** `active`, `suspended` ou `canceled`. */
+  status: string;
+  /** Inicio da vigencia, RFC 3339. */
+  valid_from: string;
+  /** Fim da vigencia, RFC 3339; `null` sem fim. */
+  valid_until: string | null;
+}
+
+/** Modulos da organizacao depois da concessao. */
+export interface PartnerModulesDto {
+  /** Todos os modulos da organizacao. */
+  modules: PartnerModuleDto[];
+}
+
+/** Estado da organizacao criada pelo parceiro. */
+export interface PartnerOrganizationDto {
+  /** Criacao, RFC 3339. */
+  created_at: string;
+  /** Nome. */
+  display_name: string;
+  /** Referencia do parceiro. */
+  external_ref: string;
+  installation: PartnerInstallationDto | null;
+  /** Modulos ligados, com estado, vigencia e patrocinador. */
+  module_grants: PartnerModuleDto[];
+  /**
+   * Chaves dos modulos ligados pelo parceiro (as mesmas de
+   * `module_grants`).
+   */
+  modules: string[];
+  /** Organizacao. */
+  organization_id: string;
+  /** `pending` (convite nao aceito) ou `active`; `null` sem login. */
+  owner_login: string | null;
+}
+
+/** Dono da organizacao criada. */
+export interface PartnerOwnerDto {
+  /** E-mail que recebe o convite de acesso. */
+  email: string;
+  /** Nome do dono. */
+  name: string;
+  /** Telefone em E.164 (`+5511999998888`). */
+  phone: string;
+}
+
+/** Corpo da preinstalacao. */
+export interface PartnerPreinstallDto {
+  /** Escopos pedidos, dentro do teto da credencial. */
+  scopes: string[];
+}
+
+/** Corpo de `POST /v1/partner/verifications`. */
+export interface PartnerSendVerificationDto {
+  /**
+   * `email`, `sms` ou `whatsapp`. Hoje so `email` existe; os outros
+   * respondem `422` `channel_unavailable`.
+   */
+  channel: string;
+  /** E-mail ou telefone em E.164. */
+  destination: string;
+  /** So `signup`; vazio vale `signup`. */
+  purpose?: string;
+}
+
+/** Aceite dos termos pelo dono, colhido pelo parceiro. */
+export interface PartnerTermsDto {
+  /** Momento do aceite, RFC 3339. */
+  accepted_at: string;
+  /** IP de quem aceitou. */
+  ip: string;
+  /** Versao dos termos aceita. */
+  version: string;
+}
+
+/** Tokens da preinstalacao, no formato de `/v1/oauth/token`. */
+export interface PartnerTokenDto {
+  /** `fzat_...`. */
+  access_token: string;
+  /** Segundos de validade do `access_token`. */
+  expires_in: number;
+  /** Instalacao (Snowflake, em string). */
+  installation_id: string;
+  /** Organizacao (Snowflake, em string). */
+  organization_id: string;
+  /** `fzrt_...`, rotativo. Uma nova preinstalacao revoga o anterior. */
+  refresh_token: string;
+  /** Escopos concedidos, separados por espaco. */
+  scope: string;
+  /** Tenant (Snowflake, em string). */
+  tenant_id: string;
+  /** Sempre `Bearer`. */
+  token_type: string;
+}
+
+/** Resultado da conferencia. */
+export interface PartnerVerificationCheckedDto {
+  /** Tentativas que sobram; `0` depois de acertar, vencer ou esgotar. */
+  attempts_left: number;
+  /** `true` so quando o codigo bateu agora (uso unico). */
+  verified: boolean;
+}
+
+/** Verificacao enviada (`202`). */
+export interface PartnerVerificationSentDto {
+  /** Canal usado. */
+  channel: string;
+  /** Segundos de validade do codigo (600). */
+  expires_in: number;
+  /** Verificacao (Snowflake, em string). */
+  verification_id: string;
 }
 
 /**
@@ -37865,6 +38086,46 @@ export interface PublishCheckoutBody {
   ttl_minutes?: number | null;
   /** Depósito de onde segurar (ex.: `MAIN`). Ausente usa o Principal. */
   warehouse_code?: string | null;
+}
+
+/** Uma chave publicável, como a borda a mostra. */
+export interface PublishableKeyDto {
+  /** RFC3339: criação. */
+  created_at: string;
+  /** Snowflake da chave, em decimal. */
+  id: string;
+  /**
+   * O valor da chave (`pk_test_…`/`pk_live_…`). Não é segredo: vai na
+   * página do cliente.
+   */
+  key: string;
+  /** `test` ou `live`. */
+  mode: PublishableKeyModeDto;
+  /** Rótulo humano. */
+  name: string;
+  /** Snowflake da organização dona da chave. */
+  organization_id: string;
+  /** Origens cadastradas, já normalizadas. */
+  origins: string[];
+  /** Teto de requisições por minuto. */
+  requests_per_minute: number;
+  /** RFC3339: revogação, ou `null` com a chave ativa. */
+  revoked_at: string | null;
+}
+
+/** Envelope da listagem. */
+export interface PublishableKeyListDto {
+  /** As chaves da organização ativa, as revogadas inclusive. */
+  keys: PublishableKeyDto[];
+}
+
+/** Modo de uma chave publicável. */
+export type PublishableKeyModeDto = "test" | "live";
+
+/** Corpo do cadastro de uma origem. */
+export interface PublishableKeyOriginBody {
+  /** A origem, no formato `esquema://host[:porta]`. */
+  origin: string;
 }
 
 /** Corpo de `PUT /v1/stock/purchase-automation`. */
@@ -42642,12 +42903,30 @@ export interface SerialVehicleBody {
   wheelbase: string;
 }
 
-/** NFS-e (resposta). Campos vazios = ausente. */
+/**
+ * NFS-e (resposta). Campos vazios = ausente.
+ *
+ * Ciclo: `pending` (aceita, número reservado) -> `signed` (DPS assinada,
+ * enviada ao Sefin) -> `authorized` (tem `access_key`) ou `rejected` (ver
+ * `messages`). Autorizada, pode ir a `cancelled` ou `substituted`. Estados
+ * finais: `rejected`, `cancelled`, `substituted`.
+ */
 export interface ServiceInvoiceDto {
   /** Chave de acesso da NFS-e (50 dígitos), após a autorização. */
   access_key: string;
   /** Autorização (RFC3339; `null` enquanto não autorizada). */
   authorized_at: string | null;
+  /**
+   * `true` = a nota não travou: o Sefin está fora, limitando (429) ou com
+   * erro (5xx, rede) e ela segue sozinha quando ele voltar, sem novo
+   * pedido. Só aparece em `pending`/`signed`; estado final é sempre `false`.
+   */
+  awaiting_authorizer: boolean;
+  /**
+   * Desde quando a nota espera o autorizador (RFC3339; `null` se não está
+   * esperando).
+   */
+  awaiting_authorizer_since: string | null;
   cancel_blocked_reason: FiscalServiceInvoiceCancelBlock | null;
   /** Recusa do último pedido de cancelamento (vazio = nenhuma). */
   cancel_messages: SefinMessageDto[];
@@ -46118,10 +46397,13 @@ export type SocialInboxEventKind = "conversation.created" | "conversation.update
 export type SocialInstagramLoginFailure = "no_browser" | "browser_lost" | "browser_error" | "expired" | "canceled" | "abandoned" | "login_required" | "unavailable" | "account_in_use" | "account_limit";
 
 /** Tipo de uma ação sobre a tela do navegador: só documenta os valores, o fio é texto. */
-export type SocialInstagramLoginInputKind = "click" | "text" | "key" | "scroll";
+export type SocialInstagramLoginInputKind = "click" | "text" | "key" | "scroll" | "credentials" | "code";
 
 /** Estado do login do Instagram pelo navegador da casa: só documenta os valores, o fio é texto. */
 export type SocialInstagramLoginStatus = "waiting" | "running" | "saving" | "done" | "failed";
+
+/** Em que etapa a página de login do Instagram está: só documenta os valores, o fio é texto. */
+export type SocialInstagramLoginStep = "credentials" | "checking" | "wrong_credentials" | "code" | "wrong_code" | "manual";
 
 /** Último problema da sessão do Instagram: só documenta os valores, o fio é texto. */
 export type SocialInstagramSessionProblem = "login_required" | "checkpoint_required" | "rate_limited";

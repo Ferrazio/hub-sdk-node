@@ -1048,6 +1048,12 @@ export class FiscalNfsEResource extends Resource {
   /**
    * Emite uma NFS-e Nacional (aceita e enfileira; acompanhe por `GET`).
    *
+   * Permissão `fiscal.documento.emitir`, módulo pago `fiscal`. Responde 202
+   * com a nota em `pending`; consulte `GET /v1/fiscal/service-invoices/{id}`
+   * até um estado final (`authorized` ou `rejected`), ou assine os webhooks
+   * `fiscal.nfse.authorized` e `fiscal.nfse.rejected`. Com o Sefin fora,
+   * `awaiting_authorizer` fica `true` e a nota segue sozinha quando ele voltar.
+   *
    * Confere o pedido inteiro contra o cadastro do prestador antes de gastar
    * número: o que o leiaute recusaria por forma volta aqui, na hora. Aceito, o
    * número fica reservado e a DPS vai para o Sefin Nacional fora do caminho da

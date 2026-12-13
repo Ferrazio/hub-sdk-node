@@ -347,4 +347,37 @@ describe('baseUrl transport safety', () => {
     expect(make('gate.example.com')).toThrow(FerrazioError);
     expect(make('http://gate.example.com', true)).not.toThrow();
   });
+
+  test('user info cannot pass a remote host off as a local one', () => {
+    const make = (baseUrl: string) => () => new Ferrazio({ baseUrl, env: false });
+    // Joined at run time so secret scanners do not read the fixtures as credentials.
+    const at = (before: string, after: string) => [before, after].join('@');
+    for (const bad of [at('http://localhost:80', 'evil.com'), at('http://10.0.0.1:1', 'evil.com/x'), at('https://user:pass', 'gate.example.com'), at('http://127.0.0.1', 'evil.com')]) {
+      expect(make(bad)).toThrow(FerrazioError);
+    }
+    expect(make('http://[::1]:8080/v1')).not.toThrow();
+  });
+});
+
+describe('pagination cycles', () => {
+  test('a cursor that comes back (A, B, A) ends the walk', async () => {
+    const pages: Record<string, unknown> = {
+      '': { items: [{ id: 1 }], next_page_token: 'A' },
+      A: { items: [{ id: 2 }], next_page_token: 'B' },
+      B: { items: [{ id: 3 }], next_page_token: 'A' },
+    };
+    handler = (entry) => json(pages[new URLSearchParams(entry.search).get('page_token') ?? '']);
+    const items = await client().hooks.listSubscriptionsAll().toArray();
+    expect(items.length).toBe(3);
+    expect(seen.length).toBe(3);
+  });
+});
+
+describe('error bodies keep 64-bit integers', () => {
+  test('an id past 2^53 in an error body arrives as its digits', async () => {
+    handler = () => new Response('{"code":"not_found","message":"x","details":{"id":9223372036854775807}}', { status: 404, headers: { 'content-type': 'application/json' } });
+    const error = await client().hooks.listSubscriptions().catch((e) => e);
+    expect(error).toBeInstanceOf(NotFoundError);
+    expect(JSON.stringify(error)).toContain('9223372036854775807');
+  });
 });

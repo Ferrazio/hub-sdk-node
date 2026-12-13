@@ -35,4 +35,23 @@ describe('tokenizeCardPagarme', () => {
     expect(await reason(tokenizeCardPagarme('pk', card, { fetch: answer(() => Response.json({ type: 'card' })) }))).toBe('invalid_response');
     expect(await reason(tokenizeCardPagarme('pk', card, { fetch: answer(() => new Response('<html>')) }))).toBe('invalid_response');
   });
+
+  test('429 and 5xx mean the acquirer is unavailable, not that the card is bad', async () => {
+    const status = (code: number): FetchLike => async () => Response.json({}, { status: code });
+    expect(await reason(tokenizeCardPagarme('pk', card, { fetch: status(429) }))).toBe('connection');
+    expect(await reason(tokenizeCardPagarme('pk', card, { fetch: status(503) }))).toBe('connection');
+    expect(await reason(tokenizeCardPagarme('pk', card, { fetch: status(400) }))).toBe('invalid_card');
+  });
+
+  test('a silent acquirer times out, and the caller signal still aborts', async () => {
+    const hang: FetchLike = (_url, init) =>
+      new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))));
+    const started = Date.now();
+    expect(await reason(tokenizeCardPagarme('pk', card, { fetch: hang, timeout: 30 }))).toBe('connection');
+    expect(Date.now() - started).toBeLessThan(2000);
+    const controller = new AbortController();
+    const pending = tokenizeCardPagarme('pk', card, { fetch: hang, timeout: 0, signal: controller.signal });
+    controller.abort();
+    expect(await reason(pending)).toBe('connection');
+  });
 });

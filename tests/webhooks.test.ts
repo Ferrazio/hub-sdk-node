@@ -131,4 +131,21 @@ describe('WebhookVerifier', () => {
     expect(await limited.verify(body, keyPair('v9').deliver(body)).catch(reason)).toBe('unknown_key');
     expect(fetches).toBe(before);
   });
+
+  test('an empty key set waits for the refetch interval instead of fetching on every delivery', async () => {
+    const { deliver } = keyPair('v1');
+    let fetches = 0;
+    const verifier = new WebhookVerifier({ fetchKeys: async () => (fetches++, []), minRefetchIntervalMs: 60_000 });
+    for (let i = 0; i < 5; i++) expect(await verifier.verify(body, deliver(body)).catch(reason)).toBe('unknown_key');
+    expect(fetches).toBe(1);
+  });
+
+  test('a 64-bit event id in the body keeps its digits', async () => {
+    const { key, deliver } = keyPair('v1');
+    const verifier = new WebhookVerifier({ fetchKeys: async () => [key] });
+    const big = '{"event_id":9223372036854775807,"type":"pay.pix.received"}';
+    const { 'X-Ferrazio-Event-Id': _id, ...headers } = deliver(big);
+    const event = await verifier.verify(big, headers);
+    expect(event.eventId).toBe('9223372036854775807');
+  });
 });

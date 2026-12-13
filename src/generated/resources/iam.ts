@@ -2840,6 +2840,182 @@ export class IamOrganizationsResource extends Resource {
   }
 }
 
+/** Routes tagged `iam · parceiros`. */
+export class IamParceirosResource extends Resource {
+  /**
+   * Confere o codigo.
+   *
+   * `POST /v1/partner/verifications/{id}/check` (public route, sent without credentials)
+   *
+   * @param id Verificacao enviada pelo parceiro
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  checkVerification(id: string, body: S.PartnerCheckVerificationDto, options?: RequestOptions): Promise<S.PartnerVerificationCheckedDto> {
+    return this._http.request({ method: 'POST', path: `/v1/partner/verifications/${seg(id)}/check`, body, auth: false, options });
+  }
+
+  /**
+   * Cria organizacao raiz no tenant do
+   * parceiro, com dono e convite de acesso.
+   *
+   * Idempotente por `external_ref`: o mesmo corpo devolve `200` sem novo
+   * e-mail; outro corpo com a mesma referencia, `409`.
+   *
+   * `POST /v1/partner/organizations` (public route, sent without credentials)
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  createOrganization(body: S.PartnerCreateOrganizationDto, options?: RequestOptions): Promise<S.PartnerCreatedOrganizationDto> {
+    return this._http.request({ method: 'POST', path: `/v1/partner/organizations`, body, auth: false, options });
+  }
+
+  /**
+   * Estado da organizacao: login do
+   * dono, instalacao e modulos.
+   *
+   * `GET /v1/partner/organizations/{id}` (public route, sent without credentials)
+   *
+   * @param id Organizacao criada pelo parceiro
+   * @param options Per-call overrides.
+   */
+  getOrganization(id: string, options?: RequestOptions): Promise<S.PartnerOrganizationDto> {
+    return this._http.request({ method: 'GET', path: `/v1/partner/organizations/${seg(id)}`, auth: false, options });
+  }
+
+  /**
+   * Liga modulos na
+   * organizacao, patrocinados pelo tenant do parceiro. So
+   * acrescenta, nunca desliga; repetir e inofensivo.
+   *
+   * `PUT /v1/partner/organizations/{id}/modules` (public route, sent without credentials)
+   *
+   * @param id Organizacao criada pelo parceiro
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  grantModules(id: string, body: S.PartnerGrantModulesDto, options?: RequestOptions): Promise<S.PartnerModulesDto> {
+    return this._http.request({ method: 'PUT', path: `/v1/partner/organizations/${seg(id)}/modules`, body, auth: false, options });
+  }
+
+  /**
+   * Preinstala o
+   * aplicativo do parceiro sem consentimento. Repetir emite outro par e
+   * revoga a familia de renovacao anterior.
+   *
+   * `POST /v1/partner/organizations/{id}/installation` (public route, sent without credentials)
+   *
+   * @param id Organizacao criada pelo parceiro
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  preinstall(id: string, body: S.PartnerPreinstallDto, options?: RequestOptions): Promise<S.PartnerTokenDto> {
+    return this._http.request({ method: 'POST', path: `/v1/partner/organizations/${seg(id)}/installation`, body, auth: false, options });
+  }
+
+  /**
+   * Envia um codigo de 6 digitos (vale
+   * 10 minutos, 5 tentativas, uso unico) com a marca do tenant do parceiro.
+   *
+   * `POST /v1/partner/verifications` (public route, sent without credentials)
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  sendVerification(body: S.PartnerSendVerificationDto, options?: RequestOptions): Promise<S.PartnerVerificationSentDto> {
+    return this._http.request({ method: 'POST', path: `/v1/partner/verifications`, body, auth: false, options });
+  }
+}
+
+/** Query of `DELETE /v1/iam/publishable-keys/{key_id}/origins`. */
+export interface IamPublishableKeysRemoveOriginQuery {
+  /** A origem cadastrada, exatamente como a listagem a devolve. */
+  origin: string;
+}
+
+/** Routes tagged `iam · publishable-keys`. */
+export class IamPublishableKeysResource extends Resource {
+  /**
+   * Cadastra uma origem.
+   *
+   * Só sessão humana com segundo fator fresco (como a API key): origem nova é
+   * quem pode embutir e chamar o checkout com a chave. Esquema e host apenas,
+   * `https` fora de `localhost`; repetir é inofensivo.
+   *
+   * `POST /v1/iam/publishable-keys/{key_id}/origins`
+   *
+   * @param keyId ID da chave
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  addOrigin(keyId: string, body: S.PublishableKeyOriginBody, options?: RequestOptions): Promise<S.PublishableKeyDto> {
+    return this._http.request({ method: 'POST', path: `/v1/iam/publishable-keys/${seg(keyId)}/origins`, body, options });
+  }
+
+  /**
+   * Emite uma chave publicável na organização
+   * ativa.
+   *
+   * O modo segue o ambiente (`pk_live_` em produção, `pk_test_` em DEV e HML).
+   * As origens entram normalizadas: porta padrão some, maiúsculas viram
+   * minúsculas, e origem com caminho, curinga ou credencial é `422`.
+   *
+   * `POST /v1/iam/publishable-keys`
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  create(body: S.CreatePublishableKeyBody, options?: RequestOptions): Promise<S.PublishableKeyDto> {
+    return this._http.request({ method: 'POST', path: `/v1/iam/publishable-keys`, body, options });
+  }
+
+  /**
+   * Lista as chaves da organização ativa.
+   *
+   * As revogadas vêm inclusive, com `revoked_at`, cada uma com as suas origens.
+   * Ler não pede segundo fator: o valor da chave é público por natureza.
+   *
+   * `GET /v1/iam/publishable-keys`
+   *
+   * @param options Per-call overrides.
+   */
+  list(options?: RequestOptions): Promise<S.PublishableKeyListDto> {
+    return this._http.request({ method: 'GET', path: `/v1/iam/publishable-keys`, options });
+  }
+
+  /**
+   * Remove uma origem.
+   *
+   * A borda deixa de aceitá-la em até 30 segundos (cache da resolução).
+   * Remover a que não está na lista é inofensivo.
+   *
+   * `DELETE /v1/iam/publishable-keys/{key_id}/origins`
+   *
+   * @param keyId ID da chave
+   * @param query Query string parameters.
+   * @param options Per-call overrides.
+   */
+  removeOrigin(keyId: string, query: IamPublishableKeysRemoveOriginQuery, options?: RequestOptions): Promise<S.PublishableKeyDto> {
+    return this._http.request({ method: 'DELETE', path: `/v1/iam/publishable-keys/${seg(keyId)}/origins`, query, options });
+  }
+
+  /**
+   * Revoga a chave.
+   *
+   * A borda guarda a resolução da chave por até 30 segundos; depois disso a
+   * página que ainda a usa recebe `401`.
+   *
+   * `DELETE /v1/iam/publishable-keys/{key_id}`
+   *
+   * @param keyId ID da chave a revogar
+   * @param options Per-call overrides.
+   */
+  revoke(keyId: string, options?: RequestOptions): Promise<S.PublishableKeyDto> {
+    return this._http.request({ method: 'DELETE', path: `/v1/iam/publishable-keys/${seg(keyId)}`, options });
+  }
+}
+
 /** Query of `GET /v1/permissions`. */
 export interface IamRolesCatalogQuery {
   /** ID Snowflake da organização que dá escopo à autorização role.read */
@@ -3345,6 +3521,8 @@ export class IamResource extends Resource {
   readonly locations = new IamLocationsResource(this._http);
   readonly members = new IamMembersResource(this._http);
   readonly organizations = new IamOrganizationsResource(this._http);
+  readonly parceiros = new IamParceirosResource(this._http);
+  readonly publishableKeys = new IamPublishableKeysResource(this._http);
   readonly roles = new IamRolesResource(this._http);
   readonly teams = new IamTeamsResource(this._http);
   readonly units = new IamUnitsResource(this._http);
