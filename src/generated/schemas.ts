@@ -979,6 +979,48 @@ export interface AddressUpdateBody {
   street: string;
 }
 
+/** Uma organização do Azure DevOps do titular. */
+export interface AdoOrganizationDto {
+  /** Id da organização no Azure DevOps. */
+  id: string;
+  /** Nome (o que vai no caminho dos projetos). */
+  name: string;
+  /** Endereço da organização. */
+  url: string;
+}
+
+/** Página de organizações do Azure DevOps. */
+export interface AdoOrganizationPageDto {
+  /** Organizações desta página, por nome. */
+  items: AdoOrganizationDto[];
+  /** Cursor **opaco** da próxima página (vazio = última). */
+  next_page_token: string;
+}
+
+/** Um projeto do Azure DevOps. */
+export interface AdoProjectDto {
+  /** Descrição; `null` sem descrição. */
+  description: string | null;
+  /** Id do projeto. */
+  id: string;
+  /** Última atualização (RFC 3339); `null` quando o provedor não informa. */
+  last_update_time: string | null;
+  /** Nome do projeto. */
+  name: string;
+  /** Situação no Azure DevOps (`wellFormed`...). */
+  state: string;
+  /** Visibilidade (`private` ou `public`). */
+  visibility: string;
+}
+
+/** Página de projetos do Azure DevOps. */
+export interface AdoProjectPageDto {
+  /** Projetos desta página. */
+  items: AdoProjectDto[];
+  /** Cursor **opaco** da próxima página (vazio = última). */
+  next_page_token: string;
+}
+
 /** Um agente, como volta. */
 export interface Agent {
   /**
@@ -1357,6 +1399,25 @@ export interface AgentKnowledgeHit {
 /** O que o agente faz ao atingir o teto de respostas seguidas. */
 export type AgentLimitAction = "handoff" | "close" | "slow";
 
+/** Uma tentativa da cadeia de modelos. */
+export interface AgentModelAttempt {
+  /** Quanto a tentativa levou, em milissegundos. */
+  latency_ms: number;
+  /** O modelo tentado (`provedor:modelo`, ou o nome do modelo local). */
+  model: string;
+  /** `ok`, `unavailable` ou `timeout`. Nunca o texto do provedor. */
+  outcome: string;
+}
+
+/** O corpo do `PUT /v1/social/ai/agents/{id}/model`. */
+export interface AgentModelBody {
+  /**
+   * Até 3 modelos do uso `attendance`, em ordem, sem repetir. Vazia
+   * apaga e o agente volta à cadeia da organização.
+   */
+  model_ids: string[];
+}
+
 /** Uma faixa de horário, `HH:MM` (de `00:00` a `24:00`). */
 export interface AgentOpeningRange {
   /** Fecha (depois de abrir). */
@@ -1556,6 +1617,11 @@ export interface AgentTurn {
   latency_ms: number;
   /** O modelo de linguagem que respondeu. */
   model: string;
+  /**
+   * As tentativas da cadeia de modelos no turno, na ordem:
+   * por que o turno saiu no segundo modelo. Vazia em turno antigo.
+   */
+  model_attempts: AgentModelAttempt[];
   /** Por que passou para humano, não respondeu ou falhou. */
   reason: string;
   /** O que foi enviado (resposta ou mensagem de passagem). */
@@ -1611,6 +1677,381 @@ export interface AgingReportDto {
   total: DecimalText;
 }
 
+/** A cadeia de um uso. */
+export interface AiChainDto {
+  /** O agente, na cadeia do agente. */
+  agent_id: string | null;
+  /**
+   * A cadeia que vale agora, terminando no padrão local: o modelo
+   * externo sem aceite do provedor já sai daqui.
+   */
+  effective: AiChainStepDto[];
+  /** A cadeia gravada para este dono, em ordem. Vazia = herda a de cima. */
+  model_ids: string[];
+  /** O uso. */
+  purpose: AiPurposeDto;
+  /** Quando gravou (RFC 3339). `null` sem cadeia gravada. */
+  set_at: string | null;
+  /** Quem gravou (membro). `null` sem cadeia gravada. */
+  set_by_member_id: string | null;
+}
+
+/** Um degrau da cadeia que vale agora. */
+export interface AiChainStepDto {
+  /** O dado sai da Ferrazio. */
+  external: boolean;
+  /** Id do modelo (snowflake em texto). */
+  model_id: string;
+  /** O nome na tela. */
+  name: string;
+  /**
+   * Reais a cada 100 mil tokens (decimal em texto, duas casas). `null` =
+   * sem preço.
+   */
+  price_per_100k_brl: string | null;
+  /** O provedor. */
+  provider_name: string;
+  /**
+   * De onde o degrau veio: `agent`, `organization`, `choice` (a escolha
+   * antiga) ou `default` (o padrão local da Ferrazio, sempre o último).
+   */
+  source: string;
+  token_price: AiTokenPriceDto | null;
+}
+
+/** O corpo do anexo. */
+export interface AiChatAttachBody {
+  /**
+   * O arquivo em base64 padrão (RFC 4648, com padding). Até 10 MiB
+   * depois de decodificado.
+   */
+  content_base64: string;
+  /**
+   * Nome do arquivo, COM extensão (`.txt`, `.md`, `.pdf`, `.docx`,
+   * `.pptx`, `.png`, `.jpg`, `.webp`): é pela extensão que o serviço lê.
+   */
+  name: string;
+}
+
+/** Um anexo da conversa: o texto lido entra no contexto das respostas. */
+export interface AiChatAttachment {
+  /** Id do anexo (snowflake em texto). */
+  attachment_id: string;
+  /** Caracteres do texto lido que entram no contexto. */
+  chars: number;
+  /** A conversa. */
+  conversation_id: string;
+  /** Quando foi anexado (RFC 3339). */
+  created_at: string;
+  /** `text`, `markdown`, `pdf`, `docx`, `pptx` ou `image`. */
+  kind: AiChatAttachmentKind;
+  /** O nome do arquivo. */
+  name: string;
+  /** Tamanho do arquivo, em bytes. */
+  size_bytes: number;
+  /** O texto lido passou do teto e foi cortado. */
+  truncated: boolean;
+}
+
+/** O tipo do anexo, lido pelo conteúdo. */
+export type AiChatAttachmentKind = "text" | "markdown" | "pdf" | "docx" | "pptx" | "image";
+
+/** Uma conversa (sem as mensagens). */
+export interface AiChatConversation {
+  /** Arquivada. */
+  archived: boolean;
+  /** Id da conversa (snowflake em texto). */
+  conversation_id: string;
+  /** Criação (RFC 3339). */
+  created_at: string;
+  /** A última mensagem (RFC 3339). `null` = conversa vazia. */
+  last_message_at: string | null;
+  /** Quantas mensagens a conversa tem. */
+  message_count: number;
+  /** O modo. */
+  mode: AiChatMode;
+  /** O modelo fixado. `null` = a cadeia da organização. */
+  model_id: string | null;
+  /** O título. */
+  title: string;
+  /** O título ainda é o automático (troca depois da primeira resposta). */
+  title_auto: boolean;
+  /** Última alteração (RFC 3339). */
+  updated_at: string;
+}
+
+/** A conversa com os anexos. */
+export interface AiChatConversationDetail {
+  /** Os anexos, do mais antigo ao mais novo. */
+  attachments: AiChatAttachment[];
+  /** A conversa. */
+  conversation: AiChatConversation;
+}
+
+/** Página de conversas, da mais recente para a mais antiga. */
+export interface AiChatConversationsPage {
+  /** As conversas do membro. */
+  items: AiChatConversation[];
+  /** Cursor opaco da página seguinte. Vazio = última página. */
+  next_page_token: string;
+}
+
+/** O corpo do `POST /v1/ai/chat/conversations`. */
+export interface AiChatCreateConversationBody {
+  /** O modo. Ausente = `chat`. */
+  mode?: AiChatMode;
+  /**
+   * O modelo fixado na conversa (de `GET /v1/ai/chat/models`). Ausente =
+   * a cadeia da organização.
+   */
+  model_id?: string | null;
+  /**
+   * O título. Ausente ou vazio = "Nova conversa", trocado pelo título
+   * automático depois da primeira resposta.
+   */
+  title?: string | null;
+}
+
+/** `data:` do evento `delta`: um pedaço da resposta, para anexar ao texto. */
+export interface AiChatDeltaEvent {
+  /** A resposta que cresce. */
+  message_id: string;
+  /** O pedaço. */
+  text: string;
+}
+
+/**
+ * `data:` do evento `error`: o fluxo caiu antes do `done`. Releia as
+ * mensagens: o serviço fecha a resposta sozinho.
+ */
+export interface AiChatErrorEvent {
+  /** Hoje só `ai_stream_interrupted`. */
+  code: string;
+}
+
+/** Os tetos do mês do chat. */
+export interface AiChatLimits {
+  /** Teto mensal padrão de cada membro em reais. `null` = sem teto. */
+  member_default_cap_brl: string | null;
+  /** Teto mensal da organização em reais. `null` = sem teto. */
+  org_monthly_cap_brl: string | null;
+}
+
+/** O corpo do `PUT /v1/ai/chat/limits`: substitui os dois tetos. */
+export interface AiChatLimitsBody {
+  /**
+   * Teto mensal padrão de cada membro em reais. `null` ou ausente = sem
+   * teto.
+   */
+  member_default_cap_brl?: string | null;
+  /**
+   * Teto mensal da organização em reais (`"500.00"`). `null` ou ausente =
+   * sem teto.
+   */
+  org_monthly_cap_brl?: string | null;
+}
+
+/** O corpo do `PUT /v1/ai/chat/limits/members/{member_id}`. */
+export interface AiChatMemberLimitBody {
+  /**
+   * Teto mensal próprio do membro em reais. `null` ou ausente = sem teto
+   * (o membro só para no teto da organização). Ignorado com
+   * `use_default: true`.
+   */
+  cap_brl?: string | null;
+  /** `true` apaga o teto próprio: volta a valer o padrão da organização. */
+  use_default?: boolean;
+}
+
+/** Uma mensagem da conversa. */
+export interface AiChatMessage {
+  /** Tokens de entrada lidos do cache do provedor. */
+  cached_input_tokens: number;
+  /** O texto (na resposta em curso, o que já chegou). */
+  content: string;
+  /** A conversa. */
+  conversation_id: string;
+  /**
+   * O custo em reais (decimal em texto, duas casas). `"0.00"` na mensagem
+   * do membro e na resposta que falhou.
+   */
+  cost_brl: string;
+  /** Criação (RFC 3339). */
+  created_at: string;
+  /**
+   * Por que falhou: `ai_model_unavailable`, `ai_stream_interrupted` ou
+   * `ai_chat_abandoned`. `null` fora de `failed`.
+   */
+  error_code: string | null;
+  /** Fim da resposta (RFC 3339). `null` enquanto `streaming`. */
+  finished_at: string | null;
+  /** Tokens de entrada cobrados. */
+  input_tokens: number;
+  /** Id da mensagem (snowflake em texto). */
+  message_id: string;
+  /**
+   * O modelo que respondeu (`provedor:modelo`). `null` na mensagem do
+   * membro.
+   */
+  model: string | null;
+  /** Tokens de saída cobrados. */
+  output_tokens: number;
+  /** `user` ou `assistant`. */
+  role: AiChatMessageRole;
+  /** `streaming`, `done`, `stopped` ou `failed`. */
+  status: AiChatMessageStatus;
+}
+
+/** Quem escreveu a mensagem. */
+export type AiChatMessageRole = "user" | "assistant";
+
+/** O estado da mensagem: `streaming` enquanto a resposta chega. */
+export type AiChatMessageStatus = "streaming" | "done" | "stopped" | "failed";
+
+/** Página de mensagens, da mais recente para a mais antiga. */
+export interface AiChatMessagesPage {
+  /** As mensagens. */
+  items: AiChatMessage[];
+  /** Cursor opaco da página seguinte (mais antigas). Vazio = última página. */
+  next_page_token: string;
+}
+
+/** O modo da conversa. */
+export type AiChatMode = "chat" | "help";
+
+/** Os modelos que o membro pode escolher num modo. */
+export interface AiChatModels {
+  /**
+   * Os modelos habilitados, com preço, mais baratos primeiro. `selected`
+   * marca o primeiro degrau da cadeia da organização.
+   */
+  items: AiModelOptionDto[];
+}
+
+/** O corpo do regerar a última resposta. */
+export interface AiChatRegenerateBody {
+  /** Modelo só deste regerar. Ausente = o da conversa ou a cadeia. */
+  model_id?: string | null;
+  /** Chave de idempotência do regerar (`[A-Za-z0-9_-]`, até 64). */
+  request_key: string;
+  /** O mesmo de `AiChatSendBody.tool_events`. */
+  tool_events?: boolean;
+}
+
+/** O corpo do envio de mensagem. */
+export interface AiChatSendBody {
+  /** Modelo só deste envio. Ausente = o da conversa ou a cadeia. */
+  model_id?: string | null;
+  /**
+   * Chave de idempotência gerada pela tela a cada envio (`[A-Za-z0-9_-]`,
+   * até 64): repetir a mesma chave não cobra de novo nem duplica a
+   * mensagem.
+   */
+  request_key: string;
+  /** O texto do membro. Até 32.000 caracteres. */
+  text: string;
+  /**
+   * Modo Dúvidas: `true` liga os eventos `tool_call` e
+   * `tool_result` no SSE (a tela mostra "Consultando vendas..."). Ausente
+   * ou `false` = o fluxo de sempre; as ferramentas rodam do mesmo jeito.
+   */
+  tool_events?: boolean;
+}
+
+/** O consumo de um mês: do membro, ou da organização inteira. */
+export interface AiChatSpend {
+  /** O teto do mês que vale para a linha. `null` = sem teto. */
+  cap_brl: string | null;
+  /** Tokens de entrada no mês. */
+  input_tokens: number;
+  /** O membro. `null` na linha da organização. */
+  member_id: string | null;
+  /** Respostas cobradas no mês. */
+  messages: number;
+  /** `AAAA-MM`. */
+  month: string;
+  /** Tokens de saída no mês. */
+  output_tokens: number;
+  /** Gasto no mês em reais (decimal em texto, duas casas). */
+  spent_brl: string;
+}
+
+/** `data:` do evento `started`: as duas mensagens criadas. */
+export interface AiChatStartedEvent {
+  /** A resposta, em `streaming`, ainda vazia. */
+  assistant_message: AiChatMessage;
+  user_message?: AiChatMessage | null;
+}
+
+/** A resposta do `POST.../stop`. */
+export interface AiChatStop {
+  /**
+   * `true` = o pedido de parar foi aceito (a resposta fecha como
+   * `stopped` no `done` do fluxo); `false` = a resposta já tinha acabado.
+   */
+  stopping: boolean;
+}
+
+/** `data:` do evento `title`: o título automático da conversa. */
+export interface AiChatTitleEvent {
+  /** A conversa. */
+  conversation_id: string;
+  /** O título novo. */
+  title: string;
+}
+
+/**
+ * `data:` do evento `tool_call` (modo Dúvidas, só com
+ * `tool_events: true`): o modelo pediu uma leitura e ela está rodando.
+ */
+export interface AiChatToolCallEvent {
+  /** O rótulo para a tela (`Consultando vendas`). */
+  label: string;
+  /** A resposta em curso. */
+  message_id: string;
+  /**
+   * O nome da ferramenta: `buscar_ajuda`, `buscar_produtos`,
+   * `posicao_estoque`, `resumo_vendas`, `contas_a_receber_em_aberto` ou
+   * `contas_a_pagar_em_aberto` (lista aberta: trate nome novo como genérico).
+   */
+  tool: string;
+}
+
+/** `data:` do evento `tool_result`: a leitura terminou. */
+export interface AiChatToolResultEvent {
+  /** A resposta em curso. */
+  message_id: string;
+  /** Trouxe dado (`false`: sem acesso, nada achado ou serviço fora). */
+  ok: boolean;
+  /** O nome da ferramenta. */
+  tool: string;
+}
+
+/** O corpo do `PATCH /v1/ai/chat/conversations/{id}`. */
+export interface AiChatUpdateConversationBody {
+  /** Arquivar (`true`) ou desarquivar (`false`). Ausente mantém. */
+  archived?: boolean | null;
+  /**
+   * O modelo fixado. Ausente mantém; `null` volta para a cadeia da
+   * organização.
+   */
+  model_id?: string | null;
+  /**
+   * Novo título. Ausente mantém; o título escrito à mão não é mais trocado
+   * pelo automático.
+   */
+  title?: string | null;
+}
+
+/** O consumo do mês da organização, por membro. Sem texto de conversa. */
+export interface AiChatUsage {
+  /** Os membros que gastaram no mês, do maior gasto ao menor. */
+  items: AiChatSpend[];
+  /** Cursor opaco da página seguinte. Vazio = última página. */
+  next_page_token: string;
+  organization: AiChatSpend | null;
+}
+
 /** Um modelo que a organização pode escolher num uso. */
 export interface AiModelOptionDto {
   /** A qualidade em texto, escrita pela Ferrazio. */
@@ -1634,6 +2075,7 @@ export interface AiModelOptionDto {
   provider_name: string;
   /** É o que vale agora. */
   selected: boolean;
+  token_price: AiTokenPriceDto | null;
 }
 
 /** O `GET /v1/integrations/ai/models`. */
@@ -1642,8 +2084,30 @@ export interface AiModelOptionsDto {
   items: AiPurposeOptionsDto[];
 }
 
+/** Um provedor de I.A. visto pela organização: sem chave nem base. */
+export interface AiProviderOptionDto {
+  /** Quando a organização aceitou (RFC 3339). `null` = sem aceite. */
+  accepted_at: string | null;
+  /** Quem aceitou (membro). `null` = sem aceite. */
+  accepted_by_member_id: string | null;
+  /** O aceite vale agora. */
+  consented: boolean;
+  /** O dado sai da Ferrazio: entrar numa cadeia exige o aceite. */
+  external: boolean;
+  /** O nome na tela. */
+  name: string;
+  /** Id do provedor (snowflake em texto). */
+  provider_id: string;
+}
+
+/** O `GET /v1/integrations/ai/providers`. */
+export interface AiProvidersDto {
+  /** Os provedores habilitados. */
+  items: AiProviderOptionDto[];
+}
+
 /** Onde o modelo entra. */
-export type AiPurposeDto = "attendance" | "assistant" | "lead_classification";
+export type AiPurposeDto = "attendance" | "assistant" | "lead_classification" | "chat" | "help";
 
 /** Os modelos de um uso, do mais barato ao mais caro. */
 export interface AiPurposeOptionsDto {
@@ -1651,6 +2115,27 @@ export interface AiPurposeOptionsDto {
   options: AiModelOptionDto[];
   /** O uso. */
   purpose: AiPurposeDto;
+}
+
+/**
+ * O preço novo por tipo de token: reais por 1 milhão, com o
+ * câmbio do ciclo do billing, a margem de segurança e a de lucro. O
+ * `price_per_100k_brl` ao lado continua, derivado dele (a saída / 10).
+ */
+export interface AiTokenPriceDto {
+  /** Reais por 1M de tokens de entrada lidos do cache. */
+  cached_input_brl_per_million: string;
+  /** O ciclo do câmbio. */
+  fx_cycle: string;
+  /** Reais por 1M de tokens de entrada fora do cache (decimal em texto). */
+  input_brl_per_million: string;
+  /** Reais por 1M de tokens de saída. */
+  output_brl_per_million: string;
+  /**
+   * O câmbio do ciclo ainda é provisório: o fechamento do mês acerta a
+   * diferença no saldo.
+   */
+  provisional: boolean;
 }
 
 /** O gasto de um agente no atendimento. */
@@ -1964,6 +2449,8 @@ export interface ApiKeyDto {
   key_prefix: string;
   /** RFC3339, ou `null` enquanto a chave nunca foi usada. */
   last_used_at: string | null;
+  /** `live` ou `test`. */
+  mode: ApiKeyModeDto;
   /** Rótulo humano dado na criação. */
   name: string;
   /**
@@ -1998,6 +2485,9 @@ export interface ApiKeyListDto {
    */
   max_creations_per_hour: number;
 }
+
+/** Modo de uma chave de API. */
+export type ApiKeyModeDto = "live" | "test";
 
 /**
  * Alcance de uma chave de API na árvore de organizações (emenda de
@@ -2041,6 +2531,74 @@ export interface ApiKeySessionDto {
   user_id: string;
 }
 
+/** Aplicativo criado, com o primeiro segredo. */
+export interface AppClientCreatedDto {
+  client: AppClientDto;
+  secret: AppClientIssuedSecretDto;
+}
+
+/** Resultado do desligamento. */
+export interface AppClientDisabledDto {
+  /** `false` quando já estava desligado. */
+  changed: boolean;
+  client: AppClientDto;
+  /** Sessões `fzat_` derrubadas agora. */
+  sessions_dropped: number;
+}
+
+/** Aplicativo da organização como o painel vê. */
+export interface AppClientDto {
+  /** `false` depois de desligado; religar é só pela operação. */
+  active: boolean;
+  /** Instalações ativas (só na própria organização, por ser privado). */
+  active_installations: number;
+  /** `fzc_` + 20 caracteres, sorteado na criação. */
+  client_id: string;
+  created_at: string;
+  description: string | null;
+  events_url: string | null;
+  logo_url: string | null;
+  name: string;
+  optional_scopes: string[];
+  redirect_uris: string[];
+  required_scopes: string[];
+  secrets: AppClientSecretDto[];
+  updated_at: string;
+  /** Sempre `private` no cadastro pela organização. */
+  visibility: string;
+  website_url: string | null;
+}
+
+/** Segredo recém-emitido: **mostrado uma vez**, guarde já. */
+export interface AppClientIssuedSecretDto {
+  client_id: string;
+  /** `fzcs_...`. Não há como ler de novo. */
+  secret: string;
+  /** Id do segredo (Snowflake, em string). */
+  secret_id: string;
+}
+
+/** Lista dos aplicativos da organização (no máximo 10 ativos, sem cursor). */
+export interface AppClientListDto {
+  items: AppClientDto[];
+}
+
+/** Metadados de um segredo do aplicativo; o segredo em si nunca volta. */
+export interface AppClientSecretDto {
+  created_at: string;
+  /** Quem emitiu (`user:<id>`, ou o operador). */
+  created_by: string;
+  /** Vencimento: o antigo passa a vencer 24 h depois do primeiro uso do novo. */
+  expires_at: string | null;
+  /** `null` enquanto o segredo nunca foi usado numa troca de token. */
+  first_used_at: string | null;
+  /** Id do segredo (Snowflake, em string). */
+  id: string;
+  /** Ainda autentica. */
+  live: boolean;
+  revoked_at: string | null;
+}
+
 /** Um aparelho do app. */
 export interface AppDeviceDto {
   /** Marca do app. */
@@ -2075,6 +2633,12 @@ export interface AppInstallationDto {
   installed_at: string;
   /** Usuário que aprovou por último. */
   installed_by: string;
+  /**
+   * Nome de exibição de quem aprovou por último; `null` quando a pessoa
+   * não existe mais e sempre em `GET /v1/oauth/installation`, em que o
+   * próprio aplicativo lê a instalação e não recebe nome de pessoa.
+   */
+  installed_by_name: string | null;
   /** Organização da instalação (Snowflake, em string). */
   organization_id: string;
   /** Ausente enquanto ativa. */
@@ -2082,7 +2646,7 @@ export interface AppInstallationDto {
   /** Escopos concedidos. */
   scopes: string[];
   /** `active` ou `revoked`. */
-  status: string;
+  status: AppInstallationStatus;
   /** Tenant da instalação (Snowflake, em string). */
   tenant_id: string;
   /** RFC 3339. */
@@ -2094,6 +2658,9 @@ export interface AppInstallationListDto {
   /** Instalações da organização. */
   items: AppInstallationDto[];
 }
+
+/** Situação da instalação do aplicativo: só documenta os valores, o fio é texto. */
+export type AppInstallationStatus = "active" | "revoked";
 
 /** Um escopo pedido, com o texto do catálogo. */
 export interface AppScopeDto {
@@ -3111,7 +3678,7 @@ export type BillingInstantMethod = "pix" | "boleto" | "card";
 export type BillingInvoiceCollection = "subscription" | "on_demand" | "pending";
 
 /** Tipo de linha da fatura: só documenta os valores, o fio é texto. */
-export type BillingInvoiceLineKind = "module" | "usage" | "carryover" | "overage" | "split_retention" | "wallet_payment" | "wallet_invoiced";
+export type BillingInvoiceLineKind = "module" | "usage" | "carryover" | "overage" | "split_retention" | "wallet_payment" | "wallet_invoiced" | "ai_fx_adjustment";
 
 /**
  * Meio do pagamento avulso de uma fatura. Só documenta os
@@ -3187,6 +3754,9 @@ export interface BillingPayerDto {
 /** Tipo de pessoa do pagador: só documenta os valores, o fio é texto. */
 export type BillingPersonType = "natural" | "legal";
 
+/** Situação da autorização de Pix Automático: só documenta os valores, o fio é texto. */
+export type BillingPixAutomaticStatus = "pending" | "active" | "cancelled";
+
 /**
  * Meio de uma compra que aceita o saldo pré-pago: só documenta os valores, o fio é texto.
  * Boleto só a partir de R$ 100 e com endereço do pagador.
@@ -3195,6 +3765,9 @@ export type BillingPurchaseMethod = "pix" | "boleto" | "card" | "wallet";
 
 /** Estado de uma compra, recarga ou licença: só documenta os valores, o fio é texto. */
 export type BillingPurchaseStatus = "pending" | "paid" | "expired" | "failed";
+
+/** Situação do pedido de proposta: só documenta os valores, o fio é texto. */
+export type BillingQuoteStatus = "open" | "answered" | "canceled";
 
 /**
  * Meio da compra de módulo: o boleto entra ao lado do Pix e do
@@ -3267,7 +3840,7 @@ export interface BillingWalletDto {
 }
 
 /** Tipo de movimento do saldo pré-pago: só documenta os valores, o fio é texto. */
-export type BillingWalletMovementKind = "top_up" | "spend" | "hold" | "release" | "refund" | "bonus" | "bonus_expiry" | "invoice_payment" | "bonus_revoke" | "invoiced" | "double_payment";
+export type BillingWalletMovementKind = "top_up" | "spend" | "hold" | "release" | "refund" | "bonus" | "bonus_expiry" | "invoice_payment" | "bonus_revoke" | "invoiced" | "double_payment" | "ai_fx_adjustment";
 
 /** O rótulo de um nível: `1 → "Rua"`, `2 → "Prateleira"`. */
 export interface BinLevelBody {
@@ -4847,7 +5420,7 @@ export interface CashOperatorDto {
 /** Leitura X ou redução Z para impressão. */
 export interface CashSessionPrintDto {
   /** `X` (turno aberto) ou `Z` (fechado). */
-  kind: string;
+  kind: CashSessionPrintKind;
   /** Por forma de pagamento. */
   methods: PosMethodRowDto[];
   /** Quando a impressão foi gerada (RFC 3339). */
@@ -4856,6 +5429,9 @@ export interface CashSessionPrintDto {
   /** Totais do grupo. */
   totals: PosTotalsDto;
 }
+
+/** Leitura X ou redução Z: só documenta os valores, o fio é texto. */
+export type CashSessionPrintKind = "X" | "Z";
 
 /** Critério de rateio do custo da ficha técnica: só documenta os valores, o fio é texto. */
 export type CatalogAllocationCriterion = "declared_share" | "market_value";
@@ -5199,6 +5775,9 @@ export interface CatalogItemMeasuresDto {
   width_mm: number | null;
 }
 
+/** Como o kit sai na nota fiscal. */
+export type CatalogKitInvoiceMode = "components" | "single";
+
 /** Ficha do produto para a loja e o marketplace. */
 export interface CatalogListingDto {
   /** Estado de conservação. */
@@ -5285,6 +5864,11 @@ export interface CatalogProductDto {
   is_active: boolean;
   /** false = o produto é um SERVIÇO: aparece na nota, não tem saldo. */
   is_stockable: boolean;
+  /**
+   * `standard` ou `kit`. A composição do kit fica em cada
+   * variante: `GET /v1/catalog/variants/{id}/kit`.
+   */
+  kind: CatalogProductKind;
   /** Ficha da loja virtual e do marketplace. */
   listing: CatalogListingDto;
   /** Fornecedor principal, pessoa do cadastro de pessoas. */
@@ -5304,6 +5888,9 @@ export interface CatalogProductDto {
   /** Quantas variantes o modelo tem hoje. >= 1 sempre (invariante C1). */
   variant_count: number;
 }
+
+/** O tipo do produto. */
+export type CatalogProductKind = "standard" | "kit";
 
 /** Página de `CatalogProductDto`, em ordem estável, com o cursor da próxima. */
 export interface CatalogProductPageDto {
@@ -6860,6 +7447,17 @@ export interface CheckoutAppearanceDto {
    * a página gera a paleta da marca e esta fica de reserva.
    */
   palette: CheckoutPalette;
+  /**
+   * A versão do motor de template que desenha esta escolha,
+   * `maior.menor`, sempre presente. A escolha gravada antes da versão lê
+   * `1.0`, o motor antigo.
+   */
+  template_version: string;
+  /**
+   * Os tokens de design, sempre presentes: o que não foi
+   * escolhido vem no padrão.
+   */
+  tokens: CheckoutAppearanceTokensDto;
 }
 
 /** A escolha do escopo da sessão, como o painel precisa ver. */
@@ -6870,7 +7468,57 @@ export interface CheckoutAppearanceSettingDto {
   own: CheckoutAppearanceDto | null;
   own_logo: CheckoutLogoDto | null;
   own_tracking: CheckoutTrackingDto | null;
+  /**
+   * A versão do motor que a cesta deste escopo usa: a de
+   * `effective`, ou `1.0` (o motor antigo) quando ninguém escolheu.
+   */
+  template_version: string;
 }
+
+/**
+ * Os tokens de design na escrita. Campo ausente, `null` ou
+ * vazio vale o padrão; palavra fora da lista é recusada.
+ */
+export interface CheckoutAppearanceTokensBody {
+  background?: CheckoutBackground | null;
+  button_radius?: CheckoutButtonRadius | null;
+  button_text?: CheckoutButtonText | null;
+  /**
+   * A imagem de capa: `https`, sem credencial, host público, até 2048
+   * caracteres. Ausente ou `null`: sem capa.
+   */
+  cover_image_url?: string | null;
+  spacing?: CheckoutSpacing | null;
+}
+
+/** Os tokens de design da página, todos em lista fechada. */
+export interface CheckoutAppearanceTokensDto {
+  /** `plain` (o padrão), `subtle` ou `brand`. */
+  background: CheckoutBackground;
+  /** `none`, `small`, `medium` (o padrão), `large` ou `pill`. */
+  button_radius: CheckoutButtonRadius;
+  /**
+   * `pay` (o padrão), `buy`, `confirm`, `donate` ou `subscribe`: a chave,
+   * e não o texto; a página traduz.
+   */
+  button_text: CheckoutButtonText;
+  /** A imagem de capa, `https` público, ou `null` para não ter capa. */
+  cover_image_url: string | null;
+  /** `compact`, `regular` (o padrão) ou `relaxed`. */
+  spacing: CheckoutSpacing;
+}
+
+/** Fundo da página: só documenta os valores, o fio é texto. */
+export type CheckoutBackground = "plain" | "subtle" | "brand";
+
+/** Raio do botão de pagar: só documenta os valores, o fio é texto. */
+export type CheckoutButtonRadius = "none" | "small" | "medium" | "large" | "pill";
+
+/**
+ * O texto do botão de pagar, em chave: a página traduz; só
+ * documenta os valores, o fio é texto.
+ */
+export type CheckoutButtonText = "pay" | "buy" | "confirm" | "donate" | "subscribe";
 
 /**
  * O cartão como a página anônima o entrega.
@@ -6938,6 +7586,17 @@ export type CheckoutCorners = "retos" | "suaves" | "redondos";
 /** Até quando o desconto da campanha vale: só documenta os valores, o fio é texto. */
 export type CheckoutCouponScope = "first_cycle" | "n_cycles" | "until_date" | "forever";
 
+/** Corpo de `POST /v1/checkout/publishable-keys`. */
+export interface CheckoutCreatePublishableKeyBody {
+  /**
+   * `live` (`pk_live_…`, abre cestas reais) ou `test` (`pk_test_…`, abre
+   * só cestas criadas pela chave de API `test_`).
+   */
+  mode: PublishableKeyMode;
+  /** Rótulo para o lojista reconhecer a chave (1 a 80 caracteres). */
+  name: string;
+}
+
 /** Criptomoeda da cobrança: só documenta os valores, o fio é texto. */
 export type CheckoutCryptoAsset = "XMR" | "BTC" | "LTC" | "DOGE";
 
@@ -6972,6 +7631,8 @@ export interface CheckoutDto {
    * título nasceu menor que a soma das linhas.
    */
   applied_coupon_discount: DecimalTextOrEmpty;
+  /** Para onde o botão "voltar à loja" leva quem desiste (vazio = nenhum). */
+  cancel_url: string;
   /** Categoria de lançamento do título (vazio = nenhuma). */
   category_id: string;
   /**
@@ -6985,6 +7646,13 @@ export interface CheckoutDto {
    *  (`CH4`).
    */
   charge_id: string;
+  /**
+   * O segredo da cesta para a sessão do SDK, `cs_` + 64 hex.
+   * 🚨 Vem **só na criação** (o banco guarda o hash); nas leituras, `null`.
+   * Vai para o front do integrador, que o troca pelo token com a chave
+   * publicável em `POST /v1/checkout/public/sessions`.
+   */
+  client_secret: string | null;
   /**
    * Instante em que a cesta virou documento (RFC3339; `null` = ainda não).
    *
@@ -7034,6 +7702,13 @@ export interface CheckoutDto {
   items: CheckoutItemDto[];
   /** Soma das linhas (decimal em texto), sem o plano. */
   items_total: DecimalText;
+  /**
+   * `false` = cesta de TESTE: criada por chave `test_`,
+   * pagamento simulado, nunca vira título, venda nem lançamento.
+   */
+  livemode: boolean;
+  /** Idioma da página: `pt-BR`, `en-US` ou `es-ES`. */
+  locale: string;
   /** Teto de parcelas da venda. Ausente = a cesta não limita. */
   max_installments: number | null;
   /** Operação do cartão: `auth_and_capture` ou `auth_only`. */
@@ -7097,6 +7772,10 @@ export interface CheckoutDto {
   /** Instante da revogação (RFC3339; `null` = no ar). */
   revoked_at: string | null;
   shipping: CheckoutShippingDto | null;
+  /** Termos congelados na cesta. `null` = sem termos. */
+  terms_id: string | null;
+  /** Versão dos termos congelada (0 quando sem termos). */
+  terms_version: number;
   /**
    * Token opaco publicado ao pagador.
    *
@@ -7365,8 +8044,65 @@ export interface CheckoutPaymentOfferDto {
 /** Desfecho da projeção da cesta em venda: só documenta os valores, o fio é texto. */
 export type CheckoutProjectionState = "pending" | "projected" | "skipped" | "failed";
 
+/** Uma chave publicável, sem o segredo. */
+export interface CheckoutPublishableKeyDto {
+  /** Criação (RFC3339). */
+  created_at: string;
+  /** Id (Snowflake decimal). */
+  id: string;
+  /** Os primeiros caracteres da chave, para o lojista reconhecê-la na tela. */
+  key_prefix: string;
+  /** `live` ou `test`. */
+  mode: PublishableKeyMode;
+  /** Rótulo. */
+  name: string;
+  /** Revogação (RFC3339). `null` = ativa. */
+  revoked_at: string | null;
+}
+
+/** As chaves publicáveis do tenant. */
+export interface CheckoutPublishableKeyListDto {
+  /** Da mais nova para a mais antiga, revogadas incluídas. */
+  keys: CheckoutPublishableKeyDto[];
+}
+
 /** Motivo da recusa do pagador, estável: renomear um é quebrar a tela de quem integrou. Todo desfecho de existência da cesta (token torto, inexistente, revogado, vencido) é o mesmo `basket_unavailable`. */
-export type CheckoutRefusalCode = "basket_unavailable" | "method_not_offered" | "payer_data_missing" | "payer_data_rejected" | "merchant_data_incomplete" | "bump_not_offered" | "card_required" | "card_declined" | "subscription_not_payable" | "duplicate_request" | "too_many_attempts" | "challenge_failed" | "consent_required" | "coupon_not_applicable" | "coupon_below_minimum" | "attempt_terms_changed" | "coupon_unavailable" | "subscription_unavailable" | "subscription_change_rejected" | "contact_change_rejected" | "scope_not_allowed" | "bot_check_failed" | "payment_unavailable" | "shipping_required" | "shipping_option_rejected" | "shipping_unavailable" | "installments_not_offered" | "subscription_already_active";
+export type CheckoutRefusalCode = "basket_unavailable" | "method_not_offered" | "payer_data_missing" | "payer_data_rejected" | "merchant_data_incomplete" | "bump_not_offered" | "card_required" | "card_declined" | "subscription_not_payable" | "duplicate_request" | "too_many_attempts" | "challenge_failed" | "consent_required" | "terms_not_accepted" | "coupon_not_applicable" | "coupon_below_minimum" | "attempt_terms_changed" | "coupon_unavailable" | "subscription_unavailable" | "subscription_change_rejected" | "contact_change_rejected" | "scope_not_allowed" | "bot_check_failed" | "payment_unavailable" | "shipping_required" | "shipping_option_rejected" | "shipping_unavailable" | "installments_not_offered" | "subscription_already_active";
+
+/** Corpo de `POST /v1/checkout/public/checkouts/{token}/return`. */
+export interface CheckoutReturnBody {
+  /** `paid` (só com a cesta paga) ou `canceled`. */
+  status: CheckoutReturnStatus;
+}
+
+/** A URL para onde a página manda o comprador. */
+export interface CheckoutReturnDto {
+  /**
+   * `return_url` (ou `cancel_url`) com `checkout_id`, `status`,
+   * `ts` e, havendo segredo de retorno, `sig` =
+   * hex(HMAC-SHA256(segredo, "<`checkout_id`>.<`status`>.<`ts`>")).
+   */
+  url: string;
+}
+
+/** Desfecho do retorno ao site do integrador. */
+export type CheckoutReturnStatus = "paid" | "canceled";
+
+/** Corpo de `POST /v1/checkout/public/sessions`. */
+export interface CheckoutSessionBody {
+  /** O `client_secret` que o backend do integrador recebeu ao criar a cesta. */
+  client_secret: string;
+  /** `pk_live_…` ou `pk_test_…`. */
+  publishable_key: string;
+}
+
+/** A sessão do SDK: o token da página e o modo. */
+export interface CheckoutSessionDto {
+  /** `false` = cesta de teste. */
+  livemode: boolean;
+  /** Token opaco da cesta: o mesmo de `GET /v1/checkout/public/checkouts/{token}`. */
+  token: string;
+}
 
 /**
  * O volume que a cesta despacha, como o **lojista** o declara.
@@ -7427,11 +8163,53 @@ export interface CheckoutShippingDto {
   width_mm: number;
 }
 
+/** Respiro da página: só documenta os valores, o fio é texto. */
+export type CheckoutSpacing = "compact" | "regular" | "relaxed";
+
 /** Ciclo de vida da cesta: só documenta os valores, o fio é texto. */
 export type CheckoutStatus = "open" | "consumed" | "revoked" | "expired";
 
 /** Recorte da lista de cestas: só documenta os valores, o fio é texto. */
 export type CheckoutStatusFilter = "all" | "open" | "consumed" | "revoked" | "expired" | "abandoned";
+
+/** Termos de compra do tenant, na versão vigente. */
+export interface CheckoutTermsDto {
+  /** Texto integral. */
+  body: string;
+  /** Criação (RFC3339). */
+  created_at: string;
+  /** Id (Snowflake decimal). */
+  id: string;
+  /** É o padrão do tenant. */
+  is_default: boolean;
+  /** Título. */
+  title: string;
+  /** Última versão (RFC3339). */
+  updated_at: string;
+  /**
+   * Versão vigente (começa em 1; cada edição soma 1). A cesta congela a
+   * versão da criação.
+   */
+  version: number;
+}
+
+/** Os termos ativos do tenant. */
+export interface CheckoutTermsListDto {
+  /** Os termos ativos (arquivados não aparecem). */
+  terms: CheckoutTermsDto[];
+}
+
+/** Os termos de compra como a página os mostra. */
+export interface CheckoutTermsViewDto {
+  /** Texto integral (texto puro; a página não interpreta HTML). */
+  body: string;
+  /** Id dos termos. */
+  id: string;
+  /** Título. */
+  title: string;
+  /** Versão congelada; é a que o pagamento devolve em `terms_accepted_version`. */
+  version: number;
+}
 
 /**
  * A medição da loja. Só os ids: quem monta o carregador é a
@@ -7443,6 +8221,9 @@ export interface CheckoutTrackingDto {
   /** O id do Meta Pixel, só dígitos. `null` = sem Pixel. */
   meta_pixel_id: string | null;
 }
+
+/** Evento do webhook direto do checkout. */
+export type CheckoutWebhookEvent = "checkout.created" | "checkout.submitted" | "checkout.paid" | "checkout.revoked" | "checkout.expired" | "checkout.abandoned";
 
 /** Página de cestas (envelope keyset). */
 export interface CheckoutsPageDto {
@@ -8822,6 +9603,50 @@ export interface ConfirmWhatsappMfaBody {
   code: string;
 }
 
+/** Uma conexão da organização com uma conta de fora. */
+export interface ConnectConnectionDto {
+  /** Quem conectou (id do usuário). Só registro: a conexão é da organização. */
+  connected_by_user_id: string;
+  /** Criação (RFC 3339, UTC). */
+  created_at: string;
+  /** O diretório (tenant do Entra) do titular; `null` quando não informado. */
+  directory_tenant_id: string | null;
+  /** O nome do titular no provedor. */
+  display_name: string;
+  /** O e-mail do titular; `null` quando o provedor não informa. */
+  email: string | null;
+  /** O id do titular no provedor. */
+  external_account_id: string;
+  /** Id da conexão (snowflake como string). */
+  id: string;
+  /** O código do último problema (`invalid_grant`...); `null` sem problema. */
+  last_error_code: string | null;
+  /** Última conferência com o provedor (RFC 3339, UTC); `null` se nunca. */
+  last_verified_at: string | null;
+  /** O provedor (`azure_devops`). */
+  provider: ConnectProvider;
+  /** Os escopos concedidos. */
+  scopes: string[];
+  /**
+   * `active` (funcionando), `reauth_required` (a autorização caiu: alguém
+   * precisa conectar de novo) ou `revoked` (desconectada).
+   */
+  status: ConnectConnectionStatus;
+  /** Última mudança (RFC 3339, UTC). */
+  updated_at: string;
+}
+
+/** Página de conexões + cursor. */
+export interface ConnectConnectionPageDto {
+  /** Conexões desta página, da mais recente para a mais antiga. */
+  items: ConnectConnectionDto[];
+  /** Cursor **opaco** da próxima página (vazio = última). */
+  next_page_token: string;
+}
+
+/** Situação da conexão: só documenta os valores, o fio é texto. */
+export type ConnectConnectionStatus = "active" | "reauth_required" | "revoked";
+
 /** Corpo da ligação de uma caixa por senha. */
 export interface ConnectMailboxBody {
   /** Endereço da caixa. */
@@ -8842,6 +9667,9 @@ export interface ConnectMailboxBody {
   /** Cofre onde mora a senha (ou senha de app) da caixa. */
   vault_id: string;
 }
+
+/** Provedor da conexão: só documenta os valores, o fio é texto. */
+export type ConnectProvider = "azure_devops";
 
 /** Uma conexão social do tenant. */
 export interface ConnectionDto {
@@ -9030,6 +9858,12 @@ export interface ConnectionsPageDto {
    * devolve o que recebeu e nunca o monta.
    */
   next_page_token: string;
+}
+
+/** O corpo do `POST /v1/integrations/ai/consents`. */
+export interface ConsentAiProviderBody {
+  /** Id do provedor externo (snowflake em texto). */
+  provider_id: string;
 }
 
 /** Quem está do outro lado, dentro de **um** provider. */
@@ -9784,6 +10618,14 @@ export interface CreateApiKeyBody {
    * `ttl_days` (expira às 12:00 UTC desse dia). Vazia → usa `ttl_days`.
    */
   expires_on?: string;
+  /**
+   * `live` (padrão, prefixo `fz_`) ou `test` (prefixo `test_`). A chave de teste só alcança `POST /v1/checkout/checkouts`
+   * (o portão da borda recusa o resto com `403 test_mode_not_supported`) e
+   * as cestas que ela cria nascem `livemode=false`: nada toca PSP, título,
+   * venda nem lançamento. Com `permissions` vazio, a chave de teste recebe o
+   * preset `["pay.checkout.create"]` em vez de herdar tudo do criador.
+   */
+  mode?: ApiKeyModeDto;
   /** Rótulo humano da chave (ex.: "Integração ERP externo"). */
   name: string;
   /** Até onde a chave vai a partir da organização ativa. */
@@ -9796,6 +10638,29 @@ export interface CreateApiKeyBody {
   permissions?: string[];
   /** TTL em dias (opcional; 0/ausente → default do serviço). */
   ttl_days?: number;
+}
+
+/**
+ * Corpo do cadastro. O `client_id` é sorteado pelo `iam`; dono e
+ * visibilidade vêm da sessão, nunca do corpo.
+ */
+export interface CreateAppClientBody {
+  /** Descrição curta. */
+  description?: string | null;
+  /** Endereço `https` que recebe os eventos (desinstalação etc.). */
+  events_url?: string | null;
+  /** Endereço `https` do logo. */
+  logo_url?: string | null;
+  /** Nome que a tela de consentimento mostra. */
+  name: string;
+  /** Escopos que a pessoa pode desmarcar no consentimento. */
+  optional_scopes?: string[];
+  /** Endereços de volta da autorização, comparados byte a byte (1 a 10). */
+  redirect_uris: string[];
+  /** Escopos que o aplicativo sempre pede. Só os que quem cadastra tem. */
+  required_scopes?: string[];
+  /** Site do aplicativo (`https`). */
+  website_url?: string | null;
 }
 
 /**
@@ -10164,6 +11029,12 @@ export interface CreateCheckoutBody {
    * lojista, e descobrir isso na frente de quem está pagando é tarde.
    */
   allowed_methods: CheckoutMethodName[];
+  /**
+   * Para onde o botão "voltar à loja" leva quem DESISTE da compra. Mesma regra do `return_url`: `https` e host coberto por domínio
+   * VERIFICADO do tenant; fora disso, 422 com `cancel_url`. Ausente = a
+   * página não mostra o botão. A página acrescenta `status`=canceled`.
+   */
+  cancel_url?: string | null;
   /** Categoria de lançamento do título que o pagamento cria. */
   category_id?: string | null;
   /**
@@ -10216,6 +11087,11 @@ export interface CreateCheckoutBody {
    * se o `plan_id` resolve - o gateway não tem regra de negócio, e uma segunda régua aqui divergiria da dele na primeira mudança.
    */
   items?: CreateCheckoutItemBody[];
+  /**
+   * Idioma da página: `pt-BR` (padrão), `en-US` ou `es-ES`.
+   * Fora do vocabulário é 422 com `locale`.
+   */
+  locale?: string | null;
   /**
    * Teto de parcelas do cartão nesta venda, de 1 a 16. Ausente =
    * a cesta não limita: valem o adquirente e a política de parcelas do
@@ -10288,6 +11164,12 @@ export interface CreateCheckoutBody {
   return_url?: string | null;
   shipping?: CheckoutShippingBody | null;
   /**
+   * Termos de compra: ausente = os termos PADRÃO do tenant (se
+   * houver); um id = aqueles termos; `""` = cesta sem termos. A versão
+   * vigente é CONGELADA na cesta.
+   */
+  terms_id?: string | null;
+  /**
    * Depósitos do `stock` de onde a venda desta cesta separa, em ordem de
    * prioridade: cada linha sai **inteira** do primeiro que tem saldo. Até
    * 10, sem repetição, todos ativos da organização da cesta (fora disso,
@@ -10335,6 +11217,16 @@ export interface CreateCheckoutItemBody {
    * a régua do total recusaria preço legítimo.
    */
   unit_price: string;
+}
+
+/** Corpo de `POST /v1/checkout/terms`. */
+export interface CreateCheckoutTermsBody {
+  /** Texto integral, texto puro (1 a 20 000 caracteres). */
+  body: string;
+  /** Vira o padrão do tenant (as cestas criadas sem `terms_id` o usam). */
+  is_default?: boolean;
+  /** Título (1 a 200 caracteres). */
+  title: string;
 }
 
 /** Corpo de criação de comentário. */
@@ -11040,6 +11932,7 @@ export interface CreateProductBody {
    */
   is_stockable?: boolean;
   item?: ItemBody | null;
+  kind?: CatalogProductKind | null;
   listing?: ListingBody | null;
   /** Fornecedor principal: a pessoa do cadastro de pessoas. */
   main_supplier_person_id?: string | null;
@@ -11717,6 +12610,19 @@ export interface CreateWarehouseBody {
    * Ausente ou vazio = não cadastrado.
    */
   postal_code?: string | null;
+}
+
+/** Corpo de `POST /v1/checkout/webhooks`. */
+export interface CreateWebhookEndpointBody {
+  /** Rótulo livre (até 200 caracteres). */
+  description?: string;
+  /** Os eventos que este destino recebe (1 a 6, sem repetição). */
+  events: CheckoutWebhookEvent[];
+  /**
+   * `https://…`, host público (IP privado, `localhost` e credencial na URL
+   * são recusados). Até 2048 caracteres.
+   */
+  url: string;
 }
 
 /** Corpo de `POST /v1/fiscal/xml-packages`. */
@@ -14014,6 +14920,12 @@ export interface FinancialSettingsDto {
   scope: string;
 }
 
+/** Corpo do fim de uma conexão. */
+export interface FinishConnectionBody {
+  /** O bilhete que a volta do provedor entregou em `?connect_ticket=`. */
+  ticket: string;
+}
+
 /**
  * Corpo da conclusão do login: o bilhete que a tela recebeu na volta do
  * provedor.
@@ -15163,6 +16075,17 @@ export interface FullOperationDto {
   transactions: OperationTransactionDto[];
 }
 
+/** Corpo de `POST /v1/catalog/products/{id}/kit/generate`. */
+export interface GenerateKitVariantsBody {
+  /**
+   * O `preview_digest` da prévia que a pessoa confirmou. Prévia velha
+   * (o catálogo mudou desde então) é `412`.
+   */
+  preview_digest: string;
+  /** A MESMA seleção mandada na prévia. */
+  selection: KitVariantsBody;
+}
+
 /**
  * Faturamento de uma venda.
  *
@@ -15606,8 +16529,7 @@ export type HelpdeskTicketStatus = "open" | "pending" | "resolved" | "closed";
 export interface HolderAccountDto {
   /** Id da conta de pagamento, quando aberta. */
   account_id: string | null;
-  /** `pending`, `active` ou `blocked`, quando há conta. */
-  account_status: string | null;
+  account_status: PayHolderAccountStatus | null;
   /**
    * `true` quando cobrança, saque, saldo e extrato já podem usar esta conta
    * (falta ainda a chave da empresa cadastrada nas credenciais).
@@ -15615,8 +16537,12 @@ export interface HolderAccountDto {
   active: boolean;
   /** Id da empresa no adquirente. */
   customer_id: string;
-  /** `pending`, `in_review`, `approved` ou `rejected`. */
-  kyc_status: string;
+  /** Motivo da recusa do KYC (#0000032), separado de `status_reason`. */
+  kyc_reason: string | null;
+  /** `pending`, `under_review`, `approved` ou `rejected`. */
+  kyc_status: PayHolderKycStatus;
+  /** O que o adquirente ainda pede para abrir a conta (#0000032). */
+  opening_missing: string[];
   /** Estado da abertura informado pelo adquirente. */
   opening_status: string | null;
   /** Código do adquirente (`ingot`). */
@@ -15778,6 +16704,22 @@ export type HooksDeliveryStatus = "pending" | "delivering" | "succeeded" | "fail
 
 /** Papel de uma chave na janela de assinatura: só documenta os valores, o fio é texto. */
 export type HooksSigningKeyRole = "future" | "current" | "previous";
+
+/** A cara da loja dona de um host verificado. */
+export interface HostConfigDto {
+  appearance: CheckoutAppearanceDto | null;
+  /** A ficha padrão (formulário salvo) do tenant. `null` = nenhuma. */
+  default_form: Record<string, unknown> | null;
+  /** O domínio verificado que cobriu o host. */
+  domain: string;
+  logo: CheckoutLogoDto | null;
+  /**
+   * A versão do motor de template, `maior.menor`: a de
+   * `appearance`, ou `1.0` (o motor antigo) quando o tenant não escolheu.
+   */
+  template_version: string;
+  tracking: CheckoutTrackingDto | null;
+}
 
 /** Uma ausência (atestado, licença, falta). */
 export interface HrAbsence {
@@ -22964,6 +23906,131 @@ export interface InstallmentQuoteDto {
   options: InstallmentOptionDto[];
 }
 
+/** Por que a conexão pede atenção (`AttentionKind`). Só documenta. */
+export type IntegrationAttentionKind = "reauth" | "expiring" | "failing" | "refused" | "delivery";
+
+/** O catálogo da central. */
+export interface IntegrationCatalogDto {
+  /** Os provedores visíveis. */
+  providers: IntegrationProviderDto[];
+}
+
+/** Área da central (`Category`). Só documenta; o fio é texto. */
+export type IntegrationCategory = "marketplace" | "fiscal" | "payments" | "messaging" | "shipping" | "email" | "accounts" | "ai" | "products" | "developers" | "servers";
+
+/** Como a organização conecta o provedor (`ConnectKind`). Só documenta. */
+export type IntegrationConnectKind = "oauth_redirect" | "link_by_id" | "form" | "upload" | "none";
+
+/** Uma conexão da organização. */
+export interface IntegrationConnectionDto {
+  /** A área da central. */
+  category: IntegrationCategory;
+  /** A conexão. */
+  connection: IntegrationSourceConnectionDto;
+  /** Id na central (snowflake como string). */
+  id: string;
+  /** A fonte (`marketplace`). */
+  source: string;
+  /** A última leitura da fonte falhou: o estado pode estar velho. */
+  stale: boolean;
+  /** Última leitura bem-sucedida da fonte (RFC 3339). */
+  synced_at: string | null;
+}
+
+/** Página de conexões, com o estado da leitura de cada fonte. */
+export interface IntegrationConnectionPageDto {
+  /** As conexões. */
+  items: IntegrationConnectionDto[];
+  /** Cursor da próxima página; vazio no fim. */
+  next_page_token: string;
+  /** O estado da leitura de cada fonte. */
+  sources: IntegrationSourceSyncDto[];
+}
+
+/** Estado único de uma conexão. Só documenta; o fio é texto. */
+export type IntegrationConnectionState = "connected" | "attention" | "paused" | "disconnected" | "not_configured" | "unavailable";
+
+/** Um provedor do catálogo, já com a camada do operador. */
+export interface IntegrationProviderDto {
+  /** Pode conectar daqui (configurado e não "em breve"). */
+  can_connect: boolean;
+  /** O domínio desliga a conexão. */
+  can_disconnect: boolean;
+  /** O domínio confere a conexão. */
+  can_verify: boolean;
+  /** A área da central. */
+  category: IntegrationCategory;
+  /** "Em breve": aparece sem botão de conectar. */
+  coming_soon: boolean;
+  /** O provedor está configurado neste ambiente. `false`: indisponível. */
+  configured: boolean;
+  /** Como se conecta: a tela escolhe a rota do domínio por aqui. */
+  connect_kind: IntegrationConnectKind;
+  /** Descrição curta; `null` quando ninguém escreveu. */
+  description: string | null;
+  /** Nome para a tela (pt-BR). */
+  display_name: string;
+  /** Chave estável `<fonte>.<provedor>` (`marketplace.mercadolivre`). */
+  key: string;
+  /** URL pública do logo; `null` usa o ícone da área. */
+  logo_url: string | null;
+  /** A organização pode ter mais de uma conexão deste provedor. */
+  multiple: boolean;
+  /** Módulo pago que a organização precisa para conectar; `null` = nenhum. */
+  required_module: string | null;
+  /** A fonte (`marketplace`), igual ao prefixo da chave. */
+  source: string;
+}
+
+/** Uma conexão como a fonte a traduz. Nunca leva segredo. */
+export interface IntegrationSourceConnectionDto {
+  attention: IntegrationAttentionKind | null;
+  /** Prazo (vencimento do certificado, do token) (RFC 3339). */
+  attention_deadline: string | null;
+  /** Desde quando pede atenção (RFC 3339). */
+  attention_since: string | null;
+  /** Quando foi conectada (RFC 3339). */
+  connected_at: string | null;
+  /** Validade da credencial (RFC 3339). */
+  expires_at: string | null;
+  /** Id da conexão na fonte (conta, certificado, destino). */
+  external_id: string;
+  /** Titular no provedor (conta, e-mail, CNPJ mascarado). Pode vir vazio. */
+  holder: string;
+  /** Rótulo para a tela. */
+  label: string;
+  /** Última vez que funcionou (RFC 3339). */
+  last_ok_at: string | null;
+  /** Chave do provedor. */
+  provider_key: string;
+  /**
+   * Código fechado do motivo (`reauth_required`, `certificate_expiring`);
+   * vazio quando conectada.
+   */
+  reason: string;
+  /** Os 4 últimos caracteres de uma credencial; `null` quando não se mostra. */
+  secret_hint: string | null;
+  /** O estado na língua da fonte (`reauth_required`, `tripped`). */
+  source_status: string;
+  /** O estado único. */
+  state: IntegrationConnectionState;
+}
+
+/** Como cada fonte foi lida. */
+export interface IntegrationSourceSyncDto {
+  /**
+   * Código fechado da última falha (`unavailable`, `deadline_exceeded`);
+   * vazio quando leu.
+   */
+  last_error: string;
+  /** A fonte. */
+  source: string;
+  /** A leitura falhou na última tentativa. */
+  stale: boolean;
+  /** Última leitura bem-sucedida (RFC 3339). */
+  synced_at: string | null;
+}
+
 /** Uma interação com o conteúdo publicado, com o estado da moderação. */
 export interface InteractionDto {
   /** O texto. */
@@ -23202,8 +24269,10 @@ export interface InvoiceLineDto {
    * `module` (mensalidade de um módulo), `usage` (faixa de uso),
    * `carryover` (saldo de uma fatura acumulada), `overage`
    * (excedente do plano), `split_retention` (o retido nas vendas, negativa),
-   * `wallet_payment` ("Pago com saldo", negativa) ou
-   * `wallet_invoiced` ("Consumo lançado na fatura").
+   * `wallet_payment` ("Pago com saldo", negativa),
+   * `wallet_invoiced` ("Consumo lançado na fatura") ou
+   * `ai_fx_adjustment` (diferença do câmbio da I.A. cobrada a menos no
+   * ciclo, acima de R$ 5,00; `key` = `AAAA-MM`).
    */
   kind: BillingInvoiceLineKind;
   /** Pacote de onde a contratação veio. Vazio = avulso. */
@@ -23445,6 +24514,144 @@ export interface ItemTaxResultDto {
   line: number;
   /** Tributos calculados, na ordem da cascata (IS antes de IBS/CBS). */
   tributes: TributeOutcomeDto[];
+}
+
+/** Um par eixo e valor da combinação. */
+export interface KitAttributeDto {
+  /** Eixo. */
+  attribute_id: string;
+  /** Valor do eixo. */
+  value_id: string;
+}
+
+/** Um componente do kit, como o cadastro manda. */
+export interface KitComponentBody {
+  /** Variante do componente. */
+  component_variant_id: string;
+  price_share?: DecimalText | null;
+  /** Quantidade por UMA unidade do kit, maior que zero. String decimal. */
+  quantity: DecimalText;
+}
+
+/** Um componente gravado. */
+export interface KitComponentDto {
+  /** Variante do componente. */
+  component_variant_id: string;
+  /** Nome do componente. */
+  name: string;
+  /** 0-based: a ordem da tela e das linhas filhas da venda. */
+  position: number;
+  price_share: DecimalText | null;
+  /** Produto do componente. */
+  product_id: string;
+  /** Por UMA unidade do kit. String decimal. */
+  quantity: DecimalText;
+  /** SKU do componente. */
+  sku: string;
+}
+
+/** A composição de uma variante de kit. */
+export interface KitDto {
+  /** Os componentes, na ordem. */
+  components: KitComponentDto[];
+  /** Como o kit sai na nota. */
+  invoice_mode: CatalogKitInvoiceMode;
+  /** A variante do kit. */
+  kit_variant_id: string;
+  /** O produto kit. */
+  product_id: string;
+  /** RFC 3339. `null` = nunca gravado. */
+  updated_at: string | null;
+  /** Sobe a cada gravação que muda algo. Vai no `expected_version`. */
+  version: number;
+}
+
+/**
+ * Um componente na seleção do gerador: fixo (`component_variant_id`, igual
+ * em todas as variantes do kit) ou variável (`product_id`, e cada variante
+ * escolhida dele gera uma variante do kit).
+ */
+export interface KitSelectionBody {
+  /** Componente fixo. Exclusivo com `product_id`. */
+  component_variant_id?: string | null;
+  price_share?: DecimalText | null;
+  /** Componente variável. Exclusivo com `component_variant_id`. */
+  product_id?: string | null;
+  /** Quantidade por UMA unidade do kit. String decimal. */
+  quantity: DecimalText;
+  /** Com `product_id`: as variantes escolhidas. Ausente = todas as ativas. */
+  variant_ids?: string[];
+}
+
+/** Uma variante de kit que usa o componente. */
+export interface KitUsageDto {
+  /** A variante do kit. */
+  kit_variant_id: string;
+  /** O produto kit. */
+  product_id: string;
+}
+
+/** Página dos kits que usam um componente. */
+export interface KitUsagePageDto {
+  /** Variantes de kit, pelo id. */
+  items: KitUsageDto[];
+  /** Vazio = última página. */
+  next_page_token: string;
+}
+
+/** Uma variante do kit na prévia. */
+export interface KitVariantPreviewDto {
+  /** A combinação dos eixos das variantes variáveis escolhidas. */
+  attributes: KitAttributeDto[];
+  /** A composição que a variante receberia. */
+  components: KitComponentDto[];
+  /**
+   * Preenchido quando a variante já existe: o gerador só troca a
+   * composição.
+   */
+  existing_variant_id: string | null;
+  /** Nome legível ("Luva M"). */
+  label: string;
+  /** SKU que a variante nova receberia. `null` quando ela já existe. */
+  sku: string | null;
+}
+
+/** Corpo da prévia: a seleção que monta as variantes do kit. */
+export interface KitVariantsBody {
+  /** De 1 a 20, na ordem da tela. */
+  components: KitSelectionBody[];
+  invoice_mode?: CatalogKitInvoiceMode | null;
+  /**
+   * Padrão do SKU derivado, como no `generate-variants`. Ausente =
+   * derivado do código do produto kit.
+   */
+  sku_pattern?: string | null;
+}
+
+/** Resultado do gerador. */
+export interface KitVariantsGeneratedDto {
+  /** As variantes do kit criadas por esta chamada. */
+  created: CatalogVariantDto[];
+  /** As composições gravadas, uma por variante da prévia. */
+  kits: KitDto[];
+  /** As que já existiam e tiveram a composição gravada. */
+  updated: number;
+}
+
+/** A prévia do gerador. Nada foi gravado. */
+export interface KitVariantsPreviewDto {
+  /** Quantas já existem no produto kit. */
+  already_existing: number;
+  /** Os eixos que o produto kit passa a variar, na ordem. */
+  axis_ids: string[];
+  /** Resumo da prévia. Vai no `generate`. */
+  preview_digest: string;
+  /** Combinações dos eixos sem variante escolhida que as atenda. */
+  skipped_conflicting: number;
+  /** Quantas variantes a seleção produz. */
+  total: number;
+  /** As variantes que a seleção produz. */
+  variants: KitVariantPreviewDto[];
 }
 
 /** Etiqueta do tenant. */
@@ -24045,7 +25252,7 @@ export interface LocalServerDto {
   /** Revogação. */
   revoked_at: string | null;
   /** `pending`, `active` ou `revoked`. */
-  status: string;
+  status: LocalServerStatus;
   /** Versão informada no pareamento. */
   version: string | null;
   /** Depósito da loja. */
@@ -24124,8 +25331,11 @@ export interface LocalServerItemResultDto {
   /** Pedido criado no hub. */
   order_id: string | null;
   /** `accepted`, `duplicate`, `refused` ou `retry`. */
-  status: string;
+  status: LocalServerItemStatus;
 }
+
+/** Desfecho de um item do lote: só documenta os valores, o fio é texto. */
+export type LocalServerItemStatus = "accepted" | "duplicate" | "refused" | "retry";
 
 /** Lista dos servidores da organização. */
 export interface LocalServerListDto {
@@ -24224,6 +25434,9 @@ export interface LocalServerSeriesDto {
   /** Série (501-889). */
   series: number;
 }
+
+/** Situação do servidor da loja: só documenta os valores, o fio é texto. */
+export type LocalServerStatus = "pending" | "active" | "revoked";
 
 /** Município do catálogo. */
 export interface LocationCityDto {
@@ -24390,10 +25603,13 @@ export interface LoginTenantOptionDto {
 /** Um contato da conta, mascarado, na verificação de entrada. */
 export interface LoginVerificationChannelDto {
   /** `whatsapp` ou `email`. */
-  channel: string;
+  channel: LoginVerificationChannelKind;
   /** Contato mascarado para a pessoa reconhecer. */
   masked: string;
 }
+
+/** Canal da verificação de entrada: só documenta os valores, o fio é texto. */
+export type LoginVerificationChannelKind = "whatsapp" | "email";
 
 /**
  * Resposta do login quando a entrada foge do padrão da conta (aparelho,
@@ -26016,6 +27232,26 @@ export interface MarketingFacet {
   value: string;
 }
 
+/** Um envio visto pelo formulário: quem mandou e o que mandou. */
+export interface MarketingFormSubmissionEntry {
+  /** O envio (a atribuição que o guarda). */
+  id: string;
+  /** O lead que o envio criou ou tocou. */
+  lead_id: string;
+  /** O nome do lead hoje. */
+  lead_name: string;
+  /** O envio, como a ficha do lead o mostra. */
+  submission: MarketingLeadFormSubmission;
+}
+
+/** Uma página dos envios de um formulário. */
+export interface MarketingFormSubmissionPage {
+  /** Do mais novo ao mais velho; só leads vivos. */
+  items: MarketingFormSubmissionEntry[];
+  /** Cursor da página seguinte; vazio na última. */
+  next_page_token: string;
+}
+
 /** O funil da organização. */
 export interface MarketingFunnel {
   /** De qual funil são as etapas. */
@@ -27609,8 +28845,41 @@ export interface MarketingLeadFormAnswer {
   values: string[];
 }
 
+/**
+ * A aparência do formulário: estrutura escolhida e identidade com
+ * trava de contraste. Campo vazio é o padrão.
+ */
+export interface MarketingLeadFormAppearance {
+  /**
+   * Cor da marca `#rrggbb`; vazio usa a da plataforma. O tom aplicado é
+   * ajustado até ter contraste AA com o fundo.
+   */
+  brand_color?: string;
+  /** `retos`, `suaves` (padrão) ou `redondos`. */
+  corners?: string;
+  /** `padrao`, `arredondada` ou `classica`. */
+  font?: string;
+  /** Esconde a barra de etapas do formulário personalizado. */
+  hide_progress?: boolean;
+  /** Texto de abertura, abaixo do título. */
+  intro?: string;
+  /** `cartao` (padrão) ou `duas_colunas`. */
+  layout?: string;
+  /** `auto` (segue o aparelho, padrão), `claro` ou `escuro`. */
+  mode?: string;
+  /** Texto da coluna ao lado (layout `duas_colunas`). */
+  side_text?: string;
+  /** Título da coluna ao lado (layout `duas_colunas`). */
+  side_title?: string;
+  /** Rótulo do botão de enviar; vazio é "Enviar". */
+  submit_label?: string;
+  /** Título da página; vazio usa o nome do formulário. */
+  title?: string;
+}
+
 /** A configuração do formulário. */
 export interface MarketingLeadFormConfig {
+  appearance?: MarketingLeadFormAppearance | null;
   /** Pede cidade. */
   ask_city?: boolean;
   /** Pede empresa. */
@@ -28270,6 +29539,8 @@ export interface MarketingPrivacyInput {
 
 /** O formulário como a página pública o desenha. */
 export interface MarketingPublicLeadForm {
+  /** A aparência da página, com os padrões preenchidos. */
+  appearance: MarketingLeadFormAppearance;
   /** Pede cidade. */
   ask_city: boolean;
   /** Pede empresa. */
@@ -30188,10 +31459,13 @@ export interface MarketplaceSettlementResidueDto {
   /** Repasse que deixou o resíduo. */
   settlement_id: string;
   /** `open` ou `written_off`. */
-  status: string;
+  status: MarketplaceSettlementResidueStatus;
   /** Baixa no financeiro; vazio enquanto `open`. */
   write_off_id: string | null;
 }
+
+/** Situação do resíduo do repasse: só documenta os valores, o fio é texto. */
+export type MarketplaceSettlementResidueStatus = "open" | "written_off";
 
 /** Estado do repasse: só documenta os valores, o fio é texto. */
 export type MarketplaceSettlementStatus = "pending" | "released" | "paid" | "refunded" | "disputed" | "other";
@@ -31877,10 +33151,13 @@ export interface MfaChannelResponse {
   /** Segundos que restam ao desafio (o prazo não renova na troca). */
   expires_in: number;
   /** Método que o desafio passa a esperar. */
-  method: string;
+  method: MfaLoginMethod;
   /** Envios que ainda restam. */
   sends_left: number;
 }
+
+/** Segundo fator aceito no login: só documenta os valores, o fio é texto. */
+export type MfaLoginMethod = "totp" | "whatsapp" | "passkey";
 
 /** Um método do "Tentar de outra forma" no 2FA do login. */
 export interface MfaMethodOptionDto {
@@ -31895,7 +33172,7 @@ export interface MfaMethodOptionDto {
    */
   destination: string | null;
   /** `totp`, `whatsapp` ou `passkey`. E-mail não é segundo fator. */
-  method: string;
+  method: MfaLoginMethod;
 }
 
 /** Métodos do desafio de MFA (`POST /v1/auth/mfa/methods`). */
@@ -32243,7 +33520,7 @@ export interface MunicipalAgreementDto {
   /** Permite aproveitamento de créditos: `yes` | `no` | `undefined`. */
   credit_use: string;
   /** Tipo do convênio: `full` | `simplified` | `unknown` (código fora do contrato). */
-  kind: string;
+  kind: MunicipalAgreementKind;
   /** Usa a apuração nacional: `yes` | `no` | `undefined`. */
   national_assessment: string;
   /** Usa o ambiente de dados nacional: `yes` | `no` | `undefined`. */
@@ -32254,13 +33531,19 @@ export interface MunicipalAgreementDto {
   rfb_default_issuance: string;
 }
 
+/** Tipo do convênio do município: só documenta os valores, o fio é texto. */
+export type MunicipalAgreementKind = "full" | "simplified" | "unknown";
+
+/** Se o ADN publica o convênio: só documenta os valores, o fio é texto. */
+export type MunicipalAgreementStatus = "found" | "missing";
+
 /** Parâmetros municipais da NFS-e Nacional (consulta informativa ao ADN). */
 export interface MunicipalParametersDto {
   agreement: MunicipalAgreementDto | null;
   /** Mensagem do ADN quando `missing` (vazio nos demais casos). */
   agreement_message: string;
   /** `found` | `missing` (município sem convênio publicado no ADN). */
-  agreement_status: string;
+  agreement_status: MunicipalAgreementStatus;
   /** Competência consultada `AAAA-MM-DD`. */
   competence: string;
   /** Código IBGE consultado. */
@@ -32270,8 +33553,11 @@ export interface MunicipalParametersDto {
   /** Mensagem do ADN quando `missing` (vazio nos demais casos). */
   rates_message: string;
   /** `not_requested` (sem NBS) | `found` | `missing`. */
-  rates_status: string;
+  rates_status: MunicipalRatesStatus;
 }
+
+/** Se o ADN publica a alíquota do serviço: só documenta os valores, o fio é texto. */
+export type MunicipalRatesStatus = "not_requested" | "found" | "missing";
 
 /** Alíquota do serviço no município, como o ADN informa. */
 export interface MunicipalServiceRateDto {
@@ -33353,8 +34639,11 @@ export interface OAuthTokenDto {
   /** Tenant da instalação (Snowflake, em string). */
   tenant_id: string;
   /** Sempre `Bearer`. */
-  token_type: string;
+  token_type: OAuthTokenType;
 }
+
+/** Tipo do token (RFC 6749): só documenta o valor, o fio é texto. */
+export type OAuthTokenType = "Bearer";
 
 /** Abertura do turno. */
 export interface OpenCashSessionBody {
@@ -33767,7 +35056,7 @@ export interface PartnerInstallationDto {
   /** Escopos concedidos. */
   scopes: string[];
   /** `active` ou `revoked`. */
-  status: string;
+  status: AppInstallationStatus;
 }
 
 /** Modulo ligado na organizacao, patrocinado pelo tenant do parceiro. */
@@ -33776,13 +35065,16 @@ export interface PartnerModuleDto {
   module_key: string;
   /** Tenant que patrocina (o do parceiro). */
   sponsor_tenant_id: string;
-  /** `active`, `suspended` ou `canceled`. */
-  status: string;
+  /** `active` ou `suspended`. */
+  status: PartnerModuleStatus;
   /** Inicio da vigencia, RFC 3339. */
   valid_from: string;
   /** Fim da vigencia, RFC 3339; `null` sem fim. */
   valid_until: string | null;
 }
+
+/** Situação do módulo na organização: só documenta os valores, o fio é texto. */
+export type PartnerModuleStatus = "active" | "suspended";
 
 /** Modulos da organizacao depois da concessao. */
 export interface PartnerModulesDto {
@@ -33868,8 +35160,11 @@ export interface PartnerTokenDto {
   /** Tenant (Snowflake, em string). */
   tenant_id: string;
   /** Sempre `Bearer`. */
-  token_type: string;
+  token_type: OAuthTokenType;
 }
+
+/** Canal da verificação: só documenta os valores, o fio é texto. */
+export type PartnerVerificationChannel = "email" | "sms" | "whatsapp";
 
 /** Resultado da conferencia. */
 export interface PartnerVerificationCheckedDto {
@@ -33882,7 +35177,7 @@ export interface PartnerVerificationCheckedDto {
 /** Verificacao enviada (`202`). */
 export interface PartnerVerificationSentDto {
   /** Canal usado. */
-  channel: string;
+  channel: PartnerVerificationChannel;
   /** Segundos de validade do codigo (600). */
   expires_in: number;
   /** Verificacao (Snowflake, em string). */
@@ -34245,6 +35540,12 @@ export type PayFiscalPeriodStatus = "open" | "closed";
 /** Estado do bem do imobilizado: só documenta os valores, o fio é texto. */
 export type PayFixedAssetStatus = "active" | "disposed";
 
+/** Situação da conta no adquirente: só documenta os valores, o fio é texto. */
+export type PayHolderAccountStatus = "pending_kyc" | "active" | "blocked" | "closed";
+
+/** Análise do cadastro (KYC) no adquirente: só documenta os valores, o fio é texto. */
+export type PayHolderKycStatus = "pending" | "under_review" | "approved" | "rejected";
+
 /** Intervalo entre parcelas de um parcelamento: só documenta os valores, o fio é texto. */
 export type PayInstallmentInterval = "monthly" | "biweekly" | "weekly";
 
@@ -34315,7 +35616,7 @@ export type PayPayableStatus = "open" | "partial" | "paid" | "overdue" | "cancel
 export type PayPaymentLinkStatus = "active" | "paid" | "expired" | "revoked" | "closed";
 
 /** Por que uma carteira não saca: só documenta os valores, o fio é texto. */
-export type PayPayoutBlockedCode = "acquirer_unavailable" | "acquirer_no_platform_payout" | "sub_account_inactive" | "sub_account_missing";
+export type PayPayoutBlockedCode = "acquirer_unavailable" | "acquirer_no_platform_payout" | "sub_account_inactive" | "sub_account_missing" | "holder_document_missing";
 
 /** Estado de uma perna do saque: só documenta os valores, o fio é texto. */
 export type PayPayoutLegStatus = "reserved" | "submitted" | "awaiting_transfer" | "paid" | "failed" | "stuck" | "canceled";
@@ -34324,7 +35625,7 @@ export type PayPayoutLegStatus = "reserved" | "submitted" | "awaiting_transfer" 
 export type PayPayoutRefusal = "invalid_amount" | "insufficient" | "pinned_unavailable";
 
 /** Rota do saque: só documenta os valores, o fio é texto. */
-export type PayPayoutRoute = "connected_account" | "platform_account" | "pooled";
+export type PayPayoutRoute = "connected_account" | "platform_account" | "pooled" | "operator_pix";
 
 /** Estado do saque: só documenta os valores, o fio é texto. */
 export type PayPayoutStatus = "processing" | "completed" | "partially_failed" | "failed";
@@ -34412,6 +35713,13 @@ export interface PayPublicCheckoutBody {
    */
   method: CheckoutMethodName;
   payer?: PayerRegistrationBody | null;
+  pow?: PowSolutionBody | null;
+  /**
+   * Versão dos termos que o pagador aceitou. OBRIGATÓRIA quando a
+   * vista traz `terms`, e tem de ser a `terms.version` dela: ausente ou
+   * outra versão = 422 `terms_not_accepted`. Sem termos na cesta, ignorada.
+   */
+  terms_accepted_version?: number | null;
 }
 
 /**
@@ -34867,7 +36175,7 @@ export interface PayoutLegDto {
   provider_id: string;
   /** Nome do adquirente. */
   provider_name: string;
-  /** `connected_account`, `platform_account` ou `pooled`. */
+  /** `connected_account`, `platform_account`, `pooled` ou `operator_pix`. */
   route: PayPayoutRoute;
   /**
    * `reserved`, `submitted`, `awaiting_transfer`, `paid`, `failed`,
@@ -35315,7 +36623,7 @@ export interface PersonLink {
   /** O membro (pessoa física ou jurídica do cadastro). */
   member_person_id: string;
   /** `individual` ou `legal`. */
-  member_type: string;
+  member_type: PersonLinkMemberType;
   /** Observação livre, ausente quando vazia. */
   note: string | null;
   /** Papel do membro na empresa. */
@@ -35353,6 +36661,9 @@ export interface PersonLinkList {
   /** Os vínculos, com a pessoa como empresa ou como membro. */
   items: PersonLink[];
 }
+
+/** Tipo da pessoa do membro: só documenta os valores, o fio é texto. */
+export type PersonLinkMemberType = "individual" | "legal";
 
 /** Papel criado pelo tenant. */
 export interface PersonLinkRole {
@@ -35649,8 +36960,7 @@ export interface PixAutomaticStatusDto {
   mandate_id: string | null;
   /** O adquirente da Ferrazio oferece o meio. */
   offered: boolean;
-  /** `pending` | `active` | `cancelled`; `null` sem autorização. */
-  status: string | null;
+  status: BillingPixAutomaticStatus | null;
 }
 
 /** Body de `POST /v1/persons/{person_id}/pix-keys`. */
@@ -36183,7 +37493,7 @@ export interface PosMethodRowDto {
   /** Troco entregue. */
   change_amount: DecimalText;
   /** Forma de pagamento. */
-  method: string;
+  method: SalesCounterPaymentMethod;
   /** Pagamentos. */
   payments_count: number;
 }
@@ -37687,6 +38997,11 @@ export interface PublicCheckoutDto {
    * se paga sem marcar nada. Some da vista depois que a cesta é paga.
    */
   bumps: PublicCheckoutBumpDto[];
+  /**
+   * Para onde o botão "voltar à loja" leva quem desiste (vazio = a página não mostra o botão). A página acrescenta
+   * `status`=canceled`.
+   */
+  cancel_url: string;
   card_authentication: CardChallengeDto | null;
   /**
    * Criptomoedas que o pagador pode escolher em `crypto`, na
@@ -37717,6 +39032,13 @@ export interface PublicCheckoutDto {
   items: PublicCheckoutItemDto[];
   /** Soma das linhas (decimal em texto). */
   items_total: DecimalText;
+  /**
+   * `false` = cesta de TESTE: a página mostra a faixa "modo
+   * de teste", e o pagamento é simulado (cartões `tok_test_*`).
+   */
+  livemode: boolean;
+  /** Idioma da página: `pt-BR`, `en-US` ou `es-ES`. */
+  locale: string;
   logo: CheckoutLogoDto | null;
   /**
    * Teto de parcelas declarado pelo lojista. As opções vêm de
@@ -37752,7 +39074,10 @@ export interface PublicCheckoutDto {
    * título, com itens, cupom, frete e cadastro já fechados.
    */
   reopened: boolean;
-  /** Para onde a tela manda o pagador depois de pagar (vazio = nenhum). */
+  /**
+   * Para onde a tela manda o pagador depois de pagar (vazio = nenhum). A
+   * página acrescenta `status`=paid`.
+   */
   return_url: string;
   shipping: PublicShippingDto | null;
   /**
@@ -37762,7 +39087,22 @@ export interface PublicCheckoutDto {
    * de token inexistente.
    */
   status: PublicCheckoutStatus;
+  /**
+   * A versão do motor de template que desenha a página,
+   * `maior.menor`: a de `appearance`, ou `1.0` (o motor antigo) quando
+   * ninguém escolheu. Como `appearance`, só a leitura da cesta preenche;
+   * `null` na resposta do pagamento.
+   */
+  template_version: string | null;
+  terms: CheckoutTermsViewDto | null;
   tracking: CheckoutTrackingDto | null;
+  /**
+   * Domínios VERIFICADOS do tenant da cesta (até 20),
+   * pode embutir a cesta (`/e/<token>`) e de quem a página aceita
+   * `postMessage`. Domínio pendente e domínio de outro tenant nunca
+   * aparecem. Vazio na resposta do pagamento (só a leitura preenche).
+   */
+  trusted_domains: string[];
 }
 
 /** Instrumento de pagamento, como o **pagador anônimo** o vê. */
@@ -38088,6 +39428,17 @@ export interface PublishCheckoutBody {
   warehouse_code?: string | null;
 }
 
+/** A chave recém-criada, com o valor INTEIRO (única vez). */
+export interface PublishableKeyCreatedDto {
+  /** O registro. */
+  key: CheckoutPublishableKeyDto;
+  /**
+   * `pk_live_…` ou `pk_test_…`. Vai no front do integrador (não é segredo
+   * de servidor), mas só sai aqui: o serviço guarda o hash.
+   */
+  publishable_key: string;
+}
+
 /** Uma chave publicável, como a borda a mostra. */
 export interface PublishableKeyDto {
   /** RFC3339: criação. */
@@ -38118,6 +39469,9 @@ export interface PublishableKeyListDto {
   /** As chaves da organização ativa, as revogadas inclusive. */
   keys: PublishableKeyDto[];
 }
+
+/** Modo de uma chave publicável. */
+export type PublishableKeyMode = "live" | "test";
 
 /** Modo de uma chave publicável. */
 export type PublishableKeyModeDto = "test" | "live";
@@ -38552,7 +39906,7 @@ export interface QuoteRequestDto {
   /** Plano pedido. */
   plan_key: string;
   /** `open`, `answered` ou `canceled`. */
-  status: string;
+  status: BillingQuoteStatus;
 }
 
 /** O pedido de cotação. */
@@ -38961,7 +40315,7 @@ export interface ReconciliationMethodDto {
   /** Esperado pelo sistema. */
   expected: DecimalText;
   /** Forma de pagamento. */
-  method: string;
+  method: SalesCounterPaymentMethod;
 }
 
 /** Página da conferência. */
@@ -40276,6 +41630,25 @@ export interface ReturnLineBody {
   quantity: string;
 }
 
+/** O segredo recém-gerado (única vez). */
+export interface ReturnSecretRotatedDto {
+  /** Quando girou (RFC3339). */
+  rotated_at: string;
+  /**
+   * `rs_` + 64 hex. Guardar no backend do integrador: é a chave do
+   * HMAC-SHA256 de `sig`. O anterior deixa de valer na hora.
+   */
+  secret: string;
+}
+
+/** Se o tenant tem segredo de retorno. */
+export interface ReturnSecretStatusDto {
+  /** `false` = a `return_url` sai sem `sig`. */
+  configured: boolean;
+  /** Último giro (RFC3339). `null` quando não há segredo. */
+  rotated_at: string | null;
+}
+
 /**
  * Corpo do estorno de movimento.
  *
@@ -40520,12 +41893,10 @@ export interface SalesCashFinanceIssueDto {
   currency: string | null;
   /** Id da linha (`dead`) ou do turno (`no_config`). */
   id: string;
-  /** Tipo da linha; `null` no `no_config`. */
-  kind: string | null;
+  kind: SalesCashFinanceIssueKind | null;
   /** Ultimo erro do `pay`. */
   last_error: string | null;
-  /** Forma de pagamento, quando se aplica. */
-  method: string | null;
+  method: SalesCounterPaymentMethod | null;
   /** `dead` ou `no_config`. */
   reason: SalesCashFinanceIssueReason;
   /** Turno de caixa da pendencia. */
@@ -40533,6 +41904,9 @@ export interface SalesCashFinanceIssueDto {
   /** Terminal (caixa) em que o turno foi aberto. */
   terminal_id: string;
 }
+
+/** Tipo do lançamento do caixa no financeiro: só documenta os valores, o fio é texto. */
+export type SalesCashFinanceIssueKind = "sale" | "supply" | "withdrawal" | "float" | "shortage" | "overage" | "closing";
 
 /** Uma pagina de pendencias. */
 export interface SalesCashFinanceIssuePageDto {
@@ -40551,7 +41925,7 @@ export interface SalesCashMethodDto {
   difference: DecimalText | null;
   expected: DecimalText | null;
   /** `cash`, `pix`, `debit_card`, `credit_card` ou `other`. */
-  method: string;
+  method: SalesCounterPaymentMethod;
   sales_amount: DecimalText | null;
   /** Quantidade de vendas nesta forma. */
   sales_count: number;
@@ -43093,6 +44467,22 @@ export interface SetAcquisitionBody {
   tax_credit_mode?: StockTaxCreditMode | null;
 }
 
+/** O corpo do `PUT /v1/integrations/ai/chain`. */
+export interface SetAiChainBody {
+  /**
+   * O agente do Chat I.A., só no uso `attendance`. Ausente = a cadeia da
+   * organização.
+   */
+  agent_id?: string | null;
+  /**
+   * Até 3 modelos, em ordem, sem repetir. Vazia apaga a cadeia e volta
+   * à de cima (organização ou padrão da Ferrazio).
+   */
+  model_ids: string[];
+  /** O uso. */
+  purpose: AiPurposeDto;
+}
+
 /** Corpo de `Set…Allocations` - substitui o plano inteiro (replace-whole-set). */
 export interface SetAllocationsBody {
   /** Base do rateio: `"percent"` (Σ=100) ou `"amount"` (Σ=valor do título). */
@@ -43134,6 +44524,13 @@ export interface SetCheckoutAppearanceBody {
   mode?: CheckoutMode | null;
   /** `floresta`, `oceano`, `ameixa`, `ambar` ou `grafite`. */
   palette: CheckoutPalette;
+  /**
+   * A versão do motor de template: `1.0` ou `1.1`. Ausente
+   * ou `null`: mantém a da escolha já gravada e, na primeira gravação, usa
+   * a atual. Versão desconhecida é recusada (422).
+   */
+  template_version?: string | null;
+  tokens?: CheckoutAppearanceTokensBody | null;
 }
 
 /** Corpo de `PUT /v1/checkout/appearance/logo`. */
@@ -43374,6 +44771,18 @@ export interface SetInstallmentPolicyBody {
   organization_id?: string | null;
   /** A política. */
   policy: InstallmentPolicyDto;
+}
+
+/** Corpo de `PUT /v1/catalog/variants/{id}/kit`. */
+export interface SetKitBody {
+  /** De 1 a 20, na ordem da tela. */
+  components: KitComponentBody[];
+  /**
+   * A `version` lida no `GET` (0 = kit ainda sem composição). Versão velha
+   * é `412`.
+   */
+  expected_version?: number;
+  invoice_mode?: CatalogKitInvoiceMode | null;
 }
 
 /** Corpo do formulário personalizado de um lote. */
@@ -46972,6 +48381,20 @@ export interface StartChunkedUploadBody {
   visibility?: string | null;
 }
 
+/** Corpo do começo de uma conexão. */
+export interface StartConnectionBody {
+  /** O provedor. Hoje só `azure_devops`. */
+  provider: ConnectProvider;
+}
+
+/** Para onde mandar a pessoa. */
+export interface StartConnectionDto {
+  /** A URL de autorização do provedor. A tela abre esta URL no navegador. */
+  authorization_url: string;
+  /** Até quando o login vale (RFC 3339, UTC; 10 minutos). */
+  expires_at: string;
+}
+
 /** Corpo de abrir o login pelo navegador da casa para uma conexão. */
 export interface StartConnectionInstagramLoginBody {
   /**
@@ -49365,7 +50788,7 @@ export interface StoreDiscrepancyDto {
   /** Id (cursor). */
   id: string;
   /** `daily_totals` | `operator_permission`. */
-  kind: string;
+  kind: StoreDiscrepancyKind;
   /** Operador (so na permissao). */
   operator_member_id: string | null;
   /** Dia (`AAAA-MM-DD`) ou id do item do lote. */
@@ -49373,11 +50796,14 @@ export interface StoreDiscrepancyDto {
   /** Servidor da loja. */
   server_id: string;
   /** `open` | `resolved`. */
-  status: string;
+  status: StoreDiscrepancyStatus;
   store: DiscrepancyTotalsDto | null;
   /** Ultima mudanca (RFC 3339). */
   updated_at: string;
 }
+
+/** O que a conciliação da loja achou: só documenta os valores, o fio é texto. */
+export type StoreDiscrepancyKind = "daily_totals" | "operator_permission";
 
 /** Pagina das pendencias. */
 export interface StoreDiscrepancyPageDto {
@@ -49386,6 +50812,9 @@ export interface StoreDiscrepancyPageDto {
   /** Cursor da proxima pagina; vazio = fim. */
   next_page_token: string;
 }
+
+/** Situação da pendência da loja: só documenta os valores, o fio é texto. */
+export type StoreDiscrepancyStatus = "open" | "resolved";
 
 /**
  * Uma cesta **paga** cuja projeção em venda esgotou o orçamento.
@@ -50457,6 +51886,15 @@ export interface TitleSummaryDto {
   open: TitleOpenTotalDto[];
 }
 
+/**
+ * Resposta `200` de `GET /v1/checkout/public/tls-allow`. O Caddy só olha o
+ * status; o corpo existe para a spec tipar a resposta.
+ */
+export interface TlsAllowDto {
+  /** Sempre `true`: a recusa é `404`. */
+  allowed: boolean;
+}
+
 /** O que o cliente manda para recarregar o saldo. */
 export interface TopUpWalletBody {
   /**
@@ -50684,6 +52122,29 @@ export interface UnitPriceDto {
 }
 
 /**
+ * Ajuste parcial. Campo ausente fica como está; `null` em `description`,
+ * `logo_url`, `website_url` e `events_url` limpa. Listas vêm inteiras.
+ */
+export interface UpdateAppClientBody {
+  /** Nova descrição; `null` tira. */
+  description?: string | null;
+  /** Novo endereço de eventos; `null` tira. */
+  events_url?: string | null;
+  /** Novo logo; `null` tira. */
+  logo_url?: string | null;
+  /** Novo nome. */
+  name?: string | null;
+  /** Lista nova e inteira dos escopos opcionais. */
+  optional_scopes?: string[] | null;
+  /** Lista nova e inteira de endereços de volta. */
+  redirect_uris?: string[] | null;
+  /** Lista nova e inteira dos escopos obrigatórios. */
+  required_scopes?: string[] | null;
+  /** Novo site; `null` tira. */
+  website_url?: string | null;
+}
+
+/**
  * Corpo de **edição** de Fluxo de Aprovação (MA16).
  *
  * Todo campo é opcional: ausente = não mexe. Recriar era a única saída para
@@ -50881,6 +52342,14 @@ export interface UpdateChargeTermsTemplateBody {
 export interface UpdateChartAccountBody {
   /** Novo nome de exibição da conta contábil. */
   name?: string | null;
+}
+
+/** Corpo de `PUT /v1/checkout/terms/{id}`: gera a versão seguinte. */
+export interface UpdateCheckoutTermsBody {
+  /** Texto integral (1 a 20 000 caracteres). */
+  body: string;
+  /** Título (1 a 200 caracteres). */
+  title: string;
 }
 
 /** Corpo da troca de nome, limite e ordem (`PUT /v1/catalog/collections/{id}`). */
@@ -52379,6 +53848,19 @@ export interface VaultsPage {
   vaults: VaultSummary[];
 }
 
+/** Resultado da conferência. */
+export interface VerifyConnectionDto {
+  /** A conexão depois da conferência. */
+  connection: ConnectConnectionDto;
+  /** `true` quando o provedor aceitou a conexão. */
+  ok: boolean;
+  /**
+   * O código do problema quando `ok` é `false` (`provider_refused` com a
+   * conexão ainda ativa, ou o código da autorização perdida); `null` quando `ok`.
+   */
+  problem: string | null;
+}
+
 /** O código que o pagador recebeu no canal cadastrado. */
 export interface VerifyIdentityBody {
   /**
@@ -53493,7 +54975,10 @@ export interface WalletEntryDto {
    * `invoice_payment` (o saldo pagou uma fatura inteira) |
    * `bonus_revoke` (o resto de um bônus estornado pela Ferrazio saiu do
    * saldo; o que já foi gasto fica gasto) | `invoiced` (o
-   * consumo foi lançado na fatura e o saldo voltou a zero).
+   * consumo foi lançado na fatura e o saldo voltou a zero) |
+   * `double_payment` (pagamento em dobro devolvido ao saldo) |
+   * `ai_fx_adjustment` (a I.A. cobrou a mais no ciclo pelo câmbio
+   * provisório e a diferença voltou ao saldo no fechamento).
    */
   kind: BillingWalletMovementKind;
   /** A compra de pacotes de leads, quando `kind = spend`. */
@@ -53788,6 +55273,37 @@ export interface WebhookDeliveryDto {
   subscription_id: string;
   /** Última alteração da entrega (RFC3339). */
   updated_at: string;
+}
+
+/** O destino recém-criado, com o segredo (única vez). */
+export interface WebhookEndpointCreatedDto {
+  /** O registro. */
+  endpoint: WebhookEndpointDto;
+  /**
+   * `whsec_` + 64 hex. Chave do HMAC-SHA256 do cabeçalho
+   * `Ferrazio-Signature: t=<unix>,v1=<hex(hmac(secret, "<t>.<corpo>"))>`.
+   */
+  secret: string;
+}
+
+/** Um destino de webhook, sem o segredo. */
+export interface WebhookEndpointDto {
+  /** Criação (RFC3339). */
+  created_at: string;
+  /** Rótulo. */
+  description: string;
+  /** Eventos assinados. */
+  events: CheckoutWebhookEvent[];
+  /** Id (Snowflake decimal). */
+  id: string;
+  /** URL de entrega. */
+  url: string;
+}
+
+/** Os destinos do tenant. */
+export interface WebhookEndpointListDto {
+  /** Os destinos ativos. */
+  endpoints: WebhookEndpointDto[];
 }
 
 /**

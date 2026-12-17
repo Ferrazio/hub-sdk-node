@@ -1,7 +1,29 @@
 # Referência da API
 
 Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`).
-2390 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
+2454 operações. `fz` é uma instância de `Ferrazio`. Métodos com `*All` percorrem todas as páginas.
+
+## fz.ai.chat
+
+| Método | Rota | O que faz |
+|---|---|---|
+| `attachFile` | `POST /v1/ai/chat/conversations/{id}/attachments` | Anexa um arquivo. |
+| `createConversation` | `POST /v1/ai/chat/conversations` | Abre uma conversa do membro. |
+| `deleteAttachment` | `DELETE /v1/ai/chat/conversations/{id}/attachments/{attachment_id}` | Tira o anexo do contexto. |
+| `deleteConversation` | `DELETE /v1/ai/chat/conversations/{id}` | Apaga a conversa de vez. |
+| `getConversation` | `GET /v1/ai/chat/conversations/{id}` | A conversa com os anexos. |
+| `getLimits` | `GET /v1/ai/chat/limits` | Os tetos do mês da organização. |
+| `listConversations`, `listConversationsAll` | `GET /v1/ai/chat/conversations` | As conversas do membro (keyset). |
+| `listMessages`, `listMessagesAll` | `GET /v1/ai/chat/conversations/{id}/messages` | O histórico da conversa. |
+| `listModels` | `GET /v1/ai/chat/models` | Os modelos do modo, com preço, para o seletor. |
+| `listUsage`, `listUsageAll` | `GET /v1/ai/chat/usage` | O consumo da organização, por membro (keyset). |
+| `myUsage` | `GET /v1/ai/chat/usage/me` | O gasto do membro no mês. |
+| `putLimits` | `PUT /v1/ai/chat/limits` | Substitui os dois tetos do mês. |
+| `putMemberLimit` | `PUT /v1/ai/chat/limits/members/{member_id}` | O teto próprio de um membro. |
+| `regenerateMessage` | `POST /v1/ai/chat/conversations/{id}/regenerate` | Responde de novo à última pergunta, em SSE. |
+| `sendMessage` | `POST /v1/ai/chat/conversations/{id}/messages` | Envia uma mensagem e recebe a resposta aos pedaços, em SSE. |
+| `stopMessage` | `POST /v1/ai/chat/conversations/{id}/messages/{message_id}/stop` | Para a resposta em curso. |
+| `updateConversation` | `PATCH /v1/ai/chat/conversations/{id}` | Renomeia, fixa o modelo, arquiva ou desarquiva. |
 
 ## fz.archive
 
@@ -256,6 +278,16 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `listBoms`, `listBomsAll` | `GET /v1/catalog/boms` | Lista as fichas do tenant. |
 | `updateBom` | `PUT /v1/catalog/boms/{id}` | Substitui cabeçalho e linhas. |
 
+## fz.catalog.kits
+
+| Método | Rota | O que faz |
+|---|---|---|
+| `generateKitVariants` | `POST /v1/catalog/products/{id}/kit/generate` | Grava a prévia confirmada. |
+| `getKit` | `GET /v1/catalog/variants/{id}/kit` | A composição de uma variante de kit. |
+| `listKitsUsing`, `listKitsUsingAll` | `GET /v1/catalog/variants/{id}/used-in-kits` | Os kits que usam a variante. |
+| `previewKitVariants` | `POST /v1/catalog/products/{id}/kit/preview` | Monta as variantes do kit. |
+| `setKitComponents` | `PUT /v1/catalog/variants/{id}/kit` | Troca a composição e o modo da nota. |
+
 ## fz.catalog.labels
 
 | Método | Rota | O que faz |
@@ -340,28 +372,39 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 
 | Método | Rota | O que faz |
 |---|---|---|
+| `archiveCheckoutTerms` | `DELETE /v1/checkout/terms/{id}` | Arquiva os termos. O texto aceito continua guardado. |
 | `captureLeadPublic` | `POST /v1/checkout/public/checkouts/{token}/lead` (pública) | Guarda o contato digitado, para que a cesta abandonada tenha a quem avisar. **Sem sessão.** |
 | `cardKeyPublic` | `GET /v1/checkout/public/checkouts/{token}/card-key` (pública) | Publica a chave com que o navegador tokeniza o cartão. **Sem sessão.** |
 | `cardKeyRoutedPublic` | `POST /v1/checkout/public/checkouts/{token}/card-key` (pública) | A chave de tokenização para um número de parcelas. **Sem sessão.** |
+| `checkTlsAllowed` | `GET /v1/checkout/public/tls-allow` (pública) | O `ask` do TLS sob demanda do Caddy. **Sem sessão.** |
 | `chooseShippingPublic` | `POST /v1/checkout/public/checkouts/{token}/shipping/choice` (pública) | Escolhe uma opção da cotação desta cesta. **Sem sessão**. |
 | `clearCheckoutAppearance` | `DELETE /v1/checkout/appearance` | Desfaz a escolha de aparência do escopo da sessão. |
 | `clearCheckoutLogo` | `DELETE /v1/checkout/appearance/logo` | Tira a logo da loja do escopo da sessão. |
 | `clearCheckoutTracking` | `DELETE /v1/checkout/appearance/tracking` | Tira a medição da loja do escopo da sessão. |
 | `create` | `POST /v1/checkout/checkouts` | Monta e publica a cesta que o cliente final compra. |
+| `createCheckoutTerms` | `POST /v1/checkout/terms` | Cadastra termos de compra. |
+| `createPublishableKey` | `POST /v1/checkout/publishable-keys` | Cria uma chave publicável. |
 | `createSavedForm` | `POST /v1/checkout/forms` | Grava um formulário novo no escopo da sessão. |
+| `createWebhookEndpoint` | `POST /v1/checkout/webhooks` | Cadastra um destino de webhook direto. |
 | `deleteSavedForm` | `DELETE /v1/checkout/forms/{id}` | Apaga um formulário do escopo da sessão. |
+| `deleteWebhookEndpoint` | `DELETE /v1/checkout/webhooks/{id}` | Remove um destino de webhook direto. |
 | `exchangeHandoffTicket` | `POST /v1/checkout/handoff/{ticket}` | Troca o ticket pela sessão identificada. **Servidor-a-servidor.** |
 | `getCheckoutAppearance` | `GET /v1/checkout/appearance` | Layout e paleta da página de pagamento no escopo da sessão. |
 | `getCodeChannel` | `GET /v1/checkout/code-channel` | Por onde o código de posse sai neste tenant. |
+| `getHostConfig` | `GET /v1/checkout/public/host-config` (pública) | A configuração da página servida num domínio próprio. **Sem sessão.** |
 | `getOne` | `GET /v1/checkout/checkouts/{id}` | Confere se a cesta publicada virou venda, e qual documento nasceu dela. |
+| `getReturnSecretStatus` | `GET /v1/checkout/return-secret` | Diz se o tenant tem segredo de retorno, sem mostrá-lo. |
 | `getSavedForm` | `GET /v1/checkout/forms/{id}` | Um formulário salvo que o escopo da sessão lê. |
 | `identifyPublic` | `POST /v1/checkout/public/checkouts/{token}/identify` (pública) | Manda um código de uso único ao canal **cadastrado** da pessoa da cesta. **Sem sessão.** |
 | `issueHandoffTicket` | `POST /v1/checkout/checkouts/{id}/handoff-ticket` | Emite o ticket que transfere a identificação já feita pelo lojista. |
 | `issuePowChallenge` | `POST /v1/checkout/public/challenge` (pública) | Emite o desafio de prova de trabalho da borda anônima. **Sem sessão.** |
 | `list`, `listAll` | `GET /v1/checkout/checkouts` | Lista as cestas do tenant, por keyset. |
+| `listCheckoutTerms` | `GET /v1/checkout/terms` | Lista os termos ativos. |
+| `listPublishableKeys` | `GET /v1/checkout/publishable-keys` | Lista as chaves publicáveis do tenant. |
 | `listSavedForms` | `GET /v1/checkout/forms` | Os formulários salvos que o escopo da sessão lê. |
 | `listStuckProjections`, `listStuckProjectionsAll` | `GET /v1/checkout/projections/stuck` | A fila do que ficou para trás. |
 | `listTenantDomains` | `GET /v1/checkout/domains` | Os domínios do tenant, provados ou não. |
+| `listWebhookEndpoints` | `GET /v1/checkout/webhooks` | Lista os destinos de webhook direto. |
 | `payPublic` | `POST /v1/checkout/public/checkouts/{token}/pay` (pública) | Transforma a cesta em documento e emite o instrumento. **Sem sessão.** |
 | `previewCouponPublic` | `POST /v1/checkout/public/checkouts/{token}/coupon` (pública) | Simula o cupom digitado e devolve o valor corrigido. **Sem sessão.** |
 | `quoteInstallmentsPublic` | `POST /v1/checkout/public/checkouts/{token}/installments` (pública) | Cota as parcelas do cartão sobre o total da cesta. **Sem sessão**. |
@@ -370,14 +413,20 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `registerTenantDomain` | `POST /v1/checkout/domains` | Registra o domínio do lojista e devolve o desafio a publicar. |
 | `removeTenantDomain` | `DELETE /v1/checkout/domains/{id}` | Tira o domínio da lista. |
 | `reportClientErrorPublic` | `POST /v1/checkout/public/checkouts/{token}/client-errors` (pública) | A página de pagamento conta um erro que só aconteceu no navegador : o cartão que o PSP não tokenizou, o 3DS que falhou, a tela que quebrou. **Sem sessão.** Vira evento de log com a cesta e o tenant (`target = "checkout.client_error"` no OpenObserve) e nada é gravado. |
+| `resolveCheckoutSession` | `POST /v1/checkout/public/sessions` (pública) | Troca chave publicável + `client_secret` pelo token da cesta. **Sem sessão.** |
 | `resolvePublic` | `GET /v1/checkout/public/checkouts/{token}` (pública) | Resolve o token da cesta e devolve o que há para comprar. **Sem sessão.** |
 | `retryProjection` | `POST /v1/checkout/projections/{id}/retry` | Empurra uma cesta parada de volta para a fila da varredura. |
 | `revoke` | `POST /v1/checkout/checkouts/{id}/revoke` | Tira a cesta do ar. |
+| `revokePublishableKey` | `POST /v1/checkout/publishable-keys/{id}/revoke` | Revoga a chave publicável: a sessão do SDK deixa de abrir na hora. |
+| `rotateReturnSecret` | `POST /v1/checkout/return-secret/rotate` | Gera ou gira o segredo do retorno assinado. |
 | `sandboxCardTokenPublic` | `POST /v1/checkout/public/checkouts/{token}/sandbox-card-token` (pública) | Troca o cartão de TESTE digitado na página pelo token de sandbox. **Sem sessão**, e só fora de produção. |
 | `setCheckoutAppearance` | `PUT /v1/checkout/appearance` | Grava a aparência da página de pagamento no escopo da sessão. |
 | `setCheckoutLogo` | `PUT /v1/checkout/appearance/logo` | Grava a logo da loja no escopo da sessão. |
 | `setCheckoutTracking` | `PUT /v1/checkout/appearance/tracking` | Grava a medição da loja no escopo da sessão. |
 | `setCodeChannel` | `PUT /v1/checkout/code-channel` | Grava por onde o código de posse sai neste tenant. |
+| `setDefaultCheckoutTerms` | `POST /v1/checkout/terms/{id}/default` | Torna estes termos o padrão do tenant. |
+| `signCheckoutReturn` | `POST /v1/checkout/public/checkouts/{token}/return` (pública) | Monta a URL de retorno assinada. **Sem sessão.** |
+| `updateCheckoutTerms` | `PUT /v1/checkout/terms/{id}` | Edita os termos: cria a versão seguinte. Cestas já criadas mantêm a delas. |
 | `updateSavedForm` | `PUT /v1/checkout/forms/{id}` | Substitui um formulário do escopo da sessão. |
 | `verifyIdentityPublic` | `POST /v1/checkout/public/checkouts/{token}/identify/verify` (pública) | Confere o código e abre a sessão identificada. **Sem sessão.** |
 | `verifyTenantDomain` | `POST /v1/checkout/domains/{id}/verify` | Consulta o TXT e, achando o desafio, prova a posse. |
@@ -665,6 +714,20 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 |---|---|---|
 | `getSettings` | `GET /v1/community/settings` | A política de convidados. |
 | `putSettings` | `PUT /v1/community/settings` | Grava a política de convidados (`community.settings.manage`). |
+
+## fz.connect
+
+| Método | Rota | O que faz |
+|---|---|---|
+| `disconnect` | `DELETE /v1/connect/connections/{id}` | Desconecta: apaga os tokens e marca a conexão como `revoked`. |
+| `finishConnection` | `POST /v1/connect/connections/finish` | Termina a conexão com o bilhete da volta. |
+| `getConnection` | `GET /v1/connect/connections/{id}` | Lê uma conexão da organização. |
+| `listAdoOrganizations`, `listAdoOrganizationsAll` | `GET /v1/connect/connections/{id}/ado/organizations` | Lista as organizações do Azure DevOps do titular da conexão. |
+| `listAdoProjects`, `listAdoProjectsAll` | `GET /v1/connect/connections/{id}/ado/organizations/{org}/projects` | Lista os projetos de uma organização do Azure DevOps pela conexão. |
+| `listConnections`, `listConnectionsAll` | `GET /v1/connect/connections` | Lista as conexões da organização, da mais recente para a mais antiga. |
+| `oauthCallback` | `GET /v1/connect/oauth/callback` (pública) | A volta do provedor. **Sem sessão.** |
+| `startConnection` | `POST /v1/connect/connections/start` | Começa uma conexão com uma conta de fora. |
+| `verifyConnection` | `POST /v1/connect/connections/{id}/verify` | Confere a conexão com o provedor. |
 
 ## fz.entitlements
 
@@ -1376,12 +1439,18 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `authorizeApprove` | `POST /v1/oauth/authorize/approve` | Instala (ou amplia) na organização escolhida e devolve o endereço de volta com o código. |
 | `authorizeDeny` | `POST /v1/oauth/authorize/deny` | Recusa e devolve o endereço de volta. |
 | `authorizePreview` | `GET /v1/oauth/authorize` | Valida o pedido e devolve o que a página mostra. |
+| `createClient` | `POST /v1/iam/apps/clients` | Cadastra um aplicativo privado. |
 | `currentInstallation` | `GET /v1/oauth/installation` | A instalação por trás do token `fzat_`. |
 | `deleteInstallation` | `DELETE /v1/iam/apps/installations/{id}` | Desinstala. |
+| `disableClient` | `POST /v1/iam/apps/clients/{client_id}/disable` | Desliga o aplicativo. |
+| `getClient` | `GET /v1/iam/apps/clients/{client_id}` | Um aplicativo da organização. |
+| `listClients` | `GET /v1/iam/apps/clients` | Aplicativos cadastrados pela organização. |
 | `listInstallations` | `GET /v1/iam/apps/installations` | Aplicativos da organização ativa. |
 | `listOauthSigningKeys` | `GET /v1/oauth/signing-keys` | As chaves públicas de assinatura, para o aplicativo instalado conferir o que a plataforma assina. Mesma leitura de `GET /v1/hooks/signing-keys`. |
 | `revoke` | `POST /v1/oauth/revoke` (pública) | RFC 7009. |
+| `rotateClientSecret` | `POST /v1/iam/apps/clients/{client_id}/secrets` | Emite um segredo novo. |
 | `token` | `POST /v1/oauth/token` (pública) | Troca o código (com PKCE) ou renova. |
+| `updateClient` | `PATCH /v1/iam/apps/clients/{client_id}` | Ajusta o cadastro. |
 
 ## fz.iam.cadastro
 
@@ -1608,12 +1677,25 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `subtree` | `GET /v1/organization-units/{unit_id}/subtree` | Resolve IDs da sub-árvore. |
 | `update` | `PATCH /v1/organization-units/{unit_id}` | Atualiza nome/descrição da unidade. |
 
+## fz.integrations
+
+| Método | Rota | O que faz |
+|---|---|---|
+| `getCatalog` | `GET /v1/integrations/catalog` | O catálogo da central: cada provedor que as fontes declaram, como se conecta, se está configurado neste ambiente e o módulo que exige. |
+| `listAttention`, `listAttentionAll` | `GET /v1/integrations/attention` | Só as conexões que pedem atenção (reautorizar, certificado a vencer, falhando, recusada, entregas mortas), a mais antiga primeiro. |
+| `listConnections`, `listConnectionsAll` | `GET /v1/integrations/connections` | As conexões da organização em todas as fontes. |
+
 ## fz.integrations.ai
 
 | Método | Rota | O que faz |
 |---|---|---|
 | `chooseAiModel` | `PUT /v1/integrations/ai/models/{purpose}` | Escolhe o modelo de um uso. |
+| `consentAiProvider` | `POST /v1/integrations/ai/consents` | Aceita um provedor externo. |
+| `getAiChain` | `GET /v1/integrations/ai/chain` | A cadeia de reserva de um uso. |
 | `listAiModelOptions` | `GET /v1/integrations/ai/models` | Os modelos de I.A. de cada uso. |
+| `listAiProviders` | `GET /v1/integrations/ai/providers` | Os provedores e o aceite. |
+| `putAiChain` | `PUT /v1/integrations/ai/chain` | Troca a cadeia de reserva de um uso. |
+| `revokeAiProviderConsent` | `DELETE /v1/integrations/ai/consents/{provider_id}` | Retira o aceite. |
 
 ## fz.mailer.deliveries
 
@@ -1794,6 +1876,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `leadFacets` | `GET /v1/marketing/leads/facets` | Os valores distintos da base. |
 | `listCampaignCosts`, `listCampaignCostsAll` | `GET /v1/marketing/costs` | Os gastos de marketing (keyset). |
 | `listDuplicateLeads` | `GET /v1/marketing/leads/duplicates` | Os pares que parecem o mesmo lead. |
+| `listFormSubmissions`, `listFormSubmissionsAll` | `GET /v1/marketing/forms/{id}/submissions` | Quem respondeu o formulário. |
 | `listFunnels` | `GET /v1/marketing/funnels` | Os funis da organização. |
 | `listLeadActivities`, `listLeadActivitiesAll` | `GET /v1/marketing/leads/{id}/activities` | A linha do tempo do lead. |
 | `listLeadCards` | `GET /v1/marketing/leads/{id}/cards` | Em que funis o lead está e em que etapa de cada um. |
@@ -2946,6 +3029,7 @@ Gerado por `scripts/generate.ts` a partir do OpenAPI do gateway (versão `1.0.0`
 | `getProfile` | `GET /v1/social/ai/profile` | O perfil da empresa da organização. |
 | `getSettings` | `GET /v1/social/ai/settings` | Os ajustes do Chat I.A. da organização. |
 | `listAgents`, `listAgentsAll` | `GET /v1/social/ai/agents` | Lista os agentes da organização (keyset). |
+| `putAgentModel` | `PUT /v1/social/ai/agents/{id}/model` | A cadeia de modelos do agente. |
 | `putProfile` | `PUT /v1/social/ai/profile` | Substitui o perfil da empresa. |
 | `putSettings` | `PUT /v1/social/ai/settings` | Grava os ajustes do Chat I.A. |
 | `setAgentStatus` | `POST /v1/social/ai/agents/{id}/status` | Pausa (`paused`) ou arquiva (`archived`). |

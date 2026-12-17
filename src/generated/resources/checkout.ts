@@ -5,6 +5,18 @@ import { Paginator } from '../../core/pagination.js';
 import { Resource, seg } from '../../core/resource.js';
 import type * as S from '../schemas.js';
 
+/** Query of `GET /v1/checkout/public/tls-allow`. */
+export interface CheckoutCheckTlsAllowedQuery {
+  /** O nome para o qual o Caddy quer emitir certificado. */
+  domain: string;
+}
+
+/** Query of `GET /v1/checkout/public/host-config`. */
+export interface CheckoutGetHostConfigQuery {
+  /** O host servido (`pay.loja.com.br`), sem esquema nem porta. */
+  host: string;
+}
+
 /** Query of `GET /v1/checkout/checkouts/{id}`. */
 export interface CheckoutGetOneQuery {
   /** Organização dona (vazio = escopo tenant). */
@@ -49,6 +61,20 @@ export interface CheckoutListStuckProjectionsQuery {
 
 /** Routes tagged `checkout`. */
 export class CheckoutResource extends Resource {
+  /**
+   * Arquiva os termos. O texto aceito continua guardado.
+   *
+   * Cestas já criadas seguem com a versão congelada.
+   *
+   * `DELETE /v1/checkout/terms/{id}`
+   *
+   * @param id Id dos termos
+   * @param options Per-call overrides.
+   */
+  archiveCheckoutTerms(id: string, options?: RequestOptions): Promise<void> {
+    return this._http.request({ method: 'DELETE', path: `/v1/checkout/terms/${seg(id)}`, responseType: 'void', options });
+  }
+
   /**
    * Guarda o contato digitado, para que a cesta abandonada tenha a quem avisar.
    * **Sem sessão.**
@@ -119,6 +145,22 @@ export class CheckoutResource extends Resource {
    */
   cardKeyRoutedPublic(token: string, body: S.CardKeyBody, options?: RequestOptions): Promise<S.CheckoutCardKeyDto> {
     return this._http.request({ method: 'POST', path: `/v1/checkout/public/checkouts/${seg(token)}/card-key`, body, auth: false, options });
+  }
+
+  /**
+   * O `ask` do TLS sob demanda do Caddy. **Sem sessão.**
+   *
+   * Só o status importa ao Caddy: `200` emite, qualquer outro recusa. Erro do
+   * serviço também recusa (fail-closed: certificado é recurso caro e com teto
+   * no emissor).
+   *
+   * `GET /v1/checkout/public/tls-allow` (public route, sent without credentials)
+   *
+   * @param query Query string parameters.
+   * @param options Per-call overrides.
+   */
+  checkTlsAllowed(query: CheckoutCheckTlsAllowedQuery, options?: RequestOptions): Promise<S.TlsAllowDto> {
+    return this._http.request({ method: 'GET', path: `/v1/checkout/public/tls-allow`, query, auth: false, options });
   }
 
   /**
@@ -212,6 +254,36 @@ export class CheckoutResource extends Resource {
   }
 
   /**
+   * Cadastra termos de compra.
+   *
+   * O texto vai até 20.000 caracteres. Com `is_default`, vira o padrão do
+   * tenant. Até 50 termos ativos.
+   *
+   * `POST /v1/checkout/terms`
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  createCheckoutTerms(body: S.CreateCheckoutTermsBody, options?: RequestOptions): Promise<S.CheckoutTermsDto> {
+    return this._http.request({ method: 'POST', path: `/v1/checkout/terms`, body, options });
+  }
+
+  /**
+   * Cria uma chave publicável.
+   *
+   * O valor inteiro (`pk_live_…` ou `pk_test_…`) volta só nesta resposta; o
+   * serviço guarda o hash. Até 20 chaves ativas por tenant.
+   *
+   * `POST /v1/checkout/publishable-keys`
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  createPublishableKey(body: S.CheckoutCreatePublishableKeyBody, options?: RequestOptions): Promise<S.PublishableKeyCreatedDto> {
+    return this._http.request({ method: 'POST', path: `/v1/checkout/publishable-keys`, body, options });
+  }
+
+  /**
    * Grava um formulário novo no escopo da sessão.
    *
    * O serviço confere o esquema (passos, colunas e campos); a recusa vem com o
@@ -228,6 +300,21 @@ export class CheckoutResource extends Resource {
   }
 
   /**
+   * Cadastra um destino de webhook direto.
+   *
+   * A URL precisa ser `https` e pública. O segredo (`whsec_…`) volta só nesta
+   * resposta. Até 10 destinos por tenant.
+   *
+   * `POST /v1/checkout/webhooks`
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  createWebhookEndpoint(body: S.CreateWebhookEndpointBody, options?: RequestOptions): Promise<S.WebhookEndpointCreatedDto> {
+    return this._http.request({ method: 'POST', path: `/v1/checkout/webhooks`, body, options });
+  }
+
+  /**
    * Apaga um formulário do escopo da sessão.
    *
    * As cestas que o usaram guardaram a cópia delas e não mudam. Formulário
@@ -241,6 +328,20 @@ export class CheckoutResource extends Resource {
    */
   deleteSavedForm(id: string, options?: RequestOptions): Promise<void> {
     return this._http.request({ method: 'DELETE', path: `/v1/checkout/forms/${seg(id)}`, responseType: 'void', options });
+  }
+
+  /**
+   * Remove um destino de webhook direto.
+   *
+   * Entregas pendentes desse destino deixam de ser tentadas.
+   *
+   * `DELETE /v1/checkout/webhooks/{id}`
+   *
+   * @param id Id do destino
+   * @param options Per-call overrides.
+   */
+  deleteWebhookEndpoint(id: string, options?: RequestOptions): Promise<void> {
+    return this._http.request({ method: 'DELETE', path: `/v1/checkout/webhooks/${seg(id)}`, responseType: 'void', options });
   }
 
   /**
@@ -299,6 +400,20 @@ export class CheckoutResource extends Resource {
   }
 
   /**
+   * A configuração da página servida num domínio próprio. **Sem sessão.**
+   *
+   * Só responde a host verificado por exatamente um tenant; o resto é `404`.
+   *
+   * `GET /v1/checkout/public/host-config` (public route, sent without credentials)
+   *
+   * @param query Query string parameters.
+   * @param options Per-call overrides.
+   */
+  getHostConfig(query: CheckoutGetHostConfigQuery, options?: RequestOptions): Promise<S.HostConfigDto> {
+    return this._http.request({ method: 'GET', path: `/v1/checkout/public/host-config`, query, auth: false, options });
+  }
+
+  /**
    * Confere se a cesta publicada virou venda, e qual documento nasceu dela.
    *
    * É a ponte entre os dois lados do produto: o `resulting_receivable_id` e o
@@ -315,6 +430,19 @@ export class CheckoutResource extends Resource {
    */
   getOne(id: string, query?: CheckoutGetOneQuery, options?: RequestOptions): Promise<S.CheckoutDto> {
     return this._http.request({ method: 'GET', path: `/v1/checkout/checkouts/${seg(id)}`, query, options });
+  }
+
+  /**
+   * Diz se o tenant tem segredo de retorno, sem mostrá-lo.
+   *
+   * Responde `configured` e `rotated_at`. O segredo só aparece na rotação.
+   *
+   * `GET /v1/checkout/return-secret`
+   *
+   * @param options Per-call overrides.
+   */
+  getReturnSecretStatus(options?: RequestOptions): Promise<S.ReturnSecretStatusDto> {
+    return this._http.request({ method: 'GET', path: `/v1/checkout/return-secret`, options });
   }
 
   /**
@@ -428,6 +556,32 @@ export class CheckoutResource extends Resource {
   }
 
   /**
+   * Lista os termos ativos.
+   *
+   * Cada item traz a versão atual e se é o padrão.
+   *
+   * `GET /v1/checkout/terms`
+   *
+   * @param options Per-call overrides.
+   */
+  listCheckoutTerms(options?: RequestOptions): Promise<S.CheckoutTermsListDto> {
+    return this._http.request({ method: 'GET', path: `/v1/checkout/terms`, options });
+  }
+
+  /**
+   * Lista as chaves publicáveis do tenant.
+   *
+   * Traz prefixo, modo e datas; o valor inteiro nunca volta.
+   *
+   * `GET /v1/checkout/publishable-keys`
+   *
+   * @param options Per-call overrides.
+   */
+  listPublishableKeys(options?: RequestOptions): Promise<S.CheckoutPublishableKeyListDto> {
+    return this._http.request({ method: 'GET', path: `/v1/checkout/publishable-keys`, options });
+  }
+
+  /**
    * Os formulários salvos que o escopo da sessão lê.
    *
    * Os do próprio escopo e, numa sessão de organização, também os do tenant,
@@ -488,6 +642,19 @@ export class CheckoutResource extends Resource {
    */
   listTenantDomains(options?: RequestOptions): Promise<S.TenantDomainListDto> {
     return this._http.request({ method: 'GET', path: `/v1/checkout/domains`, options });
+  }
+
+  /**
+   * Lista os destinos de webhook direto.
+   *
+   * Traz URL, eventos, descrição e datas; o segredo nunca volta.
+   *
+   * `GET /v1/checkout/webhooks`
+   *
+   * @param options Per-call overrides.
+   */
+  listWebhookEndpoints(options?: RequestOptions): Promise<S.WebhookEndpointListDto> {
+    return this._http.request({ method: 'GET', path: `/v1/checkout/webhooks`, options });
   }
 
   /**
@@ -658,6 +825,22 @@ export class CheckoutResource extends Resource {
   }
 
   /**
+   * Troca chave publicável + `client_secret` pelo token da cesta. **Sem sessão.**
+   *
+   * 🚨 É o que deixa o SDK abrir a cesta no site do integrador sem expor a
+   * chave de API: a chave publicável sozinha não abre nada, e o `client_secret`
+   * sozinho também não; e os dois só valem vindos de um domínio provado.
+   *
+   * `POST /v1/checkout/public/sessions` (public route, sent without credentials)
+   *
+   * @param body Request body.
+   * @param options Per-call overrides. Headers of this route: `Origin` (required).
+   */
+  resolveCheckoutSession(body: S.CheckoutSessionBody, options: RequestOptions & { headers: { Origin: string } }): Promise<S.CheckoutSessionDto> {
+    return this._http.request({ method: 'POST', path: `/v1/checkout/public/sessions`, body, auth: false, options });
+  }
+
+  /**
    * Resolve o token da cesta e devolve o que há para comprar. **Sem sessão.**
    *
    * É também o mecanismo de acompanhamento: depois de pagar um PIX, a tela relê
@@ -713,6 +896,34 @@ export class CheckoutResource extends Resource {
    */
   revoke(id: string, body: S.RevokeCheckoutBody, options?: RequestOptions): Promise<void> {
     return this._http.request({ method: 'POST', path: `/v1/checkout/checkouts/${seg(id)}/revoke`, body, responseType: 'void', options });
+  }
+
+  /**
+   * Revoga a chave publicável: a sessão do SDK deixa de abrir na hora.
+   *
+   * Idempotente: revogar de novo responde `204`. Chave de outro tenant é `404`.
+   *
+   * `POST /v1/checkout/publishable-keys/{id}/revoke`
+   *
+   * @param id Id da chave
+   * @param options Per-call overrides.
+   */
+  revokePublishableKey(id: string, options?: RequestOptions): Promise<void> {
+    return this._http.request({ method: 'POST', path: `/v1/checkout/publishable-keys/${seg(id)}/revoke`, responseType: 'void', options });
+  }
+
+  /**
+   * Gera ou gira o segredo do retorno assinado.
+   *
+   * O segredo novo (`rs_…`) volta só nesta resposta e invalida o anterior na
+   * hora. Guardado cifrado com a KEK do serviço.
+   *
+   * `POST /v1/checkout/return-secret/rotate`
+   *
+   * @param options Per-call overrides.
+   */
+  rotateReturnSecret(options?: RequestOptions): Promise<S.ReturnSecretRotatedDto> {
+    return this._http.request({ method: 'POST', path: `/v1/checkout/return-secret/rotate`, options });
   }
 
   /**
@@ -806,6 +1017,51 @@ export class CheckoutResource extends Resource {
    */
   setCodeChannel(body: S.SetCodeChannelBody, options?: RequestOptions): Promise<S.CodeChannelDto> {
     return this._http.request({ method: 'PUT', path: `/v1/checkout/code-channel`, body, options });
+  }
+
+  /**
+   * Torna estes termos o padrão do tenant.
+   *
+   * O padrão vale para cestas criadas sem `terms_id`.
+   *
+   * `POST /v1/checkout/terms/{id}/default`
+   *
+   * @param id Id dos termos
+   * @param options Per-call overrides.
+   */
+  setDefaultCheckoutTerms(id: string, options?: RequestOptions): Promise<S.CheckoutTermsDto> {
+    return this._http.request({ method: 'POST', path: `/v1/checkout/terms/${seg(id)}/default`, options });
+  }
+
+  /**
+   * Monta a URL de retorno assinada. **Sem sessão.**
+   *
+   * Devolve `{url}` com `checkout_id`, `status`, `ts` e `sig`.
+   * `paid` só sai com a cesta paga.
+   *
+   * `POST /v1/checkout/public/checkouts/{token}/return` (public route, sent without credentials)
+   *
+   * @param token Token opaco da cesta
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  signCheckoutReturn(token: string, body: S.CheckoutReturnBody, options?: RequestOptions): Promise<S.CheckoutReturnDto> {
+    return this._http.request({ method: 'POST', path: `/v1/checkout/public/checkouts/${seg(token)}/return`, body, auth: false, options });
+  }
+
+  /**
+   * Edita os termos: cria a versão seguinte. Cestas já criadas mantêm a delas.
+   *
+   * Cestas já criadas mantêm a versão que congelaram.
+   *
+   * `PUT /v1/checkout/terms/{id}`
+   *
+   * @param id Id dos termos
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  updateCheckoutTerms(id: string, body: S.UpdateCheckoutTermsBody, options?: RequestOptions): Promise<S.CheckoutTermsDto> {
+    return this._http.request({ method: 'PUT', path: `/v1/checkout/terms/${seg(id)}`, body, options });
   }
 
   /**
