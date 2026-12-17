@@ -69,3 +69,25 @@ export {
 } from './core/locality.js';
 export { VERSION } from './version.js';
 export * from './generated/index.js';
+export {
+  CHECKOUT_EVENT_TYPES,
+  isCheckoutEvent,
+  isCheckoutEventType,
+  type CheckoutEventType,
+  type CheckoutEventVariables,
+  type CheckoutWebhookEvent,
+} from './core/checkout-events.js';
+export {
+  CHECKOUT_SIGNATURE_TOLERANCE_SECONDS,
+  CHECKOUT_WEBHOOK_SIGNATURE_HEADER,
+  signCheckoutReturn,
+  signCheckoutWebhook,
+  verifyCheckoutReturn,
+  verifyCheckoutWebhook,
+  type CheckoutDirectEvent,
+  type CheckoutDirectEventType,
+  type CheckoutReturn,
+  type CheckoutReturnStatus,
+  type VerifyCheckoutReturnInput,
+  type VerifyCheckoutWebhookInput,
+} from './core/checkout-integration.js';

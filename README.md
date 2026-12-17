@@ -273,6 +273,74 @@ Com a chave `pk_test_mock` (dev e testes) nada sai do aparelho: o cartão final 
 vira `MOCKTOKEN_REFUSE` e qualquer outro vira `MOCKTOKEN_OK`. A Stripe fica de fora de
 propósito: ela só aceita o cartão digitado dentro do Elements ou do SDK nativo dela.
 
+## Checkout: integração rápida
+
+O checkout da Ferrazio processa o pagamento (PIX, cartão, boleto) numa tela da
+Ferrazio, na sua página (embutido) ou na sua própria tela (headless). Em todos
+os casos o dinheiro passa pela Ferrazio. O servidor do lojista faz três coisas:
+
+1. **Cria a cesta** e manda o comprador para `public_url`:
+
+   ```ts
+   const cesta = await fz.checkout.create({
+     destination_wallet_id: '...',
+     currency: 'BRL',
+     allowed_methods: ['pix', 'card', 'boleto'],
+     items: [{ description: 'Pedido 42', quantity: '1', unit_price: '129.90' }],
+     return_url: 'https://loja.example.com/pedido/42',   // domínio verificado
+     cancel_url: 'https://loja.example.com/carrinho',    // domínio verificado
+     locale: 'pt-BR',                                     // pt-BR, en-US ou es-ES
+   });
+   // guarde cesta.id ao lado do pedido
+   ```
+
+2. **Recebe o comprador de volta** em `return_url?fz_status=paid` ou
+   `cancel_url?fz_status=canceled`. Isso serve só para a tela, nunca como prova de pagamento.
+
+3. **Confirma pelo webhook** assinado, ou lendo a cesta:
+
+   ```ts
+   import { isCheckoutEvent } from '@ferrazio/sdk';
+
+   const evento = await verifier.verify(rawBody, headers);
+   if (isCheckoutEvent(evento)) {
+     const cesta = await fz.checkout.getOne(evento.payload.checkout_id);
+   }
+   ```
+
+   `checkout.basket.submitted` quer dizer que o instrumento foi emitido, **não**
+   que foi pago. Libere o pedido só depois de conferir a cesta.
+
+`return_url`, `cancel_url` e a página que embute o checkout precisam estar num
+domínio que o tenant provou (`fz.checkout.registerTenantDomain`, registro TXT
+`_ferrazio-challenge`). Exemplo completo em
+[`examples/checkout-hosted.ts`](examples/checkout-hosted.ts). Para embutir
+(`/e/<token>`) ou montar a tela (`ferrazio.js` e campos de cartão hospedados),
+veja `docs/checkout/integracao-aberta.md` no repositório da API.
+
+### Retorno assinado e webhook direto (ADR-0391)
+
+Os dois são HMAC-SHA256 conferidos no **servidor** do lojista. Os segredos `rs_...` e `whsec_...` nunca vão para o navegador.
+
+```ts
+import { verifyCheckoutReturn, verifyCheckoutWebhook } from '@ferrazio/sdk';
+
+// Página de retorno: o `fz_status` só vale com `fz_sig` válido e `fz_ts` recente (5 min).
+const ret = await verifyCheckoutReturn({ url: req.url, secret: process.env.FZ_RETURN_SECRET! });
+
+// Webhook direto: use o corpo cru, byte a byte, nunca o objeto reserializado.
+const event = await verifyCheckoutWebhook({
+  body: rawBody,
+  signature: req.headers['ferrazio-signature'],
+  secret: process.env.FZ_WEBHOOK_SECRET!,
+});
+if (event.type === 'checkout.paid') {
+  const basket = await fz.checkout.getOne(event.data.checkout_id); // libere o pedido a partir desta leitura
+}
+```
+
+As duas funções lançam `WebhookVerificationError` (com `reason`) quando a assinatura não confere. Nesse caso, responda 400 e não processe.
+
 ## App OAuth (loja conectada)
 
 Em vez de `apiKey`, um app instalado na organização usa `accessToken`, um provedor. O cliente pede o token a cada chamada. Em `401 token_expired` chama `refresh` uma vez (as chamadas concorrentes esperam a mesma renovação) e repete a chamada. `401 app_installation_revoked` vira `AppInstallationRevokedError`: renovar não adianta, é preciso reconectar.

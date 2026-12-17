@@ -1,5 +1,175 @@
 [
  {
+  "method": "POST",
+  "path": "/v1/ai/chat/conversations/{id}/attachments",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "attachFile",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/ai/chat/conversations",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "createConversation",
+  "paginated": false
+ },
+ {
+  "method": "DELETE",
+  "path": "/v1/ai/chat/conversations/{id}/attachments/{attachment_id}",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "deleteAttachment",
+  "paginated": false
+ },
+ {
+  "method": "DELETE",
+  "path": "/v1/ai/chat/conversations/{id}",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "deleteConversation",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/ai/chat/conversations/{id}",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "getConversation",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/ai/chat/limits",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "getLimits",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/ai/chat/conversations",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "listConversations",
+  "paginated": true
+ },
+ {
+  "method": "GET",
+  "path": "/v1/ai/chat/conversations/{id}/messages",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "listMessages",
+  "paginated": true
+ },
+ {
+  "method": "GET",
+  "path": "/v1/ai/chat/models",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "listModels",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/ai/chat/usage",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "listUsage",
+  "paginated": true
+ },
+ {
+  "method": "GET",
+  "path": "/v1/ai/chat/usage/me",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "myUsage",
+  "paginated": false
+ },
+ {
+  "method": "PUT",
+  "path": "/v1/ai/chat/limits",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "putLimits",
+  "paginated": false
+ },
+ {
+  "method": "PUT",
+  "path": "/v1/ai/chat/limits/members/{member_id}",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "putMemberLimit",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/ai/chat/conversations/{id}/regenerate",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "regenerateMessage",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/ai/chat/conversations/{id}/messages",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "sendMessage",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/ai/chat/conversations/{id}/messages/{message_id}/stop",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "stopMessage",
+  "paginated": false
+ },
+ {
+  "method": "PATCH",
+  "path": "/v1/ai/chat/conversations/{id}",
+  "namespace": [
+   "ai",
+   "chat"
+  ],
+  "name": "updateConversation",
+  "paginated": false
+ },
+ {
   "method": "DELETE",
   "path": "/v1/archive/uploads/{id}",
   "namespace": [
@@ -3205,6 +3375,56 @@
  },
  {
   "method": "POST",
+  "path": "/v1/catalog/products/{id}/kit/generate",
+  "namespace": [
+   "catalog",
+   "kits"
+  ],
+  "name": "generateKitVariants",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/catalog/variants/{id}/kit",
+  "namespace": [
+   "catalog",
+   "kits"
+  ],
+  "name": "getKit",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/catalog/variants/{id}/used-in-kits",
+  "namespace": [
+   "catalog",
+   "kits"
+  ],
+  "name": "listKitsUsing",
+  "paginated": true
+ },
+ {
+  "method": "POST",
+  "path": "/v1/catalog/products/{id}/kit/preview",
+  "namespace": [
+   "catalog",
+   "kits"
+  ],
+  "name": "previewKitVariants",
+  "paginated": false
+ },
+ {
+  "method": "PUT",
+  "path": "/v1/catalog/variants/{id}/kit",
+  "namespace": [
+   "catalog",
+   "kits"
+  ],
+  "name": "setKitComponents",
+  "paginated": false
+ },
+ {
+  "method": "POST",
   "path": "/v1/catalog/label-templates",
   "namespace": [
    "catalog",
@@ -3969,6 +4189,15 @@
   }
  },
  {
+  "method": "DELETE",
+  "path": "/v1/checkout/terms/{id}",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "archiveCheckoutTerms",
+  "paginated": false
+ },
+ {
   "method": "POST",
   "path": "/v1/checkout/public/checkouts/{token}/lead",
   "namespace": [
@@ -4015,6 +4244,15 @@
    "conflict": "hub_wins",
    "owner": "hub"
   }
+ },
+ {
+  "method": "GET",
+  "path": "/v1/checkout/public/tls-allow",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "checkTlsAllowed",
+  "paginated": false
  },
  {
   "method": "POST",
@@ -4098,6 +4336,24 @@
  },
  {
   "method": "POST",
+  "path": "/v1/checkout/terms",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "createCheckoutTerms",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/checkout/publishable-keys",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "createPublishableKey",
+  "paginated": false
+ },
+ {
+  "method": "POST",
   "path": "/v1/checkout/forms",
   "namespace": [
    "checkout"
@@ -4111,6 +4367,15 @@
    "conflict": "hub_wins",
    "owner": "hub"
   }
+ },
+ {
+  "method": "POST",
+  "path": "/v1/checkout/webhooks",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "createWebhookEndpoint",
+  "paginated": false
  },
  {
   "method": "DELETE",
@@ -4127,6 +4392,15 @@
    "conflict": "hub_wins",
    "owner": "hub"
   }
+ },
+ {
+  "method": "DELETE",
+  "path": "/v1/checkout/webhooks/{id}",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "deleteWebhookEndpoint",
+  "paginated": false
  },
  {
   "method": "POST",
@@ -4178,6 +4452,15 @@
  },
  {
   "method": "GET",
+  "path": "/v1/checkout/public/host-config",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "getHostConfig",
+  "paginated": false
+ },
+ {
+  "method": "GET",
   "path": "/v1/checkout/checkouts/{id}",
   "namespace": [
    "checkout"
@@ -4191,6 +4474,15 @@
    "conflict": "none",
    "owner": "hub"
   }
+ },
+ {
+  "method": "GET",
+  "path": "/v1/checkout/return-secret",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "getReturnSecretStatus",
+  "paginated": false
  },
  {
   "method": "GET",
@@ -4274,6 +4566,24 @@
  },
  {
   "method": "GET",
+  "path": "/v1/checkout/terms",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "listCheckoutTerms",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/checkout/publishable-keys",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "listPublishableKeys",
+  "paginated": false
+ },
+ {
+  "method": "GET",
   "path": "/v1/checkout/forms",
   "namespace": [
    "checkout"
@@ -4319,6 +4629,15 @@
    "conflict": "none",
    "owner": "hub"
   }
+ },
+ {
+  "method": "GET",
+  "path": "/v1/checkout/webhooks",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "listWebhookEndpoints",
+  "paginated": false
  },
  {
   "method": "POST",
@@ -4449,6 +4768,15 @@
   }
  },
  {
+  "method": "POST",
+  "path": "/v1/checkout/public/sessions",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "resolveCheckoutSession",
+  "paginated": false
+ },
+ {
   "method": "GET",
   "path": "/v1/checkout/public/checkouts/{token}",
   "namespace": [
@@ -4495,6 +4823,24 @@
    "conflict": "hub_wins",
    "owner": "hub"
   }
+ },
+ {
+  "method": "POST",
+  "path": "/v1/checkout/publishable-keys/{id}/revoke",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "revokePublishableKey",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/checkout/return-secret/rotate",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "rotateReturnSecret",
+  "paginated": false
  },
  {
   "method": "POST",
@@ -4575,6 +4921,33 @@
    "conflict": "hub_wins",
    "owner": "hub"
   }
+ },
+ {
+  "method": "POST",
+  "path": "/v1/checkout/terms/{id}/default",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "setDefaultCheckoutTerms",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/checkout/public/checkouts/{token}/return",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "signCheckoutReturn",
+  "paginated": false
+ },
+ {
+  "method": "PUT",
+  "path": "/v1/checkout/terms/{id}",
+  "namespace": [
+   "checkout"
+  ],
+  "name": "updateCheckoutTerms",
+  "paginated": false
  },
  {
   "method": "PUT",
@@ -8770,6 +9143,87 @@
    "conflict": "hub_wins",
    "owner": "hub"
   }
+ },
+ {
+  "method": "DELETE",
+  "path": "/v1/connect/connections/{id}",
+  "namespace": [
+   "connect"
+  ],
+  "name": "disconnect",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/connect/connections/finish",
+  "namespace": [
+   "connect"
+  ],
+  "name": "finishConnection",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/connect/connections/{id}",
+  "namespace": [
+   "connect"
+  ],
+  "name": "getConnection",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/connect/connections/{id}/ado/organizations",
+  "namespace": [
+   "connect"
+  ],
+  "name": "listAdoOrganizations",
+  "paginated": true
+ },
+ {
+  "method": "GET",
+  "path": "/v1/connect/connections/{id}/ado/organizations/{org}/projects",
+  "namespace": [
+   "connect"
+  ],
+  "name": "listAdoProjects",
+  "paginated": true
+ },
+ {
+  "method": "GET",
+  "path": "/v1/connect/connections",
+  "namespace": [
+   "connect"
+  ],
+  "name": "listConnections",
+  "paginated": true
+ },
+ {
+  "method": "GET",
+  "path": "/v1/connect/oauth/callback",
+  "namespace": [
+   "connect"
+  ],
+  "name": "oauthCallback",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/connect/connections/start",
+  "namespace": [
+   "connect"
+  ],
+  "name": "startConnection",
+  "paginated": false
+ },
+ {
+  "method": "POST",
+  "path": "/v1/connect/connections/{id}/verify",
+  "namespace": [
+   "connect"
+  ],
+  "name": "verifyConnection",
+  "paginated": false
  },
  {
   "method": "GET",
@@ -16700,6 +17154,23 @@
   }
  },
  {
+  "method": "POST",
+  "path": "/v1/iam/apps/clients",
+  "namespace": [
+   "iam",
+   "apps"
+  ],
+  "name": "createClient",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
   "method": "GET",
   "path": "/v1/oauth/installation",
   "namespace": [
@@ -16730,6 +17201,57 @@
    "offline_write": "queue",
    "sync": "none",
    "conflict": "hub_wins",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "POST",
+  "path": "/v1/iam/apps/clients/{client_id}/disable",
+  "namespace": [
+   "iam",
+   "apps"
+  ],
+  "name": "disableClient",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/v1/iam/apps/clients/{client_id}",
+  "namespace": [
+   "iam",
+   "apps"
+  ],
+  "name": "getClient",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "read_only",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/v1/iam/apps/clients",
+  "namespace": [
+   "iam",
+   "apps"
+  ],
+  "name": "listClients",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "read_only",
+   "sync": "none",
+   "conflict": "none",
    "owner": "hub"
   }
  },
@@ -16786,6 +17308,23 @@
  },
  {
   "method": "POST",
+  "path": "/v1/iam/apps/clients/{client_id}/secrets",
+  "namespace": [
+   "iam",
+   "apps"
+  ],
+  "name": "rotateClientSecret",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "POST",
   "path": "/v1/oauth/token",
   "namespace": [
    "iam",
@@ -16798,6 +17337,23 @@
    "offline_write": "reject",
    "sync": "none",
    "conflict": "hub_wins",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "PATCH",
+  "path": "/v1/iam/apps/clients/{client_id}",
+  "namespace": [
+   "iam",
+   "apps"
+  ],
+  "name": "updateClient",
+  "paginated": false,
+  "locality": {
+   "locality": "remote_only",
+   "offline_write": "reject",
+   "sync": "none",
+   "conflict": "none",
    "owner": "hub"
   }
  },
@@ -19360,6 +19916,33 @@
   }
  },
  {
+  "method": "GET",
+  "path": "/v1/integrations/catalog",
+  "namespace": [
+   "integrations"
+  ],
+  "name": "getCatalog",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/integrations/attention",
+  "namespace": [
+   "integrations"
+  ],
+  "name": "listAttention",
+  "paginated": true
+ },
+ {
+  "method": "GET",
+  "path": "/v1/integrations/connections",
+  "namespace": [
+   "integrations"
+  ],
+  "name": "listConnections",
+  "paginated": true
+ },
+ {
   "method": "PUT",
   "path": "/v1/integrations/ai/models/{purpose}",
   "namespace": [
@@ -19377,6 +19960,26 @@
   }
  },
  {
+  "method": "POST",
+  "path": "/v1/integrations/ai/consents",
+  "namespace": [
+   "integrations",
+   "ai"
+  ],
+  "name": "consentAiProvider",
+  "paginated": false
+ },
+ {
+  "method": "GET",
+  "path": "/v1/integrations/ai/chain",
+  "namespace": [
+   "integrations",
+   "ai"
+  ],
+  "name": "getAiChain",
+  "paginated": false
+ },
+ {
   "method": "GET",
   "path": "/v1/integrations/ai/models",
   "namespace": [
@@ -19392,6 +19995,36 @@
    "conflict": "none",
    "owner": "hub"
   }
+ },
+ {
+  "method": "GET",
+  "path": "/v1/integrations/ai/providers",
+  "namespace": [
+   "integrations",
+   "ai"
+  ],
+  "name": "listAiProviders",
+  "paginated": false
+ },
+ {
+  "method": "PUT",
+  "path": "/v1/integrations/ai/chain",
+  "namespace": [
+   "integrations",
+   "ai"
+  ],
+  "name": "putAiChain",
+  "paginated": false
+ },
+ {
+  "method": "DELETE",
+  "path": "/v1/integrations/ai/consents/{provider_id}",
+  "namespace": [
+   "integrations",
+   "ai"
+  ],
+  "name": "revokeAiProviderConsent",
+  "paginated": false
  },
  {
   "method": "GET",
@@ -21510,6 +22143,23 @@
   ],
   "name": "listDuplicateLeads",
   "paginated": false,
+  "locality": {
+   "locality": "remote_first",
+   "offline_write": "read_only",
+   "sync": "down",
+   "conflict": "none",
+   "owner": "hub"
+  }
+ },
+ {
+  "method": "GET",
+  "path": "/v1/marketing/forms/{id}/submissions",
+  "namespace": [
+   "marketing",
+   "leads"
+  ],
+  "name": "listFormSubmissions",
+  "paginated": true,
   "locality": {
    "locality": "remote_first",
    "offline_write": "read_only",
@@ -34832,6 +35482,17 @@
    "conflict": "none",
    "owner": "hub"
   }
+ },
+ {
+  "method": "PUT",
+  "path": "/v1/social/ai/agents/{id}/model",
+  "namespace": [
+   "social",
+   "ai",
+   "agents"
+  ],
+  "name": "putAgentModel",
+  "paginated": false
  },
  {
   "method": "PUT",

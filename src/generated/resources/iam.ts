@@ -444,10 +444,12 @@ export class IamAppsResource extends Resource {
    * Instala (ou amplia) na organização
    * escolhida e devolve o endereço de volta com o código.
    *
-   * O segundo fator tem de ter sido cumprido nesta sessão há no máximo 10
-   * minutos. O `require_step_up_mfa` já barrou a sessão sem MFA, a
-   * de chave de API, a de aplicativo e a fantasma; aqui se confere a janela,
-   * pelo `issued_at` que o `iam` regrava no segundo fator.
+   * A organização é a do corpo, não a da sessão: o `iam` confere nela o
+   * vínculo, `iam.apps.install` e cada escopo. O segundo fator
+   * tem de ter sido cumprido nesta sessão há no máximo 10 minutos.
+   * O `require_step_up_mfa` já barrou a sessão sem MFA, a de chave de API, a de
+   * aplicativo e a fantasma; aqui se confere a janela, pelo `issued_at` que o
+   * `iam` regrava no segundo fator.
    *
    * `POST /v1/oauth/authorize/approve`
    * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `hub_wins`, owner `hub` (`localityOf`).
@@ -493,6 +495,22 @@ export class IamAppsResource extends Resource {
   }
 
   /**
+   * Cadastra um aplicativo privado.
+   *
+   * Dono = organização da sessão. O segredo `fzcs_` volta uma vez, pendente
+   * até o primeiro uso.
+   *
+   * `POST /v1/iam/apps/clients`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  createClient(body: S.CreateAppClientBody, options?: RequestOptions): Promise<S.AppClientCreatedDto> {
+    return this._http.request({ method: 'POST', path: `/v1/iam/apps/clients`, body, options });
+  }
+
+  /**
    * A instalação por trás do token `fzat_`.
    *
    * É o teste de conexão do aplicativo: escopos concedidos, organização e
@@ -521,6 +539,47 @@ export class IamAppsResource extends Resource {
    */
   deleteInstallation(id: string, options?: RequestOptions): Promise<S.AppUninstallDto> {
     return this._http.request({ method: 'DELETE', path: `/v1/iam/apps/installations/${seg(id)}`, options });
+  }
+
+  /**
+   * Desliga o aplicativo.
+   *
+   * As sessões `fzat_` das instalações caem na hora; as instalações ficam.
+   * Religar é só pela operação.
+   *
+   * `POST /v1/iam/apps/clients/{client_id}/disable`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param clientId `fzc_...`
+   * @param options Per-call overrides.
+   */
+  disableClient(clientId: string, options?: RequestOptions): Promise<S.AppClientDisabledDto> {
+    return this._http.request({ method: 'POST', path: `/v1/iam/apps/clients/${seg(clientId)}/disable`, options });
+  }
+
+  /**
+   * Um aplicativo da organização.
+   *
+   * `GET /v1/iam/apps/clients/{client_id}`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param clientId `fzc_...`
+   * @param options Per-call overrides.
+   */
+  getClient(clientId: string, options?: RequestOptions): Promise<S.AppClientDto> {
+    return this._http.request({ method: 'GET', path: `/v1/iam/apps/clients/${seg(clientId)}`, options });
+  }
+
+  /**
+   * Aplicativos cadastrados pela organização.
+   *
+   * `GET /v1/iam/apps/clients`
+   * Locality: `remote_only`, offline write `read_only`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param options Per-call overrides.
+   */
+  listClients(options?: RequestOptions): Promise<S.AppClientListDto> {
+    return this._http.request({ method: 'GET', path: `/v1/iam/apps/clients`, options });
   }
 
   /**
@@ -571,6 +630,19 @@ export class IamAppsResource extends Resource {
   }
 
   /**
+   * Emite um segredo novo.
+   *
+   * `POST /v1/iam/apps/clients/{client_id}/secrets`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param clientId `fzc_...`
+   * @param options Per-call overrides.
+   */
+  rotateClientSecret(clientId: string, options?: RequestOptions): Promise<S.AppClientIssuedSecretDto> {
+    return this._http.request({ method: 'POST', path: `/v1/iam/apps/clients/${seg(clientId)}/secrets`, options });
+  }
+
+  /**
    * Troca o código (com PKCE) ou renova.
    *
    * `grant_type=authorization_code` pede `code`, `redirect_uri` e
@@ -586,6 +658,20 @@ export class IamAppsResource extends Resource {
    */
   token(body: Record<string, string> | URLSearchParams, options?: RequestOptions): Promise<S.OAuthTokenDto> {
     return this._http.request({ method: 'POST', path: `/v1/oauth/token`, body, bodyType: 'form', auth: false, options });
+  }
+
+  /**
+   * Ajusta o cadastro.
+   *
+   * `PATCH /v1/iam/apps/clients/{client_id}`
+   * Locality: `remote_only`, offline write `reject`, sync `none`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param clientId `fzc_...`
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  updateClient(clientId: string, body: S.UpdateAppClientBody, options?: RequestOptions): Promise<S.AppClientDto> {
+    return this._http.request({ method: 'PATCH', path: `/v1/iam/apps/clients/${seg(clientId)}`, body, options });
   }
 }
 
@@ -2845,6 +2931,9 @@ export class IamParceirosResource extends Resource {
   /**
    * Confere o codigo.
    *
+   * Codigo errado tambem responde `200`, com o resultado no corpo. Verificacao
+   * de outro parceiro responde `404`, igual a inexistente.
+   *
    * `POST /v1/partner/verifications/{id}/check` (public route, sent without credentials)
    *
    * @param id Verificacao enviada pelo parceiro
@@ -2875,6 +2964,9 @@ export class IamParceirosResource extends Resource {
    * Estado da organizacao: login do
    * dono, instalacao e modulos.
    *
+   * So enxerga organizacao criada por este parceiro: a de outro parceiro
+   * responde `404`, igual a inexistente.
+   *
    * `GET /v1/partner/organizations/{id}` (public route, sent without credentials)
    *
    * @param id Organizacao criada pelo parceiro
@@ -2888,6 +2980,9 @@ export class IamParceirosResource extends Resource {
    * Liga modulos na
    * organizacao, patrocinados pelo tenant do parceiro. So
    * acrescenta, nunca desliga; repetir e inofensivo.
+   *
+   * Cada modulo tem de estar no teto da credencial. A resposta traz todos os
+   * modulos ligados na organizacao, nao so os pedidos.
    *
    * `PUT /v1/partner/organizations/{id}/modules` (public route, sent without credentials)
    *
@@ -2904,6 +2999,10 @@ export class IamParceirosResource extends Resource {
    * aplicativo do parceiro sem consentimento. Repetir emite outro par e
    * revoga a familia de renovacao anterior.
    *
+   * Os escopos pedidos ficam dentro do teto da credencial do parceiro, e
+   * `billing.modules.write` nunca entra. Organizacao de outro parceiro responde
+   * `404`, igual a inexistente.
+   *
    * `POST /v1/partner/organizations/{id}/installation` (public route, sent without credentials)
    *
    * @param id Organizacao criada pelo parceiro
@@ -2917,6 +3016,10 @@ export class IamParceirosResource extends Resource {
   /**
    * Envia um codigo de 6 digitos (vale
    * 10 minutos, 5 tentativas, uso unico) com a marca do tenant do parceiro.
+   *
+   * Responde `202` com o id da verificacao, que vai em
+   * `POST /v1/partner/verifications/{id}/check`. O destino tambem tem limite
+   * proprio, alem do limite por cliente.
    *
    * `POST /v1/partner/verifications` (public route, sent without credentials)
    *

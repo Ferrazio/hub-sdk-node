@@ -1658,6 +1658,14 @@ export interface MarketingLeadsListCampaignCostsQuery {
   page_token?: string;
 }
 
+/** Query of `GET /v1/marketing/forms/{id}/submissions`. */
+export interface MarketingLeadsListFormSubmissionsQuery {
+  /** Tamanho da pagina (aparado pelo servico) */
+  page_size?: number;
+  /** Cursor opaco da pagina seguinte */
+  page_token?: string;
+}
+
 /** Query of `GET /v1/marketing/leads/{id}/activities`. */
 export interface MarketingLeadsListLeadActivitiesQuery {
   /** Tamanho da pagina (aparado pelo servico) */
@@ -2320,6 +2328,33 @@ export class MarketingLeadsResource extends Resource {
    */
   listDuplicateLeads(options?: RequestOptions): Promise<S.MarketingDuplicateList> {
     return this._http.request({ method: 'GET', path: `/v1/marketing/leads/duplicates`, options });
+  }
+
+  /**
+   * Quem respondeu o formulário.
+   *
+   * Página por página (keyset), do envio mais novo ao mais velho; cada um traz
+   * o lead (para abrir a ficha) e as respostas com o rótulo do momento do
+   * envio. Lead apagado some da lista.
+   *
+   * `GET /v1/marketing/forms/{id}/submissions`
+   * Locality: `remote_first`, offline write `read_only`, sync `down`, conflict `none`, owner `hub` (`localityOf`).
+   *
+   * @param id Id do formulario
+   * @param query Query string parameters.
+   * @param options Per-call overrides.
+   */
+  listFormSubmissions(id: string, query?: MarketingLeadsListFormSubmissionsQuery, options?: RequestOptions): Promise<S.MarketingFormSubmissionPage> {
+    return this._http.request({ method: 'GET', path: `/v1/marketing/forms/${seg(id)}/submissions`, query, options });
+  }
+
+  /**
+   * Iterates every item of `listFormSubmissions`, following `next_page_token` page after page.
+   *
+   * `GET /v1/marketing/forms/{id}/submissions`
+   */
+  listFormSubmissionsAll(id: string, query?: MarketingLeadsListFormSubmissionsQuery, options?: RequestOptions): Paginator<NonNullable<S.MarketingFormSubmissionPage["items"]>[number], S.MarketingFormSubmissionPage> {
+    return new Paginator((page_token) => this.listFormSubmissions(id, { ...query, page_token } as MarketingLeadsListFormSubmissionsQuery, options), "items", query?.page_token ?? undefined);
   }
 
   /**

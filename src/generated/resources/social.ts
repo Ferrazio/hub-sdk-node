@@ -163,6 +163,23 @@ export class SocialAiAgentsResource extends Resource {
   }
 
   /**
+   * A cadeia de modelos do agente.
+   *
+   * A cadeia do agente do Chat I.A. no uso `attendance`, acima da
+   * cadeia da organização. Lista vazia volta o agente para a da organização.
+   * Modelo externo sem o aceite do provedor: 412 `ai_consent_missing`.
+   *
+   * `PUT /v1/social/ai/agents/{id}/model`
+   *
+   * @param id Id do agente
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  putAgentModel(id: string, body: S.AgentModelBody, options?: RequestOptions): Promise<S.AiChainDto> {
+    return this._http.request({ method: 'PUT', path: `/v1/social/ai/agents/${seg(id)}/model`, body, options });
+  }
+
+  /**
    * Substitui o perfil da empresa.
    *
    * Substitui TUDO: campo ausente vale vazio. O que volta é o que ficou gravado

@@ -794,6 +794,104 @@ export class CatalogFichasTecnicasResource extends Resource {
   }
 }
 
+/** Query of `GET /v1/catalog/variants/{id}/used-in-kits`. */
+export interface CatalogKitsListKitsUsingQuery {
+  /** Tamanho da página */
+  page_size?: number;
+  /** Cursor opaco da página anterior */
+  page_token?: string;
+}
+
+/** Routes tagged `catalog · kits`. */
+export class CatalogKitsResource extends Resource {
+  /**
+   * Grava a prévia confirmada.
+   *
+   * Cria as variantes que faltam e troca a composição das que já existem.
+   * Exige o `preview_digest` da prévia; repetir é idempotente.
+   *
+   * `POST /v1/catalog/products/{id}/kit/generate`
+   *
+   * @param id ID do produto kit
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  generateKitVariants(id: string, body: S.GenerateKitVariantsBody, options?: RequestOptions): Promise<S.KitVariantsGeneratedDto> {
+    return this._http.request({ method: 'POST', path: `/v1/catalog/products/${seg(id)}/kit/generate`, body, options });
+  }
+
+  /**
+   * A composição de uma variante de kit.
+   *
+   * Os componentes na ordem, com SKU e nome de cada um, o modo da nota e a
+   * `version` que vai no `PUT`.
+   *
+   * `GET /v1/catalog/variants/{id}/kit`
+   *
+   * @param id ID da variante do kit
+   * @param options Per-call overrides.
+   */
+  getKit(id: string, options?: RequestOptions): Promise<S.KitDto> {
+    return this._http.request({ method: 'GET', path: `/v1/catalog/variants/${seg(id)}/kit`, options });
+  }
+
+  /**
+   * Os kits que usam a variante.
+   *
+   * Serve o aviso "esta variante está em N kits" antes de arquivar ou mexer
+   * no estoque dela.
+   *
+   * `GET /v1/catalog/variants/{id}/used-in-kits`
+   *
+   * @param id ID da variante do componente
+   * @param query Query string parameters.
+   * @param options Per-call overrides.
+   */
+  listKitsUsing(id: string, query?: CatalogKitsListKitsUsingQuery, options?: RequestOptions): Promise<S.KitUsagePageDto> {
+    return this._http.request({ method: 'GET', path: `/v1/catalog/variants/${seg(id)}/used-in-kits`, query, options });
+  }
+
+  /**
+   * Iterates every item of `listKitsUsing`, following `next_page_token` page after page.
+   *
+   * `GET /v1/catalog/variants/{id}/used-in-kits`
+   */
+  listKitsUsingAll(id: string, query?: CatalogKitsListKitsUsingQuery, options?: RequestOptions): Paginator<NonNullable<S.KitUsagePageDto["items"]>[number], S.KitUsagePageDto> {
+    return new Paginator((page_token) => this.listKitsUsing(id, { ...query, page_token } as CatalogKitsListKitsUsingQuery, options), "items", query?.page_token ?? undefined);
+  }
+
+  /**
+   * Monta as variantes do kit.
+   *
+   * A partir das variações escolhidas dos componentes, SEM gravar nada. A pessoa confere e confirma com o `generate`.
+   *
+   * `POST /v1/catalog/products/{id}/kit/preview`
+   *
+   * @param id ID do produto kit
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  previewKitVariants(id: string, body: S.KitVariantsBody, options?: RequestOptions): Promise<S.KitVariantsPreviewDto> {
+    return this._http.request({ method: 'POST', path: `/v1/catalog/products/${seg(id)}/kit/preview`, body, options });
+  }
+
+  /**
+   * Troca a composição e o modo da nota.
+   *
+   * Sobre a versão lida (`expected_version`). Gravar a mesma composição de
+   * novo não muda a versão.
+   *
+   * `PUT /v1/catalog/variants/{id}/kit`
+   *
+   * @param id ID da variante do kit
+   * @param body Request body.
+   * @param options Per-call overrides.
+   */
+  setKitComponents(id: string, body: S.SetKitBody, options?: RequestOptions): Promise<S.KitDto> {
+    return this._http.request({ method: 'PUT', path: `/v1/catalog/variants/${seg(id)}/kit`, body, options });
+  }
+}
+
 /** Query of `GET /v1/catalog/label-templates`. */
 export interface CatalogLabelsListLabelTemplatesQuery {
   /** Tamanho da página */
@@ -1761,6 +1859,7 @@ export class CatalogResource extends Resource {
   readonly collections = new CatalogCollectionsResource(this._http);
   readonly customFields = new CatalogCustomFieldsResource(this._http);
   readonly fichasTecnicas = new CatalogFichasTecnicasResource(this._http);
+  readonly kits = new CatalogKitsResource(this._http);
   readonly labels = new CatalogLabelsResource(this._http);
   readonly optionGroups = new CatalogOptionGroupsResource(this._http);
   readonly products = new CatalogProductsResource(this._http);
